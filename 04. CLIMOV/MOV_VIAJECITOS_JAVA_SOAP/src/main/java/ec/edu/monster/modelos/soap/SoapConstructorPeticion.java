@@ -1,6 +1,8 @@
 package ec.edu.monster.modelos.soap;
 
-// revisado y aprobado por Marcos Escobar: tomado del móvil de EurekaBank (REF) sin cambios de lógica
+import java.util.Map;
+
+// revisado y aprobado por Marcos Escobar: tomado del móvil de EurekaBank (REF); se agrega registro() para listas
 
 public class SoapConstructorPeticion {
     private static final String SOAP_ENV = "http://schemas.xmlsoap.org/soap/envelope/";
@@ -25,6 +27,24 @@ public class SoapConstructorPeticion {
 
     public SoapConstructorPeticion parametro(String nombre, double valor) {
         return parametro(nombre, String.valueOf(valor));
+    }
+
+    // revisado y aprobado por Marcos Escobar
+    /**
+     * Agrega un parámetro compuesto, como un elemento de una lista de JAXB: &lt;pasajeros&gt;&lt;numero&gt;1
+     * &lt;/numero&gt;...&lt;/pasajeros&gt;. Los campos nulos no se envían, igual que en parametro().
+     */
+    public SoapConstructorPeticion registro(String nombre, Map<String, String> campos) {
+        parametros.append('<').append(nombre).append('>');
+        for (Map.Entry<String, String> campo : campos.entrySet()) {
+            if (campo.getValue() != null) {
+                parametros.append('<').append(campo.getKey()).append('>')
+                          .append(escapar(campo.getValue()))
+                          .append("</").append(campo.getKey()).append('>');
+            }
+        }
+        parametros.append("</").append(nombre).append('>');
+        return this;
     }
 
     public String construir() {

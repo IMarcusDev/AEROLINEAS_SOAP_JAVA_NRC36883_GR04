@@ -19,5 +19,8 @@ public enum Campo {
     MONEDA,
     CODIGO,
     LATITUD,
-    LONGITUD
+    LONGITUD,
+    DOCUMENTO,
+    NACIMIENTO,
+    ACOMPANANTE
 }

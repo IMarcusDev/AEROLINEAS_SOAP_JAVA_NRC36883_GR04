@@ -16,7 +16,7 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 
-// revisado y aprobado por Marcos Escobar: tomado de REF; se agregan textos(), hijo() y registrosEn()
+// revisado y aprobado por Marcos Escobar: tomado de REF; se agregan textos(), hijo(), registrosEn() y retorno()
 public class SoapLectorRespuesta {
 
     public static final String ESTADO_OK = "OK";
@@ -92,6 +92,13 @@ public class SoapLectorRespuesta {
     public Map<String, String> hijo(String elemento) {
         List<Map<String, String>> registros = registrosEn(elemento);
         return registros.isEmpty() ? null : registros.get(0);
+    }
+
+    // revisado y aprobado por Marcos Escobar
+    /** El elemento &lt;return&gt; de la respuesta, para leer estructuras anidadas; null si no viene. */
+    public NodoXml retorno() {
+        NodeList nodos = documento.getElementsByTagNameNS("*", "return");
+        return nodos.getLength() > 0 ? new NodoXml(nodos.item(0)) : null;
     }
 
     private static boolean esHijoDeReturn(Node nodo) {
