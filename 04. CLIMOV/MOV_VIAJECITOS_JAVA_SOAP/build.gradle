@@ -1,0 +1,59 @@
+// revisado y aprobado por Marcos Escobar
+plugins {
+    id 'com.android.application' version '9.4.0'
+}
+
+// URL del servidor SOAP de Cóndor. Se cambia en gradle.properties o con -Pservidor=http://<IP>:8080/WS_CONDOR_JAVA_SOAP/
+def servidor = project.findProperty('servidor') ?: 'http://10.0.2.2:8080/WS_CONDOR_JAVA_SOAP/'
+
+android {
+    namespace = 'ec.edu.monster'
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = 'com.espe.mov_viajecitos_java_soap'
+        minSdk = 24
+        targetSdk = 36
+        versionCode = 1
+        versionName = '1.0'
+
+        buildConfigField 'String', 'URL_SERVIDOR', "\"${servidor}\""
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+        // java.time (fechas de vuelo y edad del pasajero) también en Android 7 (API 24)
+        coreLibraryDesugaringEnabled = true
+    }
+
+    // Las pruebas viven en src/main/java/ec/edu/monster/pruebas, como en REF, y no entran en el APK
+    sourceSets {
+        main {
+            java.filter.exclude('ec/edu/monster/pruebas/**')
+        }
+        test {
+            java.srcDir('src/main/java/ec/edu/monster/pruebas')
+        }
+    }
+}
+
+dependencies {
+    implementation 'com.google.android.material:material:1.13.0'
+    // Resortes para la selección de asientos, la insignia del carrito y el carrusel de pases
+    implementation 'androidx.dynamicanimation:dynamicanimation:1.1.0'
+    // Mapa nativo de OpenStreetMap para rutas y oficinas
+    implementation 'org.osmdroid:osmdroid-android:6.1.20'
+    // Leer y generar el QR del boleto con ZXing
+    implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
+
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
+
+    testImplementation 'junit:junit:4.13.2'
+    // org.json de Android es un stub en las pruebas locales; esta es la implementación real
+    testImplementation 'org.json:json:20240303'
+}

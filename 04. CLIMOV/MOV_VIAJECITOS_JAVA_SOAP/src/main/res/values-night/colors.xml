@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- revisado y aprobado por Marcos Escobar -->
+<!-- Tema oscuro: mismos nombres que values/colors.xml, con contraste AA sobre las superficies oscuras. -->
+<resources>
+    <color name="primario">#8DB4FF</color>
+    <color name="sobre_primario">#0A1F45</color>
+    <color name="primario_suave">#1C2E52</color>
+    <color name="sobre_primario_suave">#D6E3FF</color>
+    <color name="acento">#FFB066</color>
+    <color name="acento_suave">#3A2812</color>
+
+    <color name="encabezado_inicio">#0A1528</color>
+    <color name="encabezado_fin">#16305C</color>
+    <color name="sobre_encabezado">#FFFFFF</color>
+    <color name="sobre_encabezado_secundario">#AFC0E0</color>
+
+    <color name="fondo">#0B1220</color>
+    <color name="superficie">#141D2F</color>
+    <color name="superficie_variante">#1B2740</color>
+    <color name="borde">#2A3754</color>
+    <color name="texto">#E8EDF6</color>
+    <color name="texto_secundario">#A9B3C6</color>
+    <color name="texto_terciario">#808BA0</color>
+    <color name="esqueleto">#1E2A42</color>
+    <color name="velo">#B3000000</color>
+
+    <color name="exito">#5BD08D</color>
+    <color name="exito_fondo">#12301F</color>
+    <color name="error">#FF8A80</color>
+    <color name="error_fondo">#3A1616</color>
+    <color name="advertencia">#FFC45C</color>
+    <color name="advertencia_fondo">#3A2B0C</color>
+
+    <color name="ruta_elegida">#8DB4FF</color>
+    <color name="ruta_alterna">#56637D</color>
+    <color name="linea_vuelo">#FFB066</color>
+    <color name="marcador_oficina">#8DB4FF</color>
+    <color name="marcador_aeropuerto">#FFB066</color>
+    <color name="marcador_elegido">#FF8A80</color>
+</resources>

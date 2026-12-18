@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- revisado y aprobado por Marcos Escobar: barra de las pantallas secundarias, con el color del tema -->
+<com.google.android.material.appbar.MaterialToolbar xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/barraSuperior"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/fondo"
+    android:minHeight="?attr/actionBarSize"
+    app:navigationIconTint="@color/texto"
+    app:subtitleTextAppearance="@style/Texto.Secundario"
+    app:titleTextAppearance="@style/Texto.Subtitulo" />

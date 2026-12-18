@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- revisado y aprobado por Marcos Escobar: verificación del QR del boleto con cámara o a mano -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fondo"
+    android:orientation="vertical">
+
+    <include layout="@layout/barra_superior" />
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/contenido"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="24dp">
+
+            <!-- Cámara -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/tarjetaCamara"
+                style="@style/Tarjeta"
+                android:layout_width="match_parent"
+                android:layout_height="300dp"
+                app:cardBackgroundColor="#000000">
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent">
+
+                    <com.journeyapps.barcodescanner.BarcodeView
+                        android:id="@+id/lectorQr"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+
+                    <View
+                        android:id="@+id/marcoQr"
+                        android:layout_width="200dp"
+                        android:layout_height="200dp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/marco_escaner" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="bottom"
+                        android:background="#80000000"
+                        android:gravity="center"
+                        android:padding="10dp"
+                        android:text="@string/apunte_camara"
+                        android:textColor="#FFFFFF" />
+                </FrameLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                android:id="@+id/textoSinCamara"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/fondo_advertencia"
+                android:drawablePadding="10dp"
+                android:gravity="center_vertical"
+                android:padding="12dp"
+                android:text="@string/camara_no_disponible"
+                android:textColor="@color/advertencia"
+                android:visibility="gone"
+                app:drawableStartCompat="@drawable/ic_camara"
+                app:drawableTint="@color/advertencia" />
+
+            <!-- Ingreso manual -->
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/campoCodigo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:hint="@string/codigo_qr"
+                app:startIconDrawable="@drawable/ic_qr">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/entradaCodigo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionDone"
+                    android:inputType="textNoSuggestions|textVisiblePassword"
+                    android:maxLines="2" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/botonVerificar"
+                style="@style/Boton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/verificar" />
+
+            <!-- Resultado como pase -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/tarjetaResultado"
+                style="@style/Tarjeta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:visibility="gone"
+                app:cardElevation="4dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/textoEstadoPase"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@color/exito"
+                        android:drawablePadding="10dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:gravity="center_vertical"
+                        android:padding="16dp"
+                        android:textColor="@color/superficie"
+                        android:textSize="18sp"
+                        app:drawableStartCompat="@drawable/ic_exito"
+                        app:drawableTint="@color/superficie"
+                        tools:text="Boleto válido" />
+
+                    <LinearLayout
+                        android:id="@+id/grupoDatosPase"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:id="@+id/textoPasajeroPase"
+                            style="@style/Texto.Titulo"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            tools:text="ANA PÉREZ" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/textoOrigenPase"
+                                style="@style/Texto.Iata"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                tools:text="UIO" />
+
+                            <ImageView
+                                android:layout_width="0dp"
+                                android:layout_height="24dp"
+                                android:layout_weight="1"
+                                android:importantForAccessibility="no"
+                                android:rotation="90"
+                                android:src="@drawable/ic_avion"
+                                app:tint="@color/primario" />
+
+                            <TextView
+                                android:id="@+id/textoDestinoPase"
+                                style="@style/Texto.Iata"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                tools:text="GYE" />
+                        </LinearLayout>
+
+                        <GridLayout
+                            android:id="@+id/rejillaPase"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:columnCount="3" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/botonOtro"
+                style="@style/Boton.Borde"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/verificar_otro"
+                android:visibility="gone"
+                app:icon="@drawable/ic_qr"
+                app:iconGravity="textStart" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>
