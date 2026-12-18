@@ -41,27 +41,38 @@ Si `buscarVuelosPorFecha` responde «Vuelo no Disponible», la pantalla muestra 
 
 Rutas y Oficinas consultan OSRM (`https://router.project-osrm.org/route/v1/driving/`) directamente desde el teléfono con `alternatives=3&overview=full&steps=true&geometries=geojson`, un tiempo de espera de 10 segundos y el User-Agent `Viajecitos-Movil/1.0 (ESPE NRC36883)`. El mapa descarga las teselas de OpenStreetMap con el mismo User-Agent. La ubicación del teléfono no se envía al servidor de Cóndor.
 
-## Operaciones del carrito (Fase 4)
+## Operaciones de la compra (Fase 4)
 
 Todas reciben `token` y responden `carrito` salvo que se indique otra cosa.
 
-| Operación | Parámetros además de `token` | Respuesta |
-|---|---|---|
-| `CarritoWebService.crearCarrito` | Ninguno | `carrito`; si hay uno abierto y vigente, devuelve ese |
-| `CarritoWebService.agregarTramo` | `idCarrito`, `idVuelo` | `carrito` |
-| `CarritoWebService.quitarTramo` | `idCarrito`, `idVuelo` | `carrito` |
-| `CarritoWebService.registrarPasajeros` | `idCarrito`, `pasajeros` repetido (`PasajeroDTO`) | `carrito`; reemplaza la lista y libera las retenciones |
-| `CarritoWebService.listarAsientosCarrito` | `idCarrito`, `idVuelo` | `mapa` (`MapaAvionDTO`) |
-| `CarritoWebService.sugerirAsientos` | `idCarrito`, `idVuelo`, `incluirPreferente` | `sugerencia` con `asignaciones`, `juntos` y `aviso` |
-| `CarritoWebService.asignarAsientos` | `idCarrito`, `idVuelo`, `asignaciones` repetido (`numeroPasajero`, `codigoAsiento`) | `carrito`; la primera asignación inicia los 10 minutos |
-| `CarritoWebService.extenderRetencion` | `idCarrito` | `carrito`; se permite una sola vez |
-| `CarritoWebService.consultarCarrito` | `idCarrito` | `carrito` con `segundosRestantes` y el total |
-| `CarritoWebService.pagarCarrito` | `idCarrito`, `formaPago` (`CONTADO` o `CREDITO`), `plazoMeses`, `monedaReferencia`, `claveIdempotencia` | `factura` y `boleto` principal |
-| `CarritoWebService.cancelarCarrito` | `idCarrito` | `carrito` cancelado |
-| `CompraWebService.listarMisCompras` | Ninguno | `facturas` repetido (Mis viajes) |
-| `CompraWebService.consultarCompra` | `codigoReserva` | `factura` |
+| Operación | Parámetros además de `token` | Respuesta | Pantalla que la usa |
+|---|---|---|---|
+| `CarritoWebService.crearCarrito` | Ninguno | `carrito`; si hay uno abierto y vigente, devuelve ese | Resultados («Continuar») |
+| `CarritoWebService.agregarTramo` | `idCarrito`, `idVuelo` | `carrito` | Resultados |
+| `CarritoWebService.quitarTramo` | `idCarrito`, `idVuelo` | `carrito` | Ninguna por ahora; el repositorio la implementa |
+| `CarritoWebService.registrarPasajeros` | `idCarrito`, `pasajeros` repetido (`PasajeroDTO`) | `carrito`; reemplaza la lista y libera las retenciones | Pasajeros |
+| `CarritoWebService.listarAsientosCarrito` | `idCarrito`, `idVuelo` | `mapa` (`MapaAvionDTO`) | Asientos |
+| `CarritoWebService.sugerirAsientos` | `idCarrito`, `idVuelo`, `incluirPreferente` | `sugerencia` con `asignaciones`, `juntos` y `aviso` | Asientos |
+| `CarritoWebService.asignarAsientos` | `idCarrito`, `idVuelo`, `asignaciones` repetido (`numeroPasajero`, `codigoAsiento`) | `carrito`; la primera asignación inicia los 10 minutos | Asientos |
+| `CarritoWebService.extenderRetencion` | `idCarrito` | `carrito`; se permite una sola vez | Asientos |
+| `CarritoWebService.consultarCarrito` | `idCarrito` | `carrito` con `segundosRestantes` y el total | Pago e Inicio |
+| `CarritoWebService.pagarCarrito` | `idCarrito`, `formaPago` (`CONTADO` o `CREDITO`), `plazoMeses`, `monedaReferencia`, `claveIdempotencia` | `factura` y `boleto` principal | Pago |
+| `CarritoWebService.cancelarCarrito` | `idCarrito` | `carrito` cancelado | Inicio («Cancelar reserva») |
+| `CreditoWebService.simularAmortizacion` | `importe`, `plazoMeses` (sin `token`) | `plazoMeses`, `monto`, `tasaAnual`, `valorCuota` y `cuotas` repetido | Pago |
+| `CompraWebService.listarMisCompras` | Ninguno | `facturas` repetido, solo la cabecera | Mis viajes |
+| `CompraWebService.consultarFactura` | `numeroFactura` | `factura` con `detalle`, `cuotas` y `boletos` | Factura, al abrirla desde Mis viajes |
 
-Campos que leerá el móvil:
+`CompraWebService.consultarCompra` (por PNR) queda disponible en el servidor, pero el móvil no la usa porque Mis viajes ya conoce el número de factura.
+
+### Cómo usa el móvil el carrito
+
+- Al pulsar «Continuar» en Resultados, el móvil llama a `crearCarrito`. Si el servidor devuelve un carrito abierto con los mismos vuelos, lo retoma; si tiene otros, lo cancela, crea uno nuevo y agrega los vuelos elegidos, porque los pasajeros y las retenciones del carrito anterior ya no sirven.
+- `registrarPasajeros` se envía al pulsar «Elegir asientos». Antes, el móvil valida la cédula, el pasaporte, las edades y los infantes con las mismas reglas del servidor, para marcar el error en el campo.
+- En Asientos, el pasajero toca un chip y luego un asiento. `asignarAsientos` se envía solo cuando todos los pasajeros con asiento de ese vuelo tienen uno, porque la operación espera la lista completa. El mapa cambia antes de la respuesta y, si el servidor rechaza un asiento, vuelve al estado anterior con el mensaje del servidor y recarga el mapa.
+- El reloj de la reserva se calcula con `segundosRestantes` y se vuelve a sincronizar con cada respuesta del carrito. Si una operación responde «Su reserva venció y los asientos fueron liberados» o «Carrito no disponible», el móvil vuelve a Inicio.
+- La tabla de Pago se pide con `simularAmortizacion` sobre el total con IVA. Al mover el plazo, el móvil espera 250 ms sin cambios antes de llamar.
+
+Campos que lee el móvil:
 
 - `CarritoDTO`: `idCarrito`, `estado`, `creado`, `vence`, `ahora`, `segundosRestantes`, `extendido`, `tramos`, `pasajeros`, `titular`, `asientosNecesarios`, `lineas`, `subtotal`, `iva`, `total`, `listoParaPagar` y `aviso`.
 - `TramoDTO`: `orden`, `vuelo` (un `VueloDTO`) y `asignaciones`.
@@ -102,4 +113,4 @@ El móvil genera un UUID como `claveIdempotencia` una vez por intento de pago y 
 </S:Envelope>
 ```
 
-Las pruebas de `src/main/java/ec/edu/monster/pruebas/repositorios/RepositoriosSoapTest.java` comprueban el armado y la lectura de cada mensaje de esta tabla con un transporte falso, sin red.
+Las pruebas de `src/main/java/ec/edu/monster/pruebas/repositorios/RepositoriosSoapTest.java` y `CarritoSoapTest.java` comprueban el armado y la lectura de cada mensaje de estas tablas con un transporte falso, sin red.

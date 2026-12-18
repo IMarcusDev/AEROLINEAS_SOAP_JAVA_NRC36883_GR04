@@ -94,17 +94,44 @@ Verificación:
 - `lintDebug` termina sin errores; quedan avisos menores y 17 recursos que usará la Fase 4.
 - En el emulador Pixel 7 con Android 16, contra Payara y MariaDB locales, el inicio cargó las ciudades por SOAP; la búsqueda UIO→GYE del 19 de diciembre mostró «Vuelo no Disponible» con las fechas 20 y 21 sugeridas; la del 20 destacó CO103 en $178,00, seguido de CO102 y CO101; y Oficinas mostró las oficinas del servidor sobre el mapa de OpenStreetMap. Esa prueba corrigió dos botones que se cortaban en Inicio y Oficinas.
 
+## Fase 4: compra en el móvil (terminada el 18/12/2026)
+
+El móvil completa la compra con el carrito de Cóndor. «Continuar» en Resultados crea o retoma el carrito y abre Pasajeros, que muestra una tarjeta plegable por pasajero con la etiqueta del tipo calculado, la validación de cédula y pasaporte al salir del campo, «Yo también viajo» en el primer adulto y la elección del adulto que lleva a cada infante. Asientos dibuja el fuselaje en un `Canvas` (`MapaAsientosView`), con la nariz arriba, letras, pasillo, alas, «SALIDA» en las filas de emergencia, la zona preferente con su recargo, la leyenda, chips por pasajero, una pestaña por tramo, zoom y desplazamiento. Pago muestra el desglose por pasajero y tramo, el IVA, la moneda de referencia y, a crédito, el plazo con la tabla de amortización. Factura muestra el PNR, el carrusel de pases con QR, el talón perforado y la opción de compartir el pase como imagen. Mis viajes agrupa las compras por PNR en próximas y pasadas, e Inicio suma el acceso a Mis viajes y la tarjeta «Tu reserva vence en mm:ss» con «Retomar» y «Cancelar reserva».
+
+La lógica sigue fuera de Android: `CarritoControlador` (carrito, pasajeros, asientos, pago e idempotencia), `SeleccionAsientos` (selección optimista y su reversión), `ValidadorPasajeros` y `MisViajesControlador`. `CarritoServicio` guarda en memoria el carrito y el borrador de los pasajeros. Los repositorios SOAP de carrito, compra y crédito leen las respuestas con `LectorCompra`.
+
+Decisiones tomadas sin consulta por ser las más cercanas a una aerolínea real o a la referencia:
+
+- Los asientos de un vuelo se envían al servidor solo cuando cada pasajero con asiento tiene uno, porque `asignarAsientos` espera la lista completa. Por eso la retención empieza al completar el vuelo y no con el primer toque.
+- Si el carrito abierto tiene otros vuelos, el móvil lo cancela y crea uno nuevo en lugar de quitar tramos. Si tiene los mismos, lo retoma.
+- «Extender» aparece cuando quedan tres minutos o menos y el carrito no se extendió antes.
+- El embarque del pase es 30 minutos antes de la salida, y la puerta se muestra como «—» porque Cóndor no la asigna.
+- «Retomar» abre Pago si todos tienen asiento y, si no, Asientos.
+- Cerrar sesión borra el carrito del teléfono, pero no lo cancela en el servidor; al volver a entrar, `crearCarrito` lo devuelve mientras siga vigente.
+- El borrador de los pasajeros vive solo en memoria, igual que la sesión.
+- El titular aparece en la lista de acompañantes como «Usted (<usuario>)», porque la sesión solo conoce el usuario.
+- La celebración de la compra ocurre una sola vez, al llegar desde Pago, y no se muestra con la animación del sistema desactivada.
+
+Verificación:
+
+- Pasaron 63 pruebas JUnit en ocho clases, 23 de ellas nuevas: `CarritoSoapTest` (9) arma y lee cada mensaje del carrito con un transporte falso, y `CompraControladoresTest` (14) prueba el tipo de pasajero por edad, las reglas de infantes, la reversión de la selección optimista, la reserva vencida, la clave de idempotencia y Mis viajes. Ninguna prueba usa red.
+- `lintDebug` termina con 0 errores y 68 avisos (recursos sin uso de fases anteriores, sobredibujo y textos armados en código).
+- Como al Pixel 7 le faltaba espacio, se creó el AVD `viajecitos_prueba` (Android 16, API 36). Contra Payara y MariaDB locales, `ana` buscó UIO→GYE para el 20 de diciembre con un adulto, un niño y un infante, eligió CO103 y registró los pasajeros con cédula y pasaporte. El asiento ocupado 1E se rechazó con «Asiento ocupado: 1E», y la sugerencia ubicó juntos 7E y 7F e inició la cuenta de diez minutos. El desglose dio $329,30 más $49,40 de IVA, y el crédito a 6 meses, cuotas de $66,19. La compra terminó con la factura 1148 y el PNR RL3WQ6, tres pases (el del infante «En brazos») y la hoja de compartir. Mis viajes la listó junto a las anteriores, y en Inicio la tarjeta de una reserva abierta retomó el pago y canceló la reserva.
+- La prueba en el emulador encontró y corrigió un cierre de la aplicación al elegir una fecha de nacimiento (dos métodos de la tarjeta se llamaban entre sí), la clase del pase sin tilde, la franja del pase con esquinas inferiores redondeadas y el chevron de las tarjetas.
+
 ## Pendiente
 
 - **Urgente, fuera del código:** `DBConfig.java` del commit inicial tiene como valores por omisión el endpoint, el usuario maestro y la clave de RDS, y el repositorio de GitHub es público. Marcos debe cambiar la clave del usuario maestro y limitar el grupo de seguridad a las IP del equipo. La Fase 2 quita esos valores del código, pero la clave sigue en el historial.
 - La migración 001 no se ha ejecutado contra RDS, y el servidor nuevo no se ha probado contra RDS.
 - La conversión a una moneda distinta de USD con Frankfurter real queda pendiente de una prueba en vivo.
 - La web desplegada en el Payara local apuntaba a una carpeta que ya no existe; el detalle está en `CAMBIOS_PARA_CLIENTES.md`.
-- En el móvil faltan por probar en un dispositivo el inicio de sesión, el registro, la conversión, la verificación de boleto, Rutas con OSRM real y la cámara. El emulador de prueba se quedó sin espacio libre por otras aplicaciones instaladas y la aplicación quedó desinstalada de él.
+- En el móvil faltan por probar en un dispositivo el registro, la conversión, la verificación de boleto, Rutas con OSRM real y la cámara. Las pruebas se hacen en el AVD `viajecitos_prueba`, porque el Pixel 7 no tiene espacio libre.
+- De la compra en el móvil faltan por probar en vivo el rechazo de un asiento que otro carrito tomó primero (cubierto con pruebas JUnit), «Extender», el vencimiento de la reserva, ida y regreso con dos pestañas, el tema oscuro y TalkBack.
+- La base local conserva las compras de prueba de `ana` (entre ellas RL3WQ6) y un carrito abierto y vencido de las suites SoapUI; se limpian con `down -v`.
 
-## Contexto para la Fase 4
+## Contexto para la Fase 5
 
-En Resultados, «Continuar» pide iniciar sesión si no la hay y por ahora solo muestra un aviso; la Fase 4 debe reemplazarlo por `crearCarrito` y `agregarTramo` con los vuelos elegidos (`ViajeServicio` guarda la solicitud y los vuelos de ida y regreso). Ya existen `ConteoPasajeros` con las reglas de pasajeros, `TipoPasajero`, las validaciones de documento en `ValidadorDatos` y `CuentaRegresiva` para el tiempo de retención. Faltan Mis viajes y la tarjeta de reserva abierta en Inicio.
+La consola va en `04. CLICON/CONSOLE_VIAJECITOS_JAVA_SOAP` con Java 21, Maven y sin dependencias externas, según la sección 8 de la guía. El transporte SOAP, el constructor de sobres y el lector de respuestas del móvil (`modelos/soap`, `NodoXml`) no dependen de Android y sirven de base, igual que `CarritoControlador`, `SeleccionAsientos`, `ValidadorPasajeros`, `MisViajesControlador` y los lectores de `LectorCompra`. Las respuestas reales recortadas de `pruebas/apoyo/RespuestasCarrito.java` sirven para el servidor falso en memoria. `CONTRATO_SOAP.md` del móvil enumera las operaciones y los campos que hacen falta.
 
 ## Cambios para la documentación
 
@@ -132,3 +159,9 @@ Lista para que Marcos actualice el ERS y el ECUD.
 | Buscar Vuelos (móvil) | Si no hay vuelos en la fecha, el móvil muestra «Vuelo no Disponible» y sugiere las fechas futuras con vuelos disponibles en la ruta; los vuelos agotados se muestran sin poder elegirlos | `VueloWebService.listarCatalogoVuelos` |
 | Consultar Rutas y Oficinas (móvil) | El móvil calcula la ruta por carretera con OSRM desde el teléfono y compara su duración con la del vuelo; la ubicación no se envía a Cóndor | OSRM |
 | Datos de prueba | 20 vuelos en A320 y E190; GPS→GYE es el caso de «Vuelo no Disponible» (como en el ECUD4) | `seed.sql` |
+| Registrar Pasajeros (móvil) | El móvil valida la cédula y el pasaporte al salir del campo, muestra el tipo de pasajero calculado con la fecha del primer vuelo, ofrece «Yo también viajo» al primer adulto y pide el adulto que lleva a cada infante | `CarritoWebService.registrarPasajeros` |
+| Seleccionar Asiento y Retener Asientos (móvil) | El cliente toca un pasajero y luego un asiento; el mapa cambia al instante y, si el servidor rechaza el asiento, vuelve atrás con el mensaje. La retención de 10 minutos empieza cuando todos los pasajeros del vuelo tienen asiento. «Extender» aparece en los últimos tres minutos | `listarAsientosCarrito`, `sugerirAsientos`, `asignarAsientos`, `extenderRetencion` |
+| Pagar Carrito (móvil) | Antes de pagar se muestran el desglose por pasajero y tramo, el IVA, el equivalente en la moneda de referencia y, a crédito, la tabla de amortización del total con IVA; el pago pide confirmación | `pagarCarrito`, `CreditoWebService.simularAmortizacion` |
+| Generar y Consultar Factura (móvil) | La factura muestra el PNR y un pase por pasajero y tramo con QR, embarque 30 minutos antes de la salida, puerta «—» y grupo de abordaje; el pase se puede compartir como imagen | `CompraWebService.consultarFactura`, `BoletoDTO.grupoAbordaje` |
+| Nuevo: Mis viajes (móvil) | Lista las compras del cliente por PNR, separadas en próximas y pasadas, y abre la factura de cada una | `CompraWebService.listarMisCompras`, `consultarFactura` |
+| Gestionar Carrito (móvil) | Inicio muestra la reserva abierta con su cuenta regresiva y permite retomarla o cancelarla; cerrar sesión no cancela el carrito en el servidor | `consultarCarrito`, `cancelarCarrito` |
