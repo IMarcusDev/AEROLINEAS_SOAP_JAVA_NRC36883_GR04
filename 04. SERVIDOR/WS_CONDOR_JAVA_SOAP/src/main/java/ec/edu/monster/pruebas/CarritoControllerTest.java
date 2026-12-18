@@ -99,6 +99,25 @@ class CarritoControllerTest {
         assertMensaje(VENCIDO, () -> carritos.pagar(ana, deAna, FormaPago.CONTADO, 0, "USD", "clave-vencida"));
     }
 
+    // revisado y aprobado por Marcos Escobar
+    @Test
+    void crearCarritoDevuelveElAbiertoVigenteYAbreOtroSiVencio() throws Exception {
+        String deAna = carritoConAdulto(ana, "Ana Torres", "1710034065");
+        carritos.asignarAsientos(ana, deAna, 1, List.of(asignar(1, "15C")));
+        reloj.avanzar(Duration.ofMinutes(5));
+
+        CarritoDTO mismo = carritos.crear(ana);
+        assertEquals(deAna, mismo.idCarrito);
+        assertEquals(1, mismo.tramos.size());
+        assertEquals(300, mismo.segundosRestantes);
+
+        reloj.avanzar(Duration.ofMinutes(6));
+        CarritoDTO nuevo = carritos.crear(ana);
+        assertNotEquals(deAna, nuevo.idCarrito);
+        assertEquals("VENCIDO", carritos.consultar(ana, deAna).estado);
+        assertFalse(base.retenciones.containsKey("1|15C"));
+    }
+
     @Test
     void laRetencionSeExtiendeUnaSolaVez() throws Exception {
         String deAna = carritoConAdulto(ana, "Ana Torres", "1710034065");

@@ -31,7 +31,7 @@ El grupo de abordaje vale 1 para la clase preferente, 2 para las compras con ni�
 
 | Operación | Parámetros | Respuesta |
 |---|---|---|
-| `crearCarrito` | `token` | `carrito`. Cancela el carrito abierto anterior del cliente. |
+| `crearCarrito` | `token` | `carrito`. Si el cliente ya tiene un carrito abierto y vigente, devuelve ese con sus vuelos, pasajeros y asientos; si venció, lo marca VENCIDO y abre uno nuevo. |
 | `agregarTramo` | `token`, `idCarrito`, `idVuelo` | `carrito`. El vuelo se agrega al final y debe salir después de que llegue el anterior. |
 | `quitarTramo` | `token`, `idCarrito`, `idVuelo` | `carrito`. Los tramos siguientes se renumeran. |
 | `registrarPasajeros` | `token`, `idCarrito`, `pasajeros` (lista de `PasajeroDTO`) | `carrito`. Reemplaza la lista completa y libera las retenciones. |

@@ -83,17 +83,28 @@ public class CarritoController {
     }
 
     // revisado y aprobado por Marcos Escobar
-    // Un cliente tiene un solo carrito abierto: al crear otro se cancelan los anteriores y se liberan sus asientos.
+    // Un cliente tiene un solo carrito abierto: si ya tiene uno vigente se devuelve ese, con sus vuelos,
+    // pasajeros y asientos; los que vencieron se marcan VENCIDO y liberan sus asientos. El bloqueo del
+    // cliente evita que dos llamadas simultáneas abran dos carritos.
     public CarritoDTO crear(String token) throws SQLException {
         int cliente = cliente(token);
         LocalDateTime ahora = ahora();
         return enTransaccion(conexion -> {
+            compras.bloquearCliente(conexion, cliente);
+            Carrito vigente = null;
             for (String anterior : carritos.listarAbiertos(conexion, cliente)) {
                 Carrito carrito = carritos.bloquear(conexion, anterior);
-                if (carrito != null && "ABIERTO".equals(carrito.estado())) {
-                    carritos.borrarRetenciones(conexion, anterior, null);
-                    carritos.actualizar(conexion, carrito.con("CANCELADO", carrito.vence(), carrito.extendido()));
+                if (carrito == null || !"ABIERTO".equals(carrito.estado())) {
+                    continue;
                 }
+                if (vencido(carrito, ahora)) {
+                    vencer(conexion, carrito);
+                } else if (vigente == null || carrito.creado().isAfter(vigente.creado())) {
+                    vigente = carrito;
+                }
+            }
+            if (vigente != null) {
+                return armar(conexion, vigente, ahora);
             }
             Carrito nuevo = new Carrito(UUID.randomUUID().toString(), cliente, "ABIERTO", ahora, null, false);
             carritos.crear(conexion, nuevo);
