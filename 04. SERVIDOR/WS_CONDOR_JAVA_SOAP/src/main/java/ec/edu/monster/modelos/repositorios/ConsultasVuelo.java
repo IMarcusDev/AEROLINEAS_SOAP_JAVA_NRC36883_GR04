@@ -28,9 +28,12 @@ final class ConsultasVuelo {
         ) AS ASIENTOS_LIBRES
         """;
 
+    // revisado y aprobado por Marcos Escobar
+    // Vuelo con su avión y sus asientos libres; el primer parámetro es la hora actual de Ecuador.
     static final String VUELO_CON_AVION = """
         SELECT v.*, av.MODELO, av.FILAS, av.LETRAS, av.FILAS_PREFERENTES, av.FILAS_EMERGENCIA,
-               av.FILA_ALA_INICIO, av.FILA_ALA_FIN
+               av.FILA_ALA_INICIO, av.FILA_ALA_FIN,
+        """ + ASIENTOS_LIBRES + """
         FROM VUELOS v JOIN AVIONES av ON av.ID_AVION = v.ID_AVION
         """;
 

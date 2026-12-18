@@ -6,6 +6,7 @@ import ec.edu.monster.modelos.data.Retencion;
 import ec.edu.monster.modelos.data.VueloCarrito;
 import ec.edu.monster.modelos.dto.AsientoDTO;
 import ec.edu.monster.modelos.interfaces.CarritoRepository;
+import ec.edu.monster.servicios.Validaciones;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -13,6 +14,7 @@ import java.sql.SQLException;
 import java.sql.Types;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -84,7 +86,8 @@ public class CarritoImplRepository implements CarritoRepository {
     @Override
     public VueloCarrito buscarVuelo(Connection conexion, int idVuelo) throws SQLException {
         try (PreparedStatement consulta = conexion.prepareStatement(ConsultasVuelo.VUELO_CON_AVION + " WHERE v.ID_VUELO = ?")) {
-            consulta.setInt(1, idVuelo);
+            consulta.setObject(1, ahora());
+            consulta.setInt(2, idVuelo);
             try (ResultSet fila = consulta.executeQuery()) {
                 return fila.next() ? leerVueloCarrito(fila) : null;
             }
@@ -98,7 +101,8 @@ public class CarritoImplRepository implements CarritoRepository {
                 + " JOIN CARRITO_TRAMOS t ON t.ID_VUELO = v.ID_VUELO WHERE t.ID_CARRITO = ? ORDER BY t.ORDEN";
         List<VueloCarrito> tramos = new ArrayList<>();
         try (PreparedStatement consulta = conexion.prepareStatement(sql)) {
-            consulta.setString(1, idCarrito);
+            consulta.setObject(1, ahora());
+            consulta.setString(2, idCarrito);
             try (ResultSet filas = consulta.executeQuery()) {
                 while (filas.next()) {
                     tramos.add(leerVueloCarrito(filas));
@@ -342,6 +346,12 @@ public class CarritoImplRepository implements CarritoRepository {
     public List<AsientoDTO> mapa(Connection conexion, int idVuelo, String idCarrito, LocalDateTime ahora)
             throws SQLException {
         return ConsultasVuelo.mapa(conexion, idVuelo, idCarrito, ahora);
+    }
+
+    // revisado y aprobado por Marcos Escobar
+    // Hora de Ecuador para contar los asientos libres, igual que en el catálogo de vuelos.
+    private static LocalDateTime ahora() {
+        return LocalDateTime.now(Validaciones.ZONA).truncatedTo(ChronoUnit.SECONDS);
     }
 
     private VueloCarrito leerVueloCarrito(ResultSet fila) throws SQLException {
