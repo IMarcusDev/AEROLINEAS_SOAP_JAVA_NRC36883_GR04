@@ -67,7 +67,7 @@ public final class ConversionService {
     }
 
     // revisado y aprobado por Marcos Escobar
-    static BigDecimal leerTasa(String cuerpo) {
+    public static BigDecimal leerTasa(String cuerpo) {
         JsonNumber numero;
         try (JsonReader lector = Json.createReader(new StringReader(cuerpo == null ? "" : cuerpo))) {
             numero = lector.readObject().getJsonNumber("rate");

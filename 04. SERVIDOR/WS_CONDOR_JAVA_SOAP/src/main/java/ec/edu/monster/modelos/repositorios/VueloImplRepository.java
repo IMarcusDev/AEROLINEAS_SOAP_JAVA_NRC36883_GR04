@@ -12,21 +12,25 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
 public class VueloImplRepository implements VueloRepository {
+    // revisado y aprobado por Marcos Escobar
+    // Agrega el modelo del avión y los asientos libres (sin boleto ni retención vigente).
     @Override
     public List<VueloDTO> buscar(String origen, String destino, LocalDate fecha) throws SQLException {
-        String sql = """
-            SELECT * FROM VUELOS
-            WHERE CIUDAD_ORIGEN = ? AND CIUDAD_DESTINO = ? AND HORA_SALIDA > ? AND ESTADO = 'PROGRAMADO'
+        String sql = "SELECT v.*, av.MODELO, " + ConsultasVuelo.ASIENTOS_LIBRES + """
+            FROM VUELOS v JOIN AVIONES av ON av.ID_AVION = v.ID_AVION
+            WHERE v.CIUDAD_ORIGEN = ? AND v.CIUDAD_DESTINO = ? AND v.HORA_SALIDA > ? AND v.ESTADO = 'PROGRAMADO'
             """;
         if (fecha != null) {
-            sql += " AND HORA_SALIDA >= ? AND HORA_SALIDA < ?";
+            sql += " AND v.HORA_SALIDA >= ? AND v.HORA_SALIDA < ?";
         }
-        sql += " ORDER BY VALOR DESC, HORA_SALIDA, ID_VUELO";
+        sql += " ORDER BY v.VALOR DESC, v.HORA_SALIDA, v.ID_VUELO";
 
+        LocalDateTime ahora = ahora();
         List<VueloDTO> vuelos = new ArrayList<>();
         try (Connection conexion = DBConfig.getInstancia().abrirConexion();
              PreparedStatement consulta = conexion.prepareStatement(sql)) {
@@ -42,42 +46,33 @@ public class VueloImplRepository implements VueloRepository {
                 }
             }
 
-            consulta.setString(1, origen);
-            consulta.setString(2, destino);
-            consulta.setObject(3, LocalDateTime.now(Validaciones.ZONA));
+            consulta.setObject(1, ahora);
+            consulta.setString(2, origen);
+            consulta.setString(3, destino);
+            consulta.setObject(4, ahora);
             if (fecha != null) {
-                consulta.setObject(4, fecha.atStartOfDay());
-                consulta.setObject(5, fecha.plusDays(1).atStartOfDay());
+                consulta.setObject(5, fecha.atStartOfDay());
+                consulta.setObject(6, fecha.plusDays(1).atStartOfDay());
             }
             try (ResultSet filas = consulta.executeQuery()) {
                 while (filas.next()) {
-                    vuelos.add(leerVuelo(filas));
+                    vuelos.add(ConsultasVuelo.leerVuelo(filas));
                 }
             }
         }
         return vuelos;
     }
 
+    // revisado y aprobado por Marcos Escobar
+    // Un vuelo sin asientos libres (vendidos o retenidos por un carrito vigente) aparece como AGOTADO.
     @Override
     public List<VueloDTO> listarCatalogo(String origen, String destino, LocalDate fecha) throws SQLException {
-        String sql = """
-            SELECT v.*,
-                CASE
-                    WHEN v.HORA_SALIDA <= ? THEN 'VENCIDO'
-                    WHEN v.ESTADO <> 'PROGRAMADO' THEN 'NO_DISPONIBLE'
-                    WHEN EXISTS (
-                        SELECT 1 FROM ASIENTOS a
-                        WHERE a.ID_VUELO = v.ID_VUELO
-                        AND NOT EXISTS (
-                            SELECT 1 FROM BOLETOS b WHERE b.ID_VUELO = a.ID_VUELO AND b.ASIENTO = a.CODIGO_ASIENTO
-                        )
-                    ) THEN 'DISPONIBLE'
-                    ELSE 'AGOTADO'
-                END AS SITUACION
-            FROM VUELOS v WHERE 1 = 1
-            """;
+        String sql = "SELECT v.*, av.MODELO, " + ConsultasVuelo.ASIENTOS_LIBRES
+                + " FROM VUELOS v JOIN AVIONES av ON av.ID_AVION = v.ID_AVION WHERE 1 = 1";
+        LocalDateTime ahora = ahora();
         List<Object> parametros = new ArrayList<>();
-        parametros.add(LocalDateTime.now(Validaciones.ZONA));
+        parametros.add(ahora);
+        parametros.add(ahora);
         if (origen != null) {
             sql += " AND v.CIUDAD_ORIGEN = ?";
             parametros.add(origen);
@@ -91,13 +86,21 @@ public class VueloImplRepository implements VueloRepository {
             parametros.add(fecha.atStartOfDay());
             parametros.add(fecha.plusDays(1).atStartOfDay());
         }
-        sql += " ORDER BY CASE SITUACION WHEN 'DISPONIBLE' THEN 0 WHEN 'VENCIDO' THEN 2 ELSE 1 END,";
+        sql = """
+            SELECT x.*,
+                CASE
+                    WHEN x.HORA_SALIDA <= ? THEN 'VENCIDO'
+                    WHEN x.ESTADO <> 'PROGRAMADO' THEN 'NO_DISPONIBLE'
+                    WHEN x.ASIENTOS_LIBRES > 0 THEN 'DISPONIBLE'
+                    ELSE 'AGOTADO'
+                END AS SITUACION
+            FROM (""" + sql + ") x ORDER BY CASE SITUACION WHEN 'DISPONIBLE' THEN 0 WHEN 'VENCIDO' THEN 2 ELSE 1 END,";
         if (fecha != null) {
-            sql += " CASE WHEN SITUACION = 'DISPONIBLE' THEN v.VALOR END DESC,";
+            sql += " CASE WHEN SITUACION = 'DISPONIBLE' THEN x.VALOR END DESC,";
         }
         sql += """
-                CASE WHEN SITUACION <> 'VENCIDO' THEN v.HORA_SALIDA END,
-                CASE WHEN SITUACION = 'VENCIDO' THEN v.HORA_SALIDA END DESC, v.ID_VUELO
+                CASE WHEN SITUACION <> 'VENCIDO' THEN x.HORA_SALIDA END,
+                CASE WHEN SITUACION = 'VENCIDO' THEN x.HORA_SALIDA END DESC, x.ID_VUELO
             """;
 
         List<VueloDTO> vuelos = new ArrayList<>();
@@ -108,7 +111,7 @@ public class VueloImplRepository implements VueloRepository {
             }
             try (ResultSet filas = consulta.executeQuery()) {
                 while (filas.next()) {
-                    VueloDTO vuelo = leerVuelo(filas);
+                    VueloDTO vuelo = ConsultasVuelo.leerVuelo(filas);
                     vuelo.situacion = filas.getString("SITUACION");
                     vuelos.add(vuelo);
                 }
@@ -117,43 +120,16 @@ public class VueloImplRepository implements VueloRepository {
         return vuelos;
     }
 
-    private VueloDTO leerVuelo(ResultSet fila) throws SQLException {
-        VueloDTO vuelo = new VueloDTO();
-        vuelo.idVuelo = fila.getInt("ID_VUELO");
-        vuelo.numeroVuelo = fila.getString("NUMERO_VUELO");
-        vuelo.ciudadOrigen = fila.getString("CIUDAD_ORIGEN");
-        vuelo.ciudadDestino = fila.getString("CIUDAD_DESTINO");
-        vuelo.horaSalida = fila.getObject("HORA_SALIDA", LocalDateTime.class).toString();
-        vuelo.horaLlegada = fila.getObject("HORA_LLEGADA", LocalDateTime.class).toString();
-        vuelo.valor = fila.getBigDecimal("VALOR");
-        vuelo.capacidad = fila.getInt("CAPACIDAD");
-        return vuelo;
-    }
-
+    // revisado y aprobado por Marcos Escobar
+    // Un asiento retenido por un carrito vigente también se marca como ocupado.
     @Override
     public List<AsientoDTO> listarAsientos(int idVuelo) throws SQLException {
-        String sql = """
-            SELECT a.CODIGO_ASIENTO, a.CLASE, b.ID_BOLETO IS NOT NULL AS OCUPADO
-            FROM ASIENTOS a
-            LEFT JOIN BOLETOS b ON b.ID_VUELO = a.ID_VUELO AND b.ASIENTO = a.CODIGO_ASIENTO
-            WHERE a.ID_VUELO = ?
-            ORDER BY LENGTH(a.CODIGO_ASIENTO), a.CODIGO_ASIENTO
-            """;
-
-        List<AsientoDTO> asientos = new ArrayList<>();
-        try (Connection conexion = DBConfig.getInstancia().abrirConexion();
-             PreparedStatement consulta = conexion.prepareStatement(sql)) {
-            consulta.setInt(1, idVuelo);
-            try (ResultSet filas = consulta.executeQuery()) {
-                while (filas.next()) {
-                    AsientoDTO asiento = new AsientoDTO();
-                    asiento.codigo = filas.getString("CODIGO_ASIENTO");
-                    asiento.clase = filas.getString("CLASE");
-                    asiento.ocupado = filas.getBoolean("OCUPADO");
-                    asientos.add(asiento);
-                }
-            }
+        try (Connection conexion = DBConfig.getInstancia().abrirConexion()) {
+            return ConsultasVuelo.mapa(conexion, idVuelo, null, ahora());
         }
-        return asientos;
+    }
+
+    private static LocalDateTime ahora() {
+        return LocalDateTime.now(Validaciones.ZONA).truncatedTo(ChronoUnit.SECONDS);
     }
 }
