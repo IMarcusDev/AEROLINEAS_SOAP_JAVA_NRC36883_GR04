@@ -6,7 +6,7 @@ Proyecto integrador de Arquitectura de Software (NRC 36883, ESPE). Aerolíneas C
 |---|---|---|
 | `03. BDD/` | Esquema, seed, migraciones, `docker-compose.yml` y guía de RDS | Marcos |
 | `04. SERVIDOR/WS_CONDOR_JAVA_SOAP/` | Servidor SOAP (Java 17, Jakarta EE, Metro, Payara) | Marcos |
-| `04. CLIMOV/MOV_VIAJECITOS_JAVA_SOAP/` | Cliente Android (pendiente) | Marcos |
+| `04. CLIMOV/MOV_VIAJECITOS_JAVA_SOAP/` | Cliente Android (Java 17, Gradle, SOAP sin librerías externas) | Marcos |
 | `04. CLICON/CONSOLE_VIAJECITOS_JAVA_SOAP/` | Cliente de consola (pendiente) | Marcos |
 | `04. CLIWEB/`, `04. CLIESC/` | Web (JSP y Servlets) y escritorio | Compañero, **no se modifican** |
 
@@ -65,7 +65,7 @@ Decisiones tomadas sin consulta por ser las más cercanas a una aerolínea real:
 
 Verificación:
 
-- Pasaron 41 pruebas JUnit, entre ellas dos hilos sobre el mismo asiento con un solo ganador, el vencimiento de la retención, la idempotencia de `pagarCarrito`, la amortización sobre el total con IVA y la sugerencia en menos de 100 ms.
+- Pasaron 42 pruebas JUnit, entre ellas dos hilos sobre el mismo asiento con un solo ganador, el vencimiento de la retención, la idempotencia de `pagarCarrito`, la amortización sobre el total con IVA y la sugerencia en menos de 100 ms.
 - En Payara con MariaDB local pasaron 49 comprobaciones de extremo a extremo: compra familiar con infante, pago simultáneo con la misma clave, 15 carreras reales por un asiento con un ganador en cada una, vencimiento con liberación de asientos y compatibilidad de `comprarBoleto`.
 - El proyecto SoapUI cubre las 34 operaciones de los siete servicios y sus cuatro suites (70 pasos y 131 afirmaciones) pasaron dos veces seguidas con `testrunner`. Las suites de sesión y de carrito registran un cliente nuevo en cada corrida, por lo que se pueden repetir sin reiniciar la base.
 - La web de Viajecitos, compilada desde una copia temporal sin cambios, compró a crédito y mostró la factura contra el servidor nuevo.
@@ -78,12 +78,33 @@ Para RDS, la base debe tener el DDL y el seed nuevos (o la migración 001) segú
 
 Para probar con SoapUI, importa `CONDOR_JAVA_SOAP-soapui-project.xml` de `src/main/java/ec/edu/monster/pruebas` y ejecuta las suites, o desde la consola `testrunner.bat -r "<ruta del proyecto>"`. Las propiedades `VueloCompra`, `VueloIda` y `VueloVuelta` usan los vuelos 9, 6 y 15 del seed.
 
+## Fase 3: base del móvil (terminada el 18/12/2026)
+
+El cliente Android sigue la estructura del móvil de EurekaBank: `config`, `modelos` (datos, interfaces, repositorios SOAP y lector de respuestas), `servicios`, `controlador`, `integracion` (OSRM), `utils` y `vista`. El transporte, el constructor de sobres SOAP y el manejo de errores se copiaron de la referencia sin cambios de lógica, y cada repositorio lee los campos de Cóndor por su nombre. Los controladores no dependen de Android, por lo que las pruebas los ejercitan con repositorios falsos y un reloj fijo en la hora de Ecuador. `CONTRATO_SOAP.md` del módulo describe las operaciones que usa el móvil y las del carrito que usará la Fase 4.
+
+Las pantallas de esta fase son Inicio (buscador de solo ida o ida y regreso, origen, destino, fecha y pasajeros), Iniciar sesión y registro, Resultados (vuelo de mayor valor destacado y los demás vuelos del día), Rutas, Oficinas, Verificar boleto (cámara o código escrito) y Convertir moneda, que exige sesión. El sistema de diseño está en `vista/diseno`: `Movimiento` reúne las curvas, duraciones y entradas escalonadas y respeta la animación desactivada del sistema, `Pulsable` reduce el elemento a 0,97 al tocarlo y `Haptica` da la vibración de confirmación, rechazo y selección. Los temas claro y oscuro comparten los mismos nombres de color y los precios usan números tabulares.
+
+Decisiones tomadas sin consulta por ser las más cercanas a la referencia o a una aerolínea real: la sesión vive solo en memoria, como en EurekaBank; tras el registro la aplicación inicia sesión sola; el origen inicial es UIO y la fecha inicial es mañana; ida y regreso usa un selector de rango de fechas; los vuelos agotados se muestran atenuados en su lugar de la lista; la barra de selección muestra el precio por persona y la tarifa real la calculará el carrito; «Cómo llegar» calcula en el teléfono la ruta por carretera con OSRM desde el GPS o un punto marcado; la conversión parte de USD con EUR elegido por omisión; y el mapa invierte sus colores en el tema oscuro.
+
+Compilación: con el SDK de Android en `ANDROID_HOME`, ejecuta `gradlew.bat assembleDebug` desde `04. CLIMOV/MOV_VIAJECITOS_JAVA_SOAP`. Por omisión la aplicación llama a `http://10.0.2.2:8080/WS_CONDOR_JAVA_SOAP/`, que en el emulador es el equipo donde corre Payara; para un teléfono físico se compila con `-Pservidor=http://<IP del equipo>:8080/WS_CONDOR_JAVA_SOAP/`. Las pruebas se ejecutan con `gradlew.bat testDebugUnitTest`.
+
+Verificación:
+
+- Pasaron 40 pruebas JUnit en seis clases: validaciones del ECUD (cédula, pasaporte, tipo de pasajero, infantes y límite de nueve pasajeros), búsqueda con vuelo de mayor valor y fechas sugeridas, rutas de OSRM simuladas, sobres y lectura de cada operación SOAP con un transporte falso, sesión vencida, registro con inicio de sesión automático, formato de importes (JPY sin decimales) y cuenta regresiva. Ninguna prueba usa red.
+- `lintDebug` termina sin errores; quedan avisos menores y 17 recursos que usará la Fase 4.
+- En el emulador Pixel 7 con Android 16, contra Payara y MariaDB locales, el inicio cargó las ciudades por SOAP; la búsqueda UIO→GYE del 19 de diciembre mostró «Vuelo no Disponible» con las fechas 20 y 21 sugeridas; la del 20 destacó CO103 en $178,00, seguido de CO102 y CO101; y Oficinas mostró las oficinas del servidor sobre el mapa de OpenStreetMap. Esa prueba corrigió dos botones que se cortaban en Inicio y Oficinas.
+
 ## Pendiente
 
 - **Urgente, fuera del código:** `DBConfig.java` del commit inicial tiene como valores por omisión el endpoint, el usuario maestro y la clave de RDS, y el repositorio de GitHub es público. Marcos debe cambiar la clave del usuario maestro y limitar el grupo de seguridad a las IP del equipo. La Fase 2 quita esos valores del código, pero la clave sigue en el historial.
 - La migración 001 no se ha ejecutado contra RDS, y el servidor nuevo no se ha probado contra RDS.
 - La conversión a una moneda distinta de USD con Frankfurter real queda pendiente de una prueba en vivo.
 - La web desplegada en el Payara local apuntaba a una carpeta que ya no existe; el detalle está en `CAMBIOS_PARA_CLIENTES.md`.
+- En el móvil faltan por probar en un dispositivo el inicio de sesión, el registro, la conversión, la verificación de boleto, Rutas con OSRM real y la cámara. El emulador de prueba se quedó sin espacio libre por otras aplicaciones instaladas y la aplicación quedó desinstalada de él.
+
+## Contexto para la Fase 4
+
+En Resultados, «Continuar» pide iniciar sesión si no la hay y por ahora solo muestra un aviso; la Fase 4 debe reemplazarlo por `crearCarrito` y `agregarTramo` con los vuelos elegidos (`ViajeServicio` guarda la solicitud y los vuelos de ida y regreso). Ya existen `ConteoPasajeros` con las reglas de pasajeros, `TipoPasajero`, las validaciones de documento en `ValidadorDatos` y `CuentaRegresiva` para el tiempo de retención. Faltan Mis viajes y la tarjeta de reserva abierta en Inicio.
 
 ## Cambios para la documentación
 
@@ -108,4 +129,6 @@ Lista para que Marcos actualice el ERS y el ECUD.
 | Nuevo: Consultar Compra por PNR | El cliente consulta su factura con el código de reserva | `CompraWebService.consultarCompra` |
 | RQF-009 Verificar Boleto (abordaje) | El boleto informa el grupo de abordaje: 1 preferente, 2 compras con niños o infantes, 3 mitad posterior y 4 mitad delantera | `BoletoDTO.grupoAbordaje` |
 | RQF-006 Comprar Boleto (precio) | `comprarBoleto` no cobra recargo por asiento preferente y respeta las retenciones del carrito | `CompraWebService.comprarBoleto` |
+| Buscar Vuelos (móvil) | Si no hay vuelos en la fecha, el móvil muestra «Vuelo no Disponible» y sugiere las fechas futuras con vuelos disponibles en la ruta; los vuelos agotados se muestran sin poder elegirlos | `VueloWebService.listarCatalogoVuelos` |
+| Consultar Rutas y Oficinas (móvil) | El móvil calcula la ruta por carretera con OSRM desde el teléfono y compara su duración con la del vuelo; la ubicación no se envía a Cóndor | OSRM |
 | Datos de prueba | 20 vuelos en A320 y E190; GPS→GYE es el caso de «Vuelo no Disponible» (como en el ECUD4) | `seed.sql` |
