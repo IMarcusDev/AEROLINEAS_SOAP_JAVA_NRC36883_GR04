@@ -1,0 +1,471 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<con:soapui-project id="9c824a48-208b-4e59-9e13-000000000063" name="Aerolíneas Cóndor" activeEnvironment="Default" soapui-version="5.10.0"
+                    xmlns:con="http://eviware.com/soapui/config" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <con:settings/>
+  <con:interface xsi:type="con:WsdlInterface" id="9c824a48-208b-4e59-9e13-000000000001" name="LoginWebServicePortBinding" type="wsdl"
+                 bindingName="{http://ws.condor.monster.edu.ec/}LoginWebServicePortBinding" soapVersion="1_1" wsaVersion="NONE"
+                 definition="http://localhost:8080/WS_CONDOR_JAVA_SOAP/LoginWebService?wsdl">
+    <con:settings/>
+    <con:endpoints><con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/LoginWebService</con:endpoint></con:endpoints>
+    <con:operation id="9c824a48-208b-4e59-9e13-000000000002" name="registrarCliente" bindingOperationName="registrarCliente" action="" isOneWay="false" type="Request-Response">
+      <con:settings/>
+      <con:call id="9c824a48-208b-4e59-9e13-000000000003" name="registrarCliente">
+          <con:settings/>
+          <con:encoding>UTF-8</con:encoding>
+          <con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/LoginWebService</con:endpoint>
+          <con:request><![CDATA[<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="http://ws.condor.monster.edu.ec/">
+  <s:Body>
+    <c:registrarCliente><cedula></cedula><nombres></nombres><correo></correo><usuario></usuario><clave></clave></c:registrarCliente>
+  </s:Body>
+</s:Envelope>]]></con:request>
+      </con:call>
+    </con:operation>
+    <con:operation id="9c824a48-208b-4e59-9e13-000000000004" name="login" bindingOperationName="login" action="" isOneWay="false" type="Request-Response">
+      <con:settings/>
+      <con:call id="9c824a48-208b-4e59-9e13-000000000005" name="login">
+          <con:settings/>
+          <con:encoding>UTF-8</con:encoding>
+          <con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/LoginWebService</con:endpoint>
+          <con:request><![CDATA[<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="http://ws.condor.monster.edu.ec/">
+  <s:Body>
+    <c:login><usuario>ana</usuario><clave>Cliente123!</clave></c:login>
+  </s:Body>
+</s:Envelope>]]></con:request>
+      </con:call>
+    </con:operation>
+    <con:operation id="9c824a48-208b-4e59-9e13-000000000006" name="logout" bindingOperationName="logout" action="" isOneWay="false" type="Request-Response">
+      <con:settings/>
+      <con:call id="9c824a48-208b-4e59-9e13-000000000007" name="logout">
+          <con:settings/>
+          <con:encoding>UTF-8</con:encoding>
+          <con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/LoginWebService</con:endpoint>
+          <con:request><![CDATA[<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="http://ws.condor.monster.edu.ec/">
+  <s:Body>
+    <c:logout><token>${#Project#TokenCliente}</token></c:logout>
+  </s:Body>
+</s:Envelope>]]></con:request>
+      </con:call>
+    </con:operation>
+  </con:interface>
+  <con:interface xsi:type="con:WsdlInterface" id="9c824a48-208b-4e59-9e13-000000000008" name="VueloWebServicePortBinding" type="wsdl"
+                 bindingName="{http://ws.condor.monster.edu.ec/}VueloWebServicePortBinding" soapVersion="1_1" wsaVersion="NONE"
+                 definition="http://localhost:8080/WS_CONDOR_JAVA_SOAP/VueloWebService?wsdl">
+    <con:settings/>
+    <con:endpoints><con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/VueloWebService</con:endpoint></con:endpoints>
+    <con:operation id="8cb4971f-f3ac-4c5b-aab2-26df3cc618b5" name="listarCatalogoVuelos" bindingOperationName="listarCatalogoVuelos" action="" isOneWay="false" type="Request-Response">
+      <con:settings/>
+      <con:call id="d6c98501-0d9e-4500-bd5c-f0f59d713355" name="listarCatalogoVuelos">
+          <con:settings/>
+          <con:encoding>UTF-8</con:encoding>
+          <con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/VueloWebService</con:endpoint>
+          <con:request><![CDATA[<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="http://ws.condor.monster.edu.ec/">
+  <s:Body>
+    <c:listarCatalogoVuelos/>
+  </s:Body>
+</s:Envelope>]]></con:request>
+      </con:call>
+    </con:operation>
+    <con:operation id="9c824a48-208b-4e59-9e13-000000000009" name="buscarVuelos" bindingOperationName="buscarVuelos" action="" isOneWay="false" type="Request-Response">
+      <con:settings/>
+      <con:call id="9c824a48-208b-4e59-9e13-000000000010" name="buscarVuelos">
+          <con:settings/>
+          <con:encoding>UTF-8</con:encoding>
+          <con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/VueloWebService</con:endpoint>
+          <con:request><![CDATA[<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="http://ws.condor.monster.edu.ec/">
+  <s:Body>
+    <c:buscarVuelos><origen>UIO</origen><destino>GYE</destino></c:buscarVuelos>
+  </s:Body>
+</s:Envelope>]]></con:request>
+      </con:call>
+    </con:operation>
+    <con:operation id="9c824a48-208b-4e59-9e13-000000000011" name="buscarVuelosPorFecha" bindingOperationName="buscarVuelosPorFecha" action="" isOneWay="false" type="Request-Response">
+      <con:settings/>
+      <con:call id="9c824a48-208b-4e59-9e13-000000000012" name="buscarVuelosPorFecha">
+          <con:settings/>
+          <con:encoding>UTF-8</con:encoding>
+          <con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/VueloWebService</con:endpoint>
+          <con:request><![CDATA[<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="http://ws.condor.monster.edu.ec/">
+  <s:Body>
+    <c:buscarVuelosPorFecha><origen>UIO</origen><destino>GYE</destino><fecha>${#Project#FechaViaje}</fecha></c:buscarVuelosPorFecha>
+  </s:Body>
+</s:Envelope>]]></con:request>
+      </con:call>
+    </con:operation>
+    <con:operation id="9c824a48-208b-4e59-9e13-000000000013" name="obtenerVueloMayorValor" bindingOperationName="obtenerVueloMayorValor" action="" isOneWay="false" type="Request-Response">
+      <con:settings/>
+      <con:call id="9c824a48-208b-4e59-9e13-000000000014" name="obtenerVueloMayorValor">
+          <con:settings/>
+          <con:encoding>UTF-8</con:encoding>
+          <con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/VueloWebService</con:endpoint>
+          <con:request><![CDATA[<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="http://ws.condor.monster.edu.ec/">
+  <s:Body>
+    <c:obtenerVueloMayorValor><origen>UIO</origen><destino>GYE</destino><fecha>${#Project#FechaViaje}</fecha></c:obtenerVueloMayorValor>
+  </s:Body>
+</s:Envelope>]]></con:request>
+      </con:call>
+    </con:operation>
+    <con:operation id="9c824a48-208b-4e59-9e13-000000000015" name="listarAsientos" bindingOperationName="listarAsientos" action="" isOneWay="false" type="Request-Response">
+      <con:settings/>
+      <con:call id="9c824a48-208b-4e59-9e13-000000000016" name="listarAsientos">
+          <con:settings/>
+          <con:encoding>UTF-8</con:encoding>
+          <con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/VueloWebService</con:endpoint>
+          <con:request><![CDATA[<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="http://ws.condor.monster.edu.ec/">
+  <s:Body>
+    <c:listarAsientos><idVuelo>3</idVuelo></c:listarAsientos>
+  </s:Body>
+</s:Envelope>]]></con:request>
+      </con:call>
+    </con:operation>
+  </con:interface>
+  <con:interface xsi:type="con:WsdlInterface" id="9c824a48-208b-4e59-9e13-000000000017" name="CompraWebServicePortBinding" type="wsdl"
+                 bindingName="{http://ws.condor.monster.edu.ec/}CompraWebServicePortBinding" soapVersion="1_1" wsaVersion="NONE"
+                 definition="http://localhost:8080/WS_CONDOR_JAVA_SOAP/CompraWebService?wsdl">
+    <con:settings/>
+    <con:endpoints><con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/CompraWebService</con:endpoint></con:endpoints>
+    <con:operation id="9c824a48-208b-4e59-9e13-000000000018" name="comprarBoleto" bindingOperationName="comprarBoleto" action="" isOneWay="false" type="Request-Response">
+      <con:settings/>
+      <con:call id="9c824a48-208b-4e59-9e13-000000000019" name="comprarBoleto">
+          <con:settings/>
+          <con:encoding>UTF-8</con:encoding>
+          <con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/CompraWebService</con:endpoint>
+          <con:request><![CDATA[<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="http://ws.condor.monster.edu.ec/">
+  <s:Body>
+    <c:comprarBoleto><token>${#Project#TokenCliente}</token><idVuelo>3</idVuelo><asiento>1A</asiento><formaPago>CREDITO</formaPago><plazoMeses>6</plazoMeses><monedaReferencia>USD</monedaReferencia><claveIdempotencia>${#Project#ClaveCompra}</claveIdempotencia></c:comprarBoleto>
+  </s:Body>
+</s:Envelope>]]></con:request>
+      </con:call>
+    </con:operation>
+    <con:operation id="9c824a48-208b-4e59-9e13-000000000020" name="consultarFactura" bindingOperationName="consultarFactura" action="" isOneWay="false" type="Request-Response">
+      <con:settings/>
+      <con:call id="9c824a48-208b-4e59-9e13-000000000021" name="consultarFactura">
+          <con:settings/>
+          <con:encoding>UTF-8</con:encoding>
+          <con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/CompraWebService</con:endpoint>
+          <con:request><![CDATA[<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="http://ws.condor.monster.edu.ec/">
+  <s:Body>
+    <c:consultarFactura><token>${#Project#TokenCliente}</token><numeroFactura>${#Project#Factura}</numeroFactura></c:consultarFactura>
+  </s:Body>
+</s:Envelope>]]></con:request>
+      </con:call>
+    </con:operation>
+    <con:operation id="9c824a48-208b-4e59-9e13-000000000022" name="listarMisCompras" bindingOperationName="listarMisCompras" action="" isOneWay="false" type="Request-Response">
+      <con:settings/>
+      <con:call id="9c824a48-208b-4e59-9e13-000000000023" name="listarMisCompras">
+          <con:settings/>
+          <con:encoding>UTF-8</con:encoding>
+          <con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/CompraWebService</con:endpoint>
+          <con:request><![CDATA[<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="http://ws.condor.monster.edu.ec/">
+  <s:Body>
+    <c:listarMisCompras><token>${#Project#TokenCliente}</token></c:listarMisCompras>
+  </s:Body>
+</s:Envelope>]]></con:request>
+      </con:call>
+    </con:operation>
+    <con:operation id="9c824a48-208b-4e59-9e13-000000000024" name="consultarBoleto" bindingOperationName="consultarBoleto" action="" isOneWay="false" type="Request-Response">
+      <con:settings/>
+      <con:call id="9c824a48-208b-4e59-9e13-000000000025" name="consultarBoleto">
+          <con:settings/>
+          <con:encoding>UTF-8</con:encoding>
+          <con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/CompraWebService</con:endpoint>
+          <con:request><![CDATA[<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="http://ws.condor.monster.edu.ec/">
+  <s:Body>
+    <c:consultarBoleto><codigoQr>VIAJECITOS|BOLETO|d2822c8d-96ba-4edd-b674-39947ef877a0</codigoQr></c:consultarBoleto>
+  </s:Body>
+</s:Envelope>]]></con:request>
+      </con:call>
+    </con:operation>
+  </con:interface>
+  <con:interface xsi:type="con:WsdlInterface" id="9c824a48-208b-4e59-9e13-000000000026" name="CreditoWebServicePortBinding" type="wsdl"
+                 bindingName="{http://ws.condor.monster.edu.ec/}CreditoWebServicePortBinding" soapVersion="1_1" wsaVersion="NONE"
+                 definition="http://localhost:8080/WS_CONDOR_JAVA_SOAP/CreditoWebService?wsdl">
+    <con:settings/>
+    <con:endpoints><con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/CreditoWebService</con:endpoint></con:endpoints>
+    <con:operation id="9c824a48-208b-4e59-9e13-000000000027" name="simularAmortizacion" bindingOperationName="simularAmortizacion" action="" isOneWay="false" type="Request-Response">
+      <con:settings/>
+      <con:call id="9c824a48-208b-4e59-9e13-000000000028" name="simularAmortizacion">
+          <con:settings/>
+          <con:encoding>UTF-8</con:encoding>
+          <con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/CreditoWebService</con:endpoint>
+          <con:request><![CDATA[<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="http://ws.condor.monster.edu.ec/">
+  <s:Body>
+    <c:simularAmortizacion><importe>204.70</importe><plazoMeses>6</plazoMeses></c:simularAmortizacion>
+  </s:Body>
+</s:Envelope>]]></con:request>
+      </con:call>
+    </con:operation>
+    <con:operation id="9c824a48-208b-4e59-9e13-000000000029" name="consultarAmortizacion" bindingOperationName="consultarAmortizacion" action="" isOneWay="false" type="Request-Response">
+      <con:settings/>
+      <con:call id="9c824a48-208b-4e59-9e13-000000000030" name="consultarAmortizacion">
+          <con:settings/>
+          <con:encoding>UTF-8</con:encoding>
+          <con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/CreditoWebService</con:endpoint>
+          <con:request><![CDATA[<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="http://ws.condor.monster.edu.ec/">
+  <s:Body>
+    <c:consultarAmortizacion><token>${#Project#TokenCliente}</token><idCredito>${#Project#Credito}</idCredito></c:consultarAmortizacion>
+  </s:Body>
+</s:Envelope>]]></con:request>
+      </con:call>
+    </con:operation>
+  </con:interface>
+  <con:interface xsi:type="con:WsdlInterface" id="9c824a48-208b-4e59-9e13-000000000031" name="CiudadWebServicePortBinding" type="wsdl"
+                 bindingName="{http://ws.condor.monster.edu.ec/}CiudadWebServicePortBinding" soapVersion="1_1" wsaVersion="NONE"
+                 definition="http://localhost:8080/WS_CONDOR_JAVA_SOAP/CiudadWebService?wsdl">
+    <con:settings/>
+    <con:endpoints><con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/CiudadWebService</con:endpoint></con:endpoints>
+    <con:operation id="9c824a48-208b-4e59-9e13-000000000032" name="listarCiudades" bindingOperationName="listarCiudades" action="" isOneWay="false" type="Request-Response">
+      <con:settings/>
+      <con:call id="9c824a48-208b-4e59-9e13-000000000033" name="listarCiudades">
+          <con:settings/>
+          <con:encoding>UTF-8</con:encoding>
+          <con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/CiudadWebService</con:endpoint>
+          <con:request><![CDATA[<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="http://ws.condor.monster.edu.ec/">
+  <s:Body>
+    <c:listarCiudades></c:listarCiudades>
+  </s:Body>
+</s:Envelope>]]></con:request>
+      </con:call>
+    </con:operation>
+    <con:operation id="9c824a48-208b-4e59-9e13-000000000034" name="listarOficinasActivas" bindingOperationName="listarOficinasActivas" action="" isOneWay="false" type="Request-Response">
+      <con:settings/>
+      <con:call id="9c824a48-208b-4e59-9e13-000000000035" name="listarOficinasActivas">
+          <con:settings/>
+          <con:encoding>UTF-8</con:encoding>
+          <con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/CiudadWebService</con:endpoint>
+          <con:request><![CDATA[<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="http://ws.condor.monster.edu.ec/">
+  <s:Body>
+    <c:listarOficinasActivas></c:listarOficinasActivas>
+  </s:Body>
+</s:Envelope>]]></con:request>
+      </con:call>
+    </con:operation>
+    <con:operation id="9c824a48-208b-4e59-9e13-000000000036" name="listarOficinas" bindingOperationName="listarOficinas" action="" isOneWay="false" type="Request-Response">
+      <con:settings/>
+      <con:call id="9c824a48-208b-4e59-9e13-000000000037" name="listarOficinas">
+          <con:settings/>
+          <con:encoding>UTF-8</con:encoding>
+          <con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/CiudadWebService</con:endpoint>
+          <con:request><![CDATA[<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="http://ws.condor.monster.edu.ec/">
+  <s:Body>
+    <c:listarOficinas><token>${#Project#TokenEmpleado}</token></c:listarOficinas>
+  </s:Body>
+</s:Envelope>]]></con:request>
+      </con:call>
+    </con:operation>
+    <con:operation id="9c824a48-208b-4e59-9e13-000000000038" name="registrarOficina" bindingOperationName="registrarOficina" action="" isOneWay="false" type="Request-Response">
+      <con:settings/>
+      <con:call id="9c824a48-208b-4e59-9e13-000000000039" name="registrarOficina">
+          <con:settings/>
+          <con:encoding>UTF-8</con:encoding>
+          <con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/CiudadWebService</con:endpoint>
+          <con:request><![CDATA[<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="http://ws.condor.monster.edu.ec/">
+  <s:Body>
+    <c:registrarOficina><token>${#Project#TokenEmpleado}</token><oficina><nombre>Viajecitos prueba</nombre><direccion>Av. Amazonas</direccion><ciudad>UIO</ciudad><tipo>OFICINA</tipo><latitud>-0.199887</latitud><longitud>-78.488983</longitud><horario>09:00 a 18:00</horario><telefono>020000001</telefono></oficina></c:registrarOficina>
+  </s:Body>
+</s:Envelope>]]></con:request>
+      </con:call>
+    </con:operation>
+    <con:operation id="9c824a48-208b-4e59-9e13-000000000040" name="actualizarOficina" bindingOperationName="actualizarOficina" action="" isOneWay="false" type="Request-Response">
+      <con:settings/>
+      <con:call id="9c824a48-208b-4e59-9e13-000000000041" name="actualizarOficina">
+          <con:settings/>
+          <con:encoding>UTF-8</con:encoding>
+          <con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/CiudadWebService</con:endpoint>
+          <con:request><![CDATA[<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="http://ws.condor.monster.edu.ec/">
+  <s:Body>
+    <c:actualizarOficina><token>${#Project#TokenEmpleado}</token><oficina><idOficina>${#Project#Oficina}</idOficina><nombre>Viajecitos prueba</nombre><direccion>Av. Amazonas</direccion><ciudad>UIO</ciudad><tipo>OFICINA</tipo><latitud>-0.199887</latitud><longitud>-78.488983</longitud><horario>09:00 a 18:00</horario><telefono>020000001</telefono></oficina></c:actualizarOficina>
+  </s:Body>
+</s:Envelope>]]></con:request>
+      </con:call>
+    </con:operation>
+    <con:operation id="9c824a48-208b-4e59-9e13-000000000042" name="cambiarEstadoOficina" bindingOperationName="cambiarEstadoOficina" action="" isOneWay="false" type="Request-Response">
+      <con:settings/>
+      <con:call id="9c824a48-208b-4e59-9e13-000000000043" name="cambiarEstadoOficina">
+          <con:settings/>
+          <con:encoding>UTF-8</con:encoding>
+          <con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/CiudadWebService</con:endpoint>
+          <con:request><![CDATA[<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="http://ws.condor.monster.edu.ec/">
+  <s:Body>
+    <c:cambiarEstadoOficina><token>${#Project#TokenEmpleado}</token><idOficina>${#Project#Oficina}</idOficina><estado>INACTIVA</estado></c:cambiarEstadoOficina>
+  </s:Body>
+</s:Envelope>]]></con:request>
+      </con:call>
+    </con:operation>
+  </con:interface>
+  <con:interface xsi:type="con:WsdlInterface" id="9c824a48-208b-4e59-9e13-000000000044" name="ConversionWebServicePortBinding" type="wsdl"
+                 bindingName="{http://ws.condor.monster.edu.ec/}ConversionWebServicePortBinding" soapVersion="1_1" wsaVersion="NONE"
+                 definition="http://localhost:8080/WS_CONDOR_JAVA_SOAP/ConversionWebService?wsdl">
+    <con:settings/>
+    <con:endpoints><con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/ConversionWebService</con:endpoint></con:endpoints>
+    <con:operation id="9c824a48-208b-4e59-9e13-000000000045" name="listarMonedas" bindingOperationName="listarMonedas" action="" isOneWay="false" type="Request-Response">
+      <con:settings/>
+      <con:call id="9c824a48-208b-4e59-9e13-000000000046" name="listarMonedas">
+          <con:settings/>
+          <con:encoding>UTF-8</con:encoding>
+          <con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/ConversionWebService</con:endpoint>
+          <con:request><![CDATA[<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="http://ws.condor.monster.edu.ec/">
+  <s:Body>
+    <c:listarMonedas></c:listarMonedas>
+  </s:Body>
+</s:Envelope>]]></con:request>
+      </con:call>
+    </con:operation>
+    <con:operation id="9c824a48-208b-4e59-9e13-000000000047" name="convertirMonto" bindingOperationName="convertirMonto" action="" isOneWay="false" type="Request-Response">
+      <con:settings/>
+      <con:call id="9c824a48-208b-4e59-9e13-000000000048" name="convertirMonto">
+          <con:settings/>
+          <con:encoding>UTF-8</con:encoding>
+          <con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/ConversionWebService</con:endpoint>
+          <con:request><![CDATA[<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="http://ws.condor.monster.edu.ec/">
+  <s:Body>
+    <c:convertirMonto><token>${#Project#TokenCliente}</token><importe>204.70</importe><monedaDestino>USD</monedaDestino></c:convertirMonto>
+  </s:Body>
+</s:Envelope>]]></con:request>
+      </con:call>
+    </con:operation>
+  </con:interface>
+  <con:testSuite id="9c824a48-208b-4e59-9e13-000000000064" name="Consultas públicas con datos locales">
+    <con:settings/>
+    <con:runType>SEQUENTIAL</con:runType>
+    <con:testCase id="9c824a48-208b-4e59-9e13-000000000065" name="Consultas SOAP">
+      <con:settings/>
+      <con:testStep id="9c824a48-208b-4e59-9e13-000000000049" name="buscarVuelos" type="request">
+        <con:settings/>
+        <con:config xsi:type="con:WsdlRequestStep">
+          <con:interface>VueloWebServicePortBinding</con:interface>
+          <con:operation>buscarVuelos</con:operation>
+          <con:request name="buscarVuelos">
+          <con:settings/>
+          <con:encoding>UTF-8</con:encoding>
+          <con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/VueloWebService</con:endpoint>
+          <con:request><![CDATA[<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="http://ws.condor.monster.edu.ec/">
+  <s:Body>
+    <c:buscarVuelos><origen>UIO</origen><destino>GYE</destino></c:buscarVuelos>
+  </s:Body>
+</s:Envelope>]]></con:request>
+            <con:assertion id="9c824a48-208b-4e59-9e13-000000000050" type="SOAP Response" name="SOAP Response"/>
+          </con:request>
+        </con:config>
+      </con:testStep>
+      <con:testStep id="9c824a48-208b-4e59-9e13-000000000051" name="listarAsientos" type="request">
+        <con:settings/>
+        <con:config xsi:type="con:WsdlRequestStep">
+          <con:interface>VueloWebServicePortBinding</con:interface>
+          <con:operation>listarAsientos</con:operation>
+          <con:request name="listarAsientos">
+          <con:settings/>
+          <con:encoding>UTF-8</con:encoding>
+          <con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/VueloWebService</con:endpoint>
+          <con:request><![CDATA[<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="http://ws.condor.monster.edu.ec/">
+  <s:Body>
+    <c:listarAsientos><idVuelo>3</idVuelo></c:listarAsientos>
+  </s:Body>
+</s:Envelope>]]></con:request>
+            <con:assertion id="9c824a48-208b-4e59-9e13-000000000052" type="SOAP Response" name="SOAP Response"/>
+          </con:request>
+        </con:config>
+      </con:testStep>
+      <con:testStep id="9c824a48-208b-4e59-9e13-000000000053" name="consultarBoleto" type="request">
+        <con:settings/>
+        <con:config xsi:type="con:WsdlRequestStep">
+          <con:interface>CompraWebServicePortBinding</con:interface>
+          <con:operation>consultarBoleto</con:operation>
+          <con:request name="consultarBoleto">
+          <con:settings/>
+          <con:encoding>UTF-8</con:encoding>
+          <con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/CompraWebService</con:endpoint>
+          <con:request><![CDATA[<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="http://ws.condor.monster.edu.ec/">
+  <s:Body>
+    <c:consultarBoleto><codigoQr>VIAJECITOS|BOLETO|d2822c8d-96ba-4edd-b674-39947ef877a0</codigoQr></c:consultarBoleto>
+  </s:Body>
+</s:Envelope>]]></con:request>
+            <con:assertion id="9c824a48-208b-4e59-9e13-000000000054" type="SOAP Response" name="SOAP Response"/>
+          </con:request>
+        </con:config>
+      </con:testStep>
+      <con:testStep id="9c824a48-208b-4e59-9e13-000000000055" name="simularAmortizacion" type="request">
+        <con:settings/>
+        <con:config xsi:type="con:WsdlRequestStep">
+          <con:interface>CreditoWebServicePortBinding</con:interface>
+          <con:operation>simularAmortizacion</con:operation>
+          <con:request name="simularAmortizacion">
+          <con:settings/>
+          <con:encoding>UTF-8</con:encoding>
+          <con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/CreditoWebService</con:endpoint>
+          <con:request><![CDATA[<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="http://ws.condor.monster.edu.ec/">
+  <s:Body>
+    <c:simularAmortizacion><importe>204.70</importe><plazoMeses>6</plazoMeses></c:simularAmortizacion>
+  </s:Body>
+</s:Envelope>]]></con:request>
+            <con:assertion id="9c824a48-208b-4e59-9e13-000000000056" type="SOAP Response" name="SOAP Response"/>
+          </con:request>
+        </con:config>
+      </con:testStep>
+      <con:testStep id="9c824a48-208b-4e59-9e13-000000000057" name="listarCiudades" type="request">
+        <con:settings/>
+        <con:config xsi:type="con:WsdlRequestStep">
+          <con:interface>CiudadWebServicePortBinding</con:interface>
+          <con:operation>listarCiudades</con:operation>
+          <con:request name="listarCiudades">
+          <con:settings/>
+          <con:encoding>UTF-8</con:encoding>
+          <con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/CiudadWebService</con:endpoint>
+          <con:request><![CDATA[<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="http://ws.condor.monster.edu.ec/">
+  <s:Body>
+    <c:listarCiudades></c:listarCiudades>
+  </s:Body>
+</s:Envelope>]]></con:request>
+            <con:assertion id="9c824a48-208b-4e59-9e13-000000000058" type="SOAP Response" name="SOAP Response"/>
+          </con:request>
+        </con:config>
+      </con:testStep>
+      <con:testStep id="9c824a48-208b-4e59-9e13-000000000059" name="listarOficinasActivas" type="request">
+        <con:settings/>
+        <con:config xsi:type="con:WsdlRequestStep">
+          <con:interface>CiudadWebServicePortBinding</con:interface>
+          <con:operation>listarOficinasActivas</con:operation>
+          <con:request name="listarOficinasActivas">
+          <con:settings/>
+          <con:encoding>UTF-8</con:encoding>
+          <con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/CiudadWebService</con:endpoint>
+          <con:request><![CDATA[<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="http://ws.condor.monster.edu.ec/">
+  <s:Body>
+    <c:listarOficinasActivas></c:listarOficinasActivas>
+  </s:Body>
+</s:Envelope>]]></con:request>
+            <con:assertion id="9c824a48-208b-4e59-9e13-000000000060" type="SOAP Response" name="SOAP Response"/>
+          </con:request>
+        </con:config>
+      </con:testStep>
+      <con:testStep id="9c824a48-208b-4e59-9e13-000000000061" name="listarMonedas" type="request">
+        <con:settings/>
+        <con:config xsi:type="con:WsdlRequestStep">
+          <con:interface>ConversionWebServicePortBinding</con:interface>
+          <con:operation>listarMonedas</con:operation>
+          <con:request name="listarMonedas">
+          <con:settings/>
+          <con:encoding>UTF-8</con:encoding>
+          <con:endpoint>http://localhost:8080/WS_CONDOR_JAVA_SOAP/ConversionWebService</con:endpoint>
+          <con:request><![CDATA[<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="http://ws.condor.monster.edu.ec/">
+  <s:Body>
+    <c:listarMonedas></c:listarMonedas>
+  </s:Body>
+</s:Envelope>]]></con:request>
+            <con:assertion id="9c824a48-208b-4e59-9e13-000000000062" type="SOAP Response" name="SOAP Response"/>
+          </con:request>
+        </con:config>
+      </con:testStep>
+      <con:properties/>
+    </con:testCase>
+    <con:properties/>
+  </con:testSuite>
+  <con:properties>
+    <con:property><con:name>TokenCliente</con:name><con:value></con:value></con:property>
+    <con:property><con:name>TokenEmpleado</con:name><con:value></con:value></con:property>
+    <con:property><con:name>FechaViaje</con:name><con:value></con:value></con:property>
+    <con:property><con:name>ClaveCompra</con:name><con:value>condor-soapui-local-1</con:value></con:property>
+    <con:property><con:name>Factura</con:name><con:value></con:value></con:property>
+    <con:property><con:name>Credito</con:name><con:value></con:value></con:property>
+    <con:property><con:name>Oficina</con:name><con:value></con:value></con:property>
+  </con:properties>
+</con:soapui-project>

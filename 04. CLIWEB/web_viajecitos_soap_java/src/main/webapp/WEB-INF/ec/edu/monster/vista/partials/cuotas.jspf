@@ -1,0 +1,14 @@
+<%@ page pageEncoding="UTF-8" %>
+<c:if test="${not empty cuotas}">
+    <section class="panel">
+        <h2>Tabla de amortización</h2>
+        <div class="tabla"><table>
+            <thead><tr><th scope="col">Cuota</th><th scope="col">Fecha</th><th scope="col">Pago (USD)</th><th scope="col">Interés</th><th scope="col">Capital</th><th scope="col">Saldo</th></tr></thead>
+            <tbody>
+                <c:forEach items="${cuotas}" var="cuota">
+                    <tr><td>${cuota.numeroCuota}</td><td><c:out value="${cuota.fechaPago}"/></td><td>${cuota.cuota}</td><td>${cuota.interes}</td><td>${cuota.capital}</td><td>${cuota.saldo}</td></tr>
+                </c:forEach>
+            </tbody>
+        </table></div>
+    </section>
+</c:if>

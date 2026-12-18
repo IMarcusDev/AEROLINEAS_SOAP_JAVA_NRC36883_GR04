@@ -1,0 +1,12 @@
+target/
+.gradle/
+build/
+.idea/
+*.iml
+nbproject/private/
+.env
+local.properties
+
+# Documentación interna para Claude Code (no va en el repo)
+05. DOCUMENTACION/para_claude_code/
+PROMPT_CLAUDE_CODE_AEROLINEAS_V2.md

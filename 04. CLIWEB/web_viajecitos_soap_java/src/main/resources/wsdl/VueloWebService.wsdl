@@ -1,0 +1,112 @@
+<?xml version='1.0' encoding='UTF-8'?><definitions xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd" xmlns:wsp="http://www.w3.org/ns/ws-policy" xmlns:wsp1_2="http://schemas.xmlsoap.org/ws/2004/09/policy" xmlns:wsam="http://www.w3.org/2007/05/addressing/metadata" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="http://ws.condor.monster.edu.ec/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://schemas.xmlsoap.org/wsdl/" targetNamespace="http://ws.condor.monster.edu.ec/" name="VueloWebService">
+<types>
+<xsd:schema>
+<xsd:import namespace="http://ws.condor.monster.edu.ec/" schemaLocation="VueloWebService.xsd"/>
+</xsd:schema>
+</types>
+<message name="obtenerVueloMayorValor">
+<part name="parameters" element="tns:obtenerVueloMayorValor"/>
+</message>
+<message name="obtenerVueloMayorValorResponse">
+<part name="parameters" element="tns:obtenerVueloMayorValorResponse"/>
+</message>
+<message name="buscarVuelosPorFecha">
+<part name="parameters" element="tns:buscarVuelosPorFecha"/>
+</message>
+<message name="buscarVuelosPorFechaResponse">
+<part name="parameters" element="tns:buscarVuelosPorFechaResponse"/>
+</message>
+<message name="listarAsientos">
+<part name="parameters" element="tns:listarAsientos"/>
+</message>
+<message name="listarAsientosResponse">
+<part name="parameters" element="tns:listarAsientosResponse"/>
+</message>
+<message name="buscarVuelos">
+<part name="parameters" element="tns:buscarVuelos"/>
+</message>
+<message name="buscarVuelosResponse">
+<part name="parameters" element="tns:buscarVuelosResponse"/>
+</message>
+<message name="listarCatalogoVuelos">
+<part name="parameters" element="tns:listarCatalogoVuelos"/>
+</message>
+<message name="listarCatalogoVuelosResponse">
+<part name="parameters" element="tns:listarCatalogoVuelosResponse"/>
+</message>
+<portType name="VueloWebService">
+<operation name="obtenerVueloMayorValor">
+<input wsam:Action="http://ws.condor.monster.edu.ec/VueloWebService/obtenerVueloMayorValorRequest" message="tns:obtenerVueloMayorValor"/>
+<output wsam:Action="http://ws.condor.monster.edu.ec/VueloWebService/obtenerVueloMayorValorResponse" message="tns:obtenerVueloMayorValorResponse"/>
+</operation>
+<operation name="buscarVuelosPorFecha">
+<input wsam:Action="http://ws.condor.monster.edu.ec/VueloWebService/buscarVuelosPorFechaRequest" message="tns:buscarVuelosPorFecha"/>
+<output wsam:Action="http://ws.condor.monster.edu.ec/VueloWebService/buscarVuelosPorFechaResponse" message="tns:buscarVuelosPorFechaResponse"/>
+</operation>
+<operation name="listarAsientos">
+<input wsam:Action="http://ws.condor.monster.edu.ec/VueloWebService/listarAsientosRequest" message="tns:listarAsientos"/>
+<output wsam:Action="http://ws.condor.monster.edu.ec/VueloWebService/listarAsientosResponse" message="tns:listarAsientosResponse"/>
+</operation>
+<operation name="buscarVuelos">
+<input wsam:Action="http://ws.condor.monster.edu.ec/VueloWebService/buscarVuelosRequest" message="tns:buscarVuelos"/>
+<output wsam:Action="http://ws.condor.monster.edu.ec/VueloWebService/buscarVuelosResponse" message="tns:buscarVuelosResponse"/>
+</operation>
+<operation name="listarCatalogoVuelos">
+<input wsam:Action="http://ws.condor.monster.edu.ec/VueloWebService/listarCatalogoVuelosRequest" message="tns:listarCatalogoVuelos"/>
+<output wsam:Action="http://ws.condor.monster.edu.ec/VueloWebService/listarCatalogoVuelosResponse" message="tns:listarCatalogoVuelosResponse"/>
+</operation>
+</portType>
+<binding name="VueloWebServicePortBinding" type="tns:VueloWebService">
+<soap:binding transport="http://schemas.xmlsoap.org/soap/http" style="document"/>
+<operation name="obtenerVueloMayorValor">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="buscarVuelosPorFecha">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="listarAsientos">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="buscarVuelos">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="listarCatalogoVuelos">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+</binding>
+<service name="VueloWebService">
+<port name="VueloWebServicePort" binding="tns:VueloWebServicePortBinding">
+<soap:address location="http://localhost:8080/WS_CONDOR_JAVA_SOAP/VueloWebService"/>
+</port>
+</service>
+</definitions>

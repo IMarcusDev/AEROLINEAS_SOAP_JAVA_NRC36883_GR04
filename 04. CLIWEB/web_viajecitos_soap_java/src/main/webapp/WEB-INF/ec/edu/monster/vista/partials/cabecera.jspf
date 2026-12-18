@@ -1,0 +1,38 @@
+<%@ page pageEncoding="UTF-8" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>${titulo} | Viajecitos SA</title>
+    <link rel="stylesheet" href="${ctx}/css/viajecitos.css">
+    <script src="${ctx}/js/formularios.js" defer></script>
+</head>
+<body>
+<header class="encabezado">
+    <div class="barra">
+        <a class="marca" href="${ctx}/inicio">Viajecitos SA</a>
+        <nav aria-label="Menú principal">
+            <a href="${ctx}/vuelos">Vuelos</a>
+            <a href="${ctx}/rutas">Rutas</a>
+            <a href="${ctx}/oficinas">Oficinas</a>
+            <a href="${ctx}/verificar-boleto">Verificar boleto</a>
+            <a href="${ctx}/conversion">Monedas</a>
+            <c:if test="${sessionScope.rol eq 'CLIENTE'}"><a href="${ctx}/compras">Mis compras</a></c:if>
+            <c:if test="${sessionScope.rol eq 'EMPLEADO'}"><a href="${ctx}/admin-oficinas">Administrar oficinas</a></c:if>
+        </nav>
+        <c:choose>
+            <c:when test="${not empty sessionScope.usuario}">
+                <form method="post" action="${ctx}/logout" class="sesion" data-envio>
+                    <%@ include file="csrf.jspf" %>
+                    <span><c:out value="${sessionScope.usuario}"/></span>
+                    <button type="submit" class="secundario">Salir</button>
+                </form>
+            </c:when>
+            <c:otherwise><a href="${ctx}/login" class="boton secundario">Iniciar sesión</a></c:otherwise>
+        </c:choose>
+    </div>
+</header>
+<main class="contenedor">
+    <c:if test="${not empty error}"><p class="alerta error" role="alert"><c:out value="${error}"/></p></c:if>
