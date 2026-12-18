@@ -51,20 +51,39 @@ Pruebas hechas en Docker:
 - El INSERT y las consultas que usa hoy el servidor (`comprarBoleto`, `listarAsientos`, catálogo y facturas) funcionan sobre el esquema nuevo.
 - `condor_app` en MySQL 8.4 borra retenciones y tramos, pero no boletos, no crea tablas y no entra sin TLS.
 
+## Fase 2: servidor (terminada el 18/12/2026)
+
+El servidor agrega `CarritoWebService` (11 operaciones) y `CompraWebService.consultarCompra`, corrige los mensajes de la auditoría y conserva la firma de todas las operaciones anteriores. `04. SERVIDOR/CAMBIOS_PARA_CLIENTES.md` describe para los clientes las operaciones, los campos nuevos, los ejemplos SOAP y los mensajes.
+
+- `DBConfig` usa por omisión `jdbc:mariadb://localhost:3306/CONDOR` con `root/root`; cualquier otra URL exige `CONDOR_DB_USER` y `CONDOR_DB_PASSWORD`. El driver se elige por el prefijo de la URL y el código ya no tiene valores de RDS.
+- Todas las fechas se calculan con la hora de Ecuador y se envían como parámetros. Las transacciones del carrito usan READ COMMITTED y se reintentan hasta tres veces ante un interbloqueo.
+- Al asignar asientos se bloquea el carrito y luego los asientos en orden de código, se borran las retenciones vencidas y se insertan las nuevas. Un duplicado en la llave de `RETENCIONES_ASIENTO` se convierte en «Asiento ocupado: <código>».
+- `CarritoController` recibe sus repositorios, la conexión y el reloj por constructor, y `CompraController` mediante `setRepositorios`, para que las pruebas usen una base en memoria.
+- La sugerencia busca un bloque contiguo en una fila, luego en dos y tres filas seguidas y, si no lo hay, la mejor ubicación disponible con aviso. No pone niños ni adultos con infante en la salida de emergencia y solo usa la clase preferente si se pide o si no alcanzan los demás asientos.
+
+Decisiones tomadas sin consulta por ser las más cercanas a una aerolínea real: crear un carrito cancela el carrito abierto anterior del cliente, un niño o un adulto con infante no puede ir en la fila de emergencia, el tipo de pasajero se calcula con la fecha del primer vuelo y un error no controlado responde con `estado` ERROR en lugar de un SOAP Fault.
+
+Verificación:
+
+- Pasaron 41 pruebas JUnit, entre ellas dos hilos sobre el mismo asiento con un solo ganador, el vencimiento de la retención, la idempotencia de `pagarCarrito`, la amortización sobre el total con IVA y la sugerencia en menos de 100 ms.
+- En Payara con MariaDB local pasaron 49 comprobaciones de extremo a extremo: compra familiar con infante, pago simultáneo con la misma clave, 15 carreras reales por un asiento con un ganador en cada una, vencimiento con liberación de asientos y compatibilidad de `comprarBoleto`.
+- El proyecto SoapUI cubre las 34 operaciones de los siete servicios y sus cuatro suites (70 pasos y 131 afirmaciones) pasaron dos veces seguidas con `testrunner`. Las suites de sesión y de carrito registran un cliente nuevo en cada corrida, por lo que se pueden repetir sin reiniciar la base.
+- La web de Viajecitos, compilada desde una copia temporal sin cambios, compró a crédito y mostró la factura contra el servidor nuevo.
+
+## Despliegue del servidor
+
+En local, levanta la base con Docker como se indica arriba, coloca `mariadb-java-client-3.5.1.jar` en `C:\payara7\glassfish\domains\domain1\lib` y ejecuta `mvn -f "04. SERVIDOR/WS_CONDOR_JAVA_SOAP/pom.xml" clean package`. Sin variables `CONDOR_DB_*`, el servidor usa la base local. Inicia el dominio con `asadmin start-domain domain1`, despliega con `asadmin deploy --force=true --contextroot WS_CONDOR_JAVA_SOAP "04. SERVIDOR/WS_CONDOR_JAVA_SOAP/target/WS_CONDOR_JAVA_SOAP.war"` y abre `http://localhost:8080/WS_CONDOR_JAVA_SOAP/`, que enlaza los siete WSDL.
+
+Para RDS, la base debe tener el DDL y el seed nuevos (o la migración 001) según `03. BDD/nube/README_BD_NUBE.md`. Copia `mysql-connector-j-9.3.0.jar` a la misma carpeta `lib`, importa la CA de RDS en el almacén de confianza de la JVM y, en la consola desde la que inicias Payara, define `CONDOR_DB_URL=jdbc:mysql://<endpoint>:3306/CONDOR?sslMode=VERIFY_IDENTITY&fallbackToSystemKeyStore=false&serverTimezone=America/Guayaquil`, `CONDOR_DB_USER=condor_app` y `CONDOR_DB_PASSWORD`. Payara lee las variables al arrancar, así que si el dominio ya estaba activo se detiene con `stop-domain` y se inicia con `start-domain` desde esa consola (no con `restart-domain`). Los parámetros `CONDOR_IVA`, `CONDOR_TASA_ANUAL`, `CONDOR_PLAZO_MINIMO`, `CONDOR_PLAZO_MAXIMO`, `CONDOR_DESCUENTO_NINO`, `CONDOR_TARIFA_INFANTE`, `CONDOR_RECARGO_PREFERENTE` y `CONDOR_MINUTOS_RETENCION` se configuran del mismo modo si cambian sus valores.
+
+Para probar con SoapUI, importa `CONDOR_JAVA_SOAP-soapui-project.xml` de `src/main/java/ec/edu/monster/pruebas` y ejecuta las suites, o desde la consola `testrunner.bat -r "<ruta del proyecto>"`. Las propiedades `VueloCompra`, `VueloIda` y `VueloVuelta` usan los vuelos 9, 6 y 15 del seed.
+
 ## Pendiente
 
 - **Urgente, fuera del código:** `DBConfig.java` del commit inicial tiene como valores por omisión el endpoint, el usuario maestro y la clave de RDS, y el repositorio de GitHub es público. Marcos debe cambiar la clave del usuario maestro y limitar el grupo de seguridad a las IP del equipo. La Fase 2 quita esos valores del código, pero la clave sigue en el historial.
-- La migración 001 no se ha ejecutado contra RDS.
-
-## Contexto para la Fase 2 (servidor)
-
-- `DBConfig` debe usar por omisión `jdbc:mariadb://localhost:3306/CONDOR` con `root/root` y elegir el driver por el prefijo de la URL.
-- El servidor calcula todas las fechas con la hora de Ecuador y las envía como parámetros, porque RDS está en UTC.
-- `listarAsientos` debe marcar como ocupados también los asientos retenidos por un carrito vigente, y ordenar por `FILA` y `LETRA`.
-- Los asientos disponibles son los que no tienen boleto ni una retención vigente (`RETENCIONES_ASIENTO.VENCE` posterior a la hora actual) de otro carrito. Al asignar, se bloquean el carrito y los asientos con `FOR UPDATE` en orden de código, se borran las retenciones vencidas y se insertan las nuevas; la llave primaria de `RETENCIONES_ASIENTO` es la última defensa.
-- El PNR usa el alfabeto `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`; se genera al azar y se reintenta si choca con el UNIQUE.
-- `comprarBoleto` debe crear `COMPRAS`, `PASAJEROS` (el titular), el boleto con `ID_COMPRA`, `ID_PASAJERO` y `TARIFA`, la factura con `ID_COMPRA` y una línea de `FACTURA_DETALLE`.
-- La auditoría de la Fase 0 lista además las correcciones de mensajes, el importe cero en la conversión, el error de Frankfurter, el mayor valor sin vuelos agotados y las pruebas que faltan.
+- La migración 001 no se ha ejecutado contra RDS, y el servidor nuevo no se ha probado contra RDS.
+- La conversión a una moneda distinta de USD con Frankfurter real queda pendiente de una prueba en vivo.
+- La web desplegada en el Payara local apuntaba a una carpeta que ya no existe; el detalle está en `CAMBIOS_PARA_CLIENTES.md`.
 
 ## Cambios para la documentación
 
@@ -82,5 +101,11 @@ Lista para que Marcos actualice el ERS y el ECUD.
 | 9.1.5 Base de datos | 17 tablas, InnoDB y utf8mb4 (`utf8mb4_unicode_ci`); restricciones CHECK de estados, clases, tipos de pasajero, documentos y PNR | `Condor_MySQL.sql`, `migraciones/001_carrito_y_aviones.sql` |
 | RNF-004 Persistencia en la nube | `condor_app` exige TLS y solo borra en las tres tablas temporales del carrito | `nube/00_MySQL_RDS_base_y_usuario.sql` |
 | Parámetros | `CONDOR_DESCUENTO_NINO` 0,25, `CONDOR_TARIFA_INFANTE` 0,10, `CONDOR_RECARGO_PREFERENTE` 0,30 y `CONDOR_MINUTOS_RETENCION` 10 | Servidor (Fase 2) |
-| Mensajes nuevos | «Su reserva venció y los asientos fueron liberados», «El carrito admite hasta 4 vuelos», «El carrito admite hasta 9 pasajeros», «Debe viajar al menos un adulto», «Cada infante debe viajar con un adulto distinto», «El documento ya está en el carrito», «Pasaporte no válido», «Los vuelos deben estar en orden de fecha», «Asigne un asiento a cada pasajero», «No hay N asientos juntos; le sugerimos la mejor ubicación disponible», «La reserva ya fue extendida», «Asiento ocupado: <código>» | Servidor (Fase 2) |
+| Mensajes nuevos | «Su reserva venció y los asientos fueron liberados», «El carrito admite hasta 4 vuelos», «El carrito admite hasta 9 pasajeros», «Debe viajar al menos un adulto», «Cada infante debe viajar con un adulto distinto», «El documento ya está en el carrito», «Pasaporte no válido», «Los vuelos deben estar en orden de fecha», «Asigne un asiento a cada pasajero», «No hay N asientos juntos; le sugerimos la mejor ubicación disponible», «La reserva ya fue extendida», «Asiento ocupado: <código>», «Registre los pasajeros otra vez porque cambió la fecha del primer vuelo», «No hay asientos suficientes en este vuelo», «Un niño o un adulto con infante no puede ir en la salida de emergencia», «Carrito no disponible», «Solo un pasajero puede ser el titular», «Fecha de nacimiento no válida», «Código de reserva no válido», «Reserva no registrada», «Importe no válido», «Moneda no disponible», «No se pudo consultar la tasa de cambio» y «Servicio no disponible, intente más tarde» | Servidor (Fase 2) |
+| RQF-005 Seleccionar Asiento (mapa) | `listarAsientos` ordena por fila y letra, marca como ocupados los asientos retenidos por un carrito y devuelve el estado LIBRE, OCUPADO o RETENIDO | `VueloWebService.listarAsientos` |
+| Gestionar Carrito y Sugerir Asientos | Crear un carrito cancela el abierto anterior del cliente; el tipo de pasajero se calcula con la fecha del primer vuelo; la sugerencia no ubica niños ni adultos con infante en la salida de emergencia | `CarritoWebService` |
+| Consultar vuelo de mayor valor | Excluye los vuelos agotados; si no queda ninguno responde «Vuelo no Disponible» | `VueloWebService.obtenerVueloMayorValor` |
+| Nuevo: Consultar Compra por PNR | El cliente consulta su factura con el código de reserva | `CompraWebService.consultarCompra` |
+| RQF-009 Verificar Boleto (abordaje) | El boleto informa el grupo de abordaje: 1 preferente, 2 compras con niños o infantes, 3 mitad posterior y 4 mitad delantera | `BoletoDTO.grupoAbordaje` |
+| RQF-006 Comprar Boleto (precio) | `comprarBoleto` no cobra recargo por asiento preferente y respeta las retenciones del carrito | `CompraWebService.comprarBoleto` |
 | Datos de prueba | 20 vuelos en A320 y E190; GPS→GYE es el caso de «Vuelo no Disponible» (como en el ECUD4) | `seed.sql` |
