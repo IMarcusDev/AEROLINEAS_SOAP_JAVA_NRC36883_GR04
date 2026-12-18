@@ -150,7 +150,7 @@ public final class CompraController {
         if (factura.idVuelo != solicitud.idVuelo() || !factura.asiento.equals(solicitud.asiento())
                 || !factura.formaPago.equals(solicitud.formaPago().name()) || factura.plazoMeses != solicitud.plazoMeses()
                 || !factura.monedaReferencia.equals(solicitud.moneda())) {
-            throw new ErrorNegocio("Ya se realizo en otra compra");
+            throw new ErrorNegocio("Ya se realizó en otra compra");
         }
     }
 }
