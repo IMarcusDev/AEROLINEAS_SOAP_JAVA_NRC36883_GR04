@@ -15,6 +15,7 @@ import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import ec.edu.monster.R;
 import ec.edu.monster.controlador.BusquedaControlador;
+import ec.edu.monster.controlador.CarritoControlador;
 import ec.edu.monster.modelos.data.Resultado;
 import ec.edu.monster.modelos.data.ResultadoBusqueda;
 import ec.edu.monster.modelos.data.SolicitudBusqueda;
@@ -333,10 +334,44 @@ public class ResultadosActivity extends PantallaActivity {
         alIniciarSesion();
     }
 
+    // revisado y aprobado por Marcos Escobar
+    /** Abre (o retoma) el carrito con los vuelos elegidos y pasa a registrar los pasajeros. */
     @Override
     protected void alIniciarSesion() {
-        // El carrito, los pasajeros y los asientos se construyen en la Fase 4.
-        Vistas.aviso(barraSeleccion, getString(R.string.continuar_siguiente_fase));
+        List<Vuelo> vuelos = new ArrayList<>();
+        if (viaje.getIda() != null) {
+            vuelos.add(viaje.getIda());
+        }
+        if (solicitud.idaYRegreso() && viaje.getRegreso() != null) {
+            vuelos.add(viaje.getRegreso());
+        }
+        if (vuelos.isEmpty()) {
+            return;
+        }
+        TextView botonContinuar = findViewById(R.id.botonContinuar);
+        botonContinuar.setEnabled(false);
+        botonContinuar.setText(R.string.preparando_reserva);
+        CarritoControlador carrito = app().crearCarritoControlador();
+        tareas().ejecutar(() -> carrito.iniciar(vuelos), resultado -> {
+            if (!activa()) {
+                return;
+            }
+            botonContinuar.setEnabled(true);
+            botonContinuar.setText(R.string.continuar);
+            if (resultado.isSesionExpirada()) {
+                pedirSesion();
+            } else if (!resultado.isExito()) {
+                Haptica.rechazar(botonContinuar);
+                Vistas.aviso(barraSeleccion, resultado.getMensaje());
+            } else {
+                Haptica.confirmar(botonContinuar);
+                startActivity(new Intent(this, PasajerosActivity.class));
+            }
+        }, e -> {
+            botonContinuar.setEnabled(true);
+            botonContinuar.setText(R.string.continuar);
+            Vistas.aviso(barraSeleccion, getString(R.string.sin_servidor));
+        });
     }
 
     private void abrirRuta() {

@@ -22,12 +22,15 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import ec.edu.monster.AplicacionViajecitos;
 import ec.edu.monster.R;
 import ec.edu.monster.controlador.BusquedaControlador;
+import ec.edu.monster.controlador.CarritoControlador;
 import ec.edu.monster.controlador.LoginControlador;
+import ec.edu.monster.modelos.data.Carrito;
 import ec.edu.monster.modelos.data.Ciudad;
 import ec.edu.monster.modelos.data.ConteoPasajeros;
 import ec.edu.monster.modelos.data.Resultado;
 import ec.edu.monster.modelos.data.Sesion;
 import ec.edu.monster.modelos.data.SolicitudBusqueda;
+import ec.edu.monster.modelos.data.Tramo;
 import ec.edu.monster.modelos.data.ValidacionResultado;
 import ec.edu.monster.utils.Formato;
 import ec.edu.monster.vista.diseno.Movimiento;
@@ -55,6 +58,9 @@ public class InicioActivity extends AppCompatActivity {
 
     private BusquedaControlador busqueda;
     private LoginControlador login;
+    private CarritoControlador carrito;
+    private View tarjetaReserva;
+    private CuentaReserva cuentaReserva;
 
     private TextView textoSaludo;
     private TextView textoTitulo;
@@ -88,6 +94,7 @@ public class InicioActivity extends AppCompatActivity {
         AplicacionViajecitos app = AplicacionViajecitos.de(this);
         busqueda = app.crearBusquedaControlador();
         login = app.crearLoginControlador();
+        carrito = app.crearCarritoControlador();
 
         enlazarVistas();
         AjusteBordes.barraSuperior(findViewById(R.id.encabezado));
@@ -121,6 +128,63 @@ public class InicioActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         pintarSesion();
+        pintarReserva();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        cuentaReserva.detener();
+    }
+
+    // revisado y aprobado por Marcos Escobar
+    /** Tarjeta «Tu reserva vence en mm:ss» mientras el carrito retiene asientos. */
+    private void pintarReserva() {
+        Carrito actual = carrito.actual();
+        if (!carrito.haySesion() || !carrito.hayReservaAbierta() || actual == null) {
+            tarjetaReserva.setVisibility(View.GONE);
+            cuentaReserva.detener();
+            return;
+        }
+        StringBuilder ruta = new StringBuilder();
+        for (Tramo tramo : actual.getTramos()) {
+            if (ruta.length() == 0) {
+                ruta.append(tramo.getVuelo().getOrigen());
+            }
+            ruta.append(" → ").append(tramo.getVuelo().getDestino());
+        }
+        ((TextView) findViewById(R.id.textoReservaRuta)).setText(ruta);
+        if (tarjetaReserva.getVisibility() != View.VISIBLE) {
+            tarjetaReserva.setVisibility(View.VISIBLE);
+            Movimiento.entrar(tarjetaReserva, 0);
+        }
+        cuentaReserva.reiniciar();
+        cuentaReserva.iniciar();
+    }
+
+    // revisado y aprobado por Marcos Escobar
+    private void retomarReserva() {
+        Carrito actual = carrito.actual();
+        if (actual == null) {
+            tarjetaReserva.setVisibility(View.GONE);
+            return;
+        }
+        Class<?> pantalla = actual.isListoParaPagar() ? PagoActivity.class : AsientosActivity.class;
+        startActivity(new Intent(this, pantalla));
+    }
+
+    // revisado y aprobado por Marcos Escobar
+    private void cancelarReserva() {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.cancelar_reserva)
+                .setMessage(R.string.cancelar_reserva_pregunta)
+                .setNegativeButton(R.string.seguir_comprando, null)
+                .setPositiveButton(R.string.cancelar_reserva, (d, w) -> {
+                    cuentaReserva.detener();
+                    Movimiento.ocultar(tarjetaReserva);
+                    AplicacionViajecitos.de(this).getTareas().ejecutar(carrito::cancelar, r -> { }, e -> { });
+                })
+                .show();
     }
 
     @Override
@@ -192,7 +256,28 @@ public class InicioActivity extends AppCompatActivity {
         acceso(R.id.accesoOficinas, R.drawable.ic_oficina, R.string.acceso_oficinas, OficinasActivity.class);
         acceso(R.id.accesoVerificar, R.drawable.ic_qr, R.string.acceso_verificar, VerificarBoletoActivity.class);
         acceso(R.id.accesoConvertir, R.drawable.ic_moneda, R.string.acceso_convertir, ConversionActivity.class);
+        View misViajes = findViewById(R.id.accesoMisViajes);
+        misViajes.setContentDescription(getString(R.string.acceso_mis_viajes) + ", "
+                + getString(R.string.acceso_mis_viajes_detalle));
+        misViajes.setOnClickListener(v -> startActivity(new Intent(this, MisViajesActivity.class)));
 
+        tarjetaReserva = findViewById(R.id.tarjetaReserva);
+        View retomar = findViewById(R.id.botonRetomar);
+        View cancelar = findViewById(R.id.botonCancelarReserva);
+        retomar.setOnClickListener(v -> retomarReserva());
+        cancelar.setOnClickListener(v -> cancelarReserva());
+        cuentaReserva = new CuentaReserva(findViewById(R.id.textoCuentaInicio), R.string.vence_en,
+                carrito::segundosRestantes, new CuentaReserva.Escucha() {
+                    @Override
+                    public void segundos(long restantes) { }
+
+                    @Override
+                    public void vencida() {
+                        Movimiento.ocultar(tarjetaReserva);
+                    }
+                });
+
+        Pulsable.aplicar(misViajes, retomar, cancelar);
         Pulsable.aplicar(buscar, botonSesion, intercambiar, findViewById(R.id.accesoRutas),
                 findViewById(R.id.accesoOficinas), findViewById(R.id.accesoVerificar), findViewById(R.id.accesoConvertir));
     }
@@ -331,6 +416,9 @@ public class InicioActivity extends AppCompatActivity {
     }
 
     private void alCerrarSesion(Resultado<Void> resultado) {
+        // revisado y aprobado por Marcos Escobar: el carrito es del cliente que cerró la sesión
+        AplicacionViajecitos.de(this).getCarrito().limpiar();
+        pintarReserva();
         pintarSesion();
         Vistas.aviso(findViewById(R.id.contenido), resultado.getMensaje());
     }

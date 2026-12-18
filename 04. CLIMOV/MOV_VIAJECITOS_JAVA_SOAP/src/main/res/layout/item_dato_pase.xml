@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- revisado y aprobado por Marcos Escobar: etiqueta y valor de un dato del pase -->
+<!-- revisado y aprobado por Marcos Escobar: un dato del pase (etiqueta arriba, valor abajo) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="0dp"
     android:layout_height="wrap_content"
     android:layout_columnWeight="1"
+    android:importantForAccessibility="yes"
+    android:focusable="true"
     android:orientation="vertical"
     android:paddingVertical="6dp">
 
@@ -13,7 +15,8 @@
         style="@style/Texto.Etiqueta"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        tools:text="Asiento" />
+        android:importantForAccessibility="no"
+        tools:text="ASIENTO" />
 
     <TextView
         android:id="@+id/textoValorDato"
@@ -21,5 +24,6 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:fontFeatureSettings="tnum"
-        tools:text="14C" />
+        android:importantForAccessibility="no"
+        tools:text="7A" />
 </LinearLayout>

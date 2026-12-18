@@ -144,4 +144,12 @@
         <item name="android:textSize">14sp</item>
         <item name="android:visibility">gone</item>
     </style>
+
+    <!-- revisado y aprobado por Marcos Escobar: aviso del servidor que no es un error (asientos separados) -->
+    <style name="Mensaje.Aviso" parent="Mensaje.Error">
+        <item name="android:background">@drawable/fondo_advertencia</item>
+        <item name="android:drawableStart">@drawable/ic_reloj</item>
+        <item name="android:drawableTint">@color/advertencia</item>
+        <item name="android:textColor">@color/advertencia</item>
+    </style>
 </resources>

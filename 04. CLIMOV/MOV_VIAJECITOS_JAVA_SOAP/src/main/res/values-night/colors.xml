@@ -37,4 +37,17 @@
     <color name="marcador_oficina">#8DB4FF</color>
     <color name="marcador_aeropuerto">#FFB066</color>
     <color name="marcador_elegido">#FF8A80</color>
+    <!-- revisado y aprobado por Marcos Escobar: mapa de asientos y pases -->
+    <color name="asiento_libre">#2A3445</color>
+    <color name="asiento_libre_borde">#5B6B85</color>
+    <color name="asiento_ocupado">#1E2633</color>
+    <color name="asiento_retenido">#3A3326</color>
+    <color name="asiento_retenido_borde">#8C7444</color>
+    <color name="asiento_preferente">#4A3420</color>
+    <color name="asiento_preferente_borde">#F09A4A</color>
+    <color name="fuselaje">#18202C</color>
+    <color name="fuselaje_borde">#3A475C</color>
+    <color name="ala">#222C3B</color>
+    <color name="zona_preferente">#2C251C</color>
+    <color name="salida_emergencia">#FB923C</color>
 </resources>

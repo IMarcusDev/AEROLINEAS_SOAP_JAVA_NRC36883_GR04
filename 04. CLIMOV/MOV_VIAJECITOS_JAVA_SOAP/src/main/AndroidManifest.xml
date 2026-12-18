@@ -57,5 +57,34 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- revisado y aprobado por Marcos Escobar: compra con carrito, factura y Mis viajes (Fase 4) -->
+        <activity
+            android:name=".vista.PasajerosActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".vista.AsientosActivity"
+            android:exported="false" />
+        <activity
+            android:name=".vista.PagoActivity"
+            android:exported="false" />
+        <activity
+            android:name=".vista.FacturaActivity"
+            android:exported="false" />
+        <activity
+            android:name=".vista.MisViajesActivity"
+            android:exported="false" />
+
+        <!-- Comparte la imagen de un pase de abordar; solo expone la carpeta cache/pases -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.archivos"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/archivos_compartidos" />
+        </provider>
+
     </application>
 </manifest>
