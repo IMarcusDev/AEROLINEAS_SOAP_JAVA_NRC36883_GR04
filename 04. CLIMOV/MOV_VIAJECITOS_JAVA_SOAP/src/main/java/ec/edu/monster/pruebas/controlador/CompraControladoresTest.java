@@ -1,0 +1,368 @@
+package ec.edu.monster.pruebas.controlador;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import ec.edu.monster.controlador.CarritoControlador;
+import ec.edu.monster.controlador.MisViajesControlador;
+import ec.edu.monster.controlador.SeleccionAsientos;
+import ec.edu.monster.controlador.ValidadorPasajeros;
+import ec.edu.monster.modelos.data.Carrito;
+import ec.edu.monster.modelos.data.Conversion;
+import ec.edu.monster.modelos.data.ErrorPasajero;
+import ec.edu.monster.modelos.data.Factura;
+import ec.edu.monster.modelos.data.FormularioPasajero;
+import ec.edu.monster.modelos.data.MapaAvion;
+import ec.edu.monster.modelos.data.Pasajero;
+import ec.edu.monster.modelos.data.Resultado;
+import ec.edu.monster.modelos.enums.Campo;
+import ec.edu.monster.modelos.enums.FormaPago;
+import ec.edu.monster.modelos.enums.TipoDocumento;
+import ec.edu.monster.modelos.enums.TipoPasajero;
+import ec.edu.monster.modelos.repositorios.CarritoSoapRepositorio;
+import ec.edu.monster.modelos.repositorios.CompraSoapRepositorio;
+import ec.edu.monster.modelos.repositorios.ConversionSoapRepositorio;
+import ec.edu.monster.modelos.repositorios.CreditoSoapRepositorio;
+import ec.edu.monster.modelos.repositorios.SoapErrores;
+import ec.edu.monster.modelos.soap.SoapTransporte;
+import ec.edu.monster.pruebas.apoyo.Datos;
+import ec.edu.monster.pruebas.apoyo.RespuestasCarrito;
+import ec.edu.monster.pruebas.apoyo.TransporteFalso;
+import ec.edu.monster.servicios.CarritoServicio;
+import ec.edu.monster.servicios.SesionServicio;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.Test;
+
+// revisado y aprobado por Marcos Escobar
+/**
+ * Compra con carrito sin red: pasajeros (cédula, pasaporte, tipo por edad e infantes), selección optimista
+ * de asientos y su reversión, inicio y reanudación del carrito, idempotencia del pago y Mis viajes.
+ */
+public class CompraControladoresTest {
+
+    private static final LocalDate PRIMER_VUELO = LocalDate.of(2026, 12, 20);
+    private static final LocalDate HOY = LocalDate.of(2026, 12, 18);
+
+    // ------------------------------------------------------------------ pasajeros
+
+    private static FormularioPasajero adulto(String nombres, String cedula) {
+        return new FormularioPasajero(nombres, TipoDocumento.CEDULA, cedula, LocalDate.of(1990, 5, 14), null, false);
+    }
+
+    @Test
+    public void tipoDePasajeroSeCalculaConLaFechaDelPrimerVuelo() {
+        FormularioPasajero cumpleDosElDiaDelVuelo = new FormularioPasajero("Lía", TipoDocumento.PASAPORTE, "AB12345",
+                PRIMER_VUELO.minusYears(2), null, false);
+        FormularioPasajero unDiaAntes = new FormularioPasajero("Lía", TipoDocumento.PASAPORTE, "AB12345",
+                PRIMER_VUELO.minusYears(2).plusDays(1), null, false);
+        FormularioPasajero docePorCumplir = new FormularioPasajero("Mateo", TipoDocumento.CEDULA, "1750987651",
+                PRIMER_VUELO.minusYears(12).plusDays(1), null, false);
+        assertEquals(TipoPasajero.NINO, ValidadorPasajeros.tipo(cumpleDosElDiaDelVuelo, PRIMER_VUELO));
+        assertEquals(TipoPasajero.INFANTE, ValidadorPasajeros.tipo(unDiaAntes, PRIMER_VUELO));
+        assertEquals(TipoPasajero.NINO, ValidadorPasajeros.tipo(docePorCumplir, PRIMER_VUELO));
+        assertEquals("el titular sin fecha es adulto", TipoPasajero.ADULTO,
+                ValidadorPasajeros.tipo(FormularioPasajero.titular(null), PRIMER_VUELO));
+    }
+
+    @Test
+    public void validacionDePasajerosSenalaElCampo() {
+        ErrorPasajero e = ValidadorPasajeros.validar(Arrays.asList(adulto("Ana", "1710034065"),
+                adulto("Luis", "1710034066")), PRIMER_VUELO, HOY);
+        assertEquals(1, e.getIndice());
+        assertEquals(Campo.DOCUMENTO, e.getCampo());
+        assertEquals(ValidadorPasajeros.CEDULA, e.getMensaje());
+
+        e = ValidadorPasajeros.validar(Arrays.asList(adulto("Ana", "1710034065"),
+                new FormularioPasajero("Joe", TipoDocumento.PASAPORTE, "A-1", LocalDate.of(1980, 1, 1), null, false)),
+                PRIMER_VUELO, HOY);
+        assertEquals(ValidadorPasajeros.PASAPORTE, e.getMensaje());
+
+        e = ValidadorPasajeros.validar(Arrays.asList(adulto("Ana", "1710034065"), adulto("Ana B", "1710034065")),
+                PRIMER_VUELO, HOY);
+        assertEquals(ValidadorPasajeros.REPETIDO, e.getMensaje());
+
+        e = ValidadorPasajeros.validar(Collections.singletonList(new FormularioPasajero("Ana", TipoDocumento.CEDULA,
+                "1710034065", HOY.plusDays(1), null, false)), PRIMER_VUELO, HOY);
+        assertEquals(Campo.NACIMIENTO, e.getCampo());
+
+        e = ValidadorPasajeros.validar(Collections.singletonList(new FormularioPasajero("Mateo", TipoDocumento.CEDULA,
+                "1750987651", LocalDate.of(2018, 3, 1), null, false)), PRIMER_VUELO, HOY);
+        assertEquals(-1, e.getIndice());
+        assertEquals(ValidadorPasajeros.SIN_ADULTO, e.getMensaje());
+
+        assertNull(ValidadorPasajeros.validar(Arrays.asList(FormularioPasajero.titular(null),
+                adulto("Luis", "1710034065")), PRIMER_VUELO, HOY));
+    }
+
+    @Test
+    public void cadaInfanteViajaConUnAdultoDistinto() {
+        FormularioPasajero infante = new FormularioPasajero("Lía", TipoDocumento.PASAPORTE, "AB12345",
+                LocalDate.of(2026, 5, 1), null, false);
+        List<FormularioPasajero> sinAcompanante = Arrays.asList(adulto("Ana", "1710034065"), infante);
+        ErrorPasajero e = ValidadorPasajeros.validar(sinAcompanante, PRIMER_VUELO, HOY);
+        assertEquals(1, e.getIndice());
+        assertEquals(Campo.ACOMPANANTE, e.getCampo());
+
+        List<FormularioPasajero> dosConElMismo = Arrays.asList(adulto("Ana", "1710034065"),
+                infante.conAcompanante(1), new FormularioPasajero("Leo", TipoDocumento.PASAPORTE, "CD67890",
+                        LocalDate.of(2026, 2, 1), 1, false));
+        assertEquals(ValidadorPasajeros.INFANTE, ValidadorPasajeros.validar(dosConElMismo, PRIMER_VUELO, HOY).getMensaje());
+
+        assertNull(ValidadorPasajeros.validar(Arrays.asList(adulto("Ana", "1710034065"), infante.conAcompanante(1)),
+                PRIMER_VUELO, HOY));
+    }
+
+    // ------------------------------------------------------------------ selección de asientos
+
+    private static MapaAvion mapa() {
+        return new CarritoSoapRepositorio(Datos.URL, TransporteFalso.responde(RespuestasCarrito.mapa()), Datos.CON_RED)
+                .mapa("tok", RespuestasCarrito.ID, 3).getDatos();
+    }
+
+    private static Pasajero pasajero(int numero, TipoPasajero tipo) {
+        return new Pasajero(numero, "P" + numero, "CEDULA", "", null, tipo, null, false);
+    }
+
+    @Test
+    public void tocarAsignaAvanzaYPideEnviarCuandoTodosTienenAsiento() {
+        SeleccionAsientos s = new SeleccionAsientos(mapa(), Arrays.asList(pasajero(1, TipoPasajero.ADULTO),
+                pasajero(2, TipoPasajero.ADULTO)), new HashSet<>(), new HashMap<>());
+        assertEquals(1, s.getActivo());
+        assertEquals(SeleccionAsientos.Tipo.PARCIAL, s.tocar("7A").getTipo());
+        assertEquals(2, s.getActivo());
+        SeleccionAsientos.Cambio cambio = s.tocar("7B");
+        assertEquals(SeleccionAsientos.Tipo.ENVIAR, cambio.getTipo());
+        assertTrue(s.completa());
+        assertEquals("7B", s.actuales().get(2));
+    }
+
+    @Test
+    public void tocarElAsientoDeOtroPasajeroDelCarritoIntercambia() {
+        Map<Integer, String> confirmadas = new HashMap<>();
+        confirmadas.put(1, "7A");
+        confirmadas.put(2, "7B");
+        SeleccionAsientos s = new SeleccionAsientos(mapa(), Arrays.asList(pasajero(1, TipoPasajero.ADULTO),
+                pasajero(2, TipoPasajero.ADULTO)), new HashSet<>(), confirmadas);
+        s.activar(1);
+        SeleccionAsientos.Cambio cambio = s.tocar("7B");
+        assertEquals(SeleccionAsientos.Tipo.ENVIAR, cambio.getTipo());
+        assertEquals("7B", s.actuales().get(1));
+        assertEquals("7A", s.actuales().get(2));
+        assertEquals(new HashSet<>(Arrays.asList("7A", "7B")), cambio.getAsientos());
+    }
+
+    @Test
+    public void asientoDeOtroClienteYSalidaDeEmergenciaSeRechazanSinLlamarAlServidor() {
+        SeleccionAsientos s = new SeleccionAsientos(mapa(), Arrays.asList(pasajero(1, TipoPasajero.ADULTO),
+                pasajero(2, TipoPasajero.NINO)), new HashSet<>(), new HashMap<>());
+        SeleccionAsientos.Cambio ocupado = s.tocar("1E");
+        assertEquals(SeleccionAsientos.Tipo.RECHAZADO, ocupado.getTipo());
+        assertEquals("Asiento ocupado: 1E", ocupado.getMensaje());
+        assertEquals(SeleccionAsientos.Tipo.RECHAZADO, s.tocar("7C").getTipo());
+
+        s.tocar("12A");
+        assertEquals(2, s.getActivo());
+        SeleccionAsientos.Cambio nino = s.tocar("12B");
+        assertEquals(SeleccionAsientos.Tipo.RECHAZADO, nino.getTipo());
+        assertEquals(SeleccionAsientos.EMERGENCIA, nino.getMensaje());
+        assertNull(s.actuales().get(2));
+    }
+
+    @Test
+    public void rechazoDelServidorRevierteALaUltimaAsignacionConfirmada() {
+        Map<Integer, String> confirmadas = new HashMap<>();
+        confirmadas.put(1, "7A");
+        SeleccionAsientos s = new SeleccionAsientos(mapa(), Collections.singletonList(pasajero(1, TipoPasajero.ADULTO)),
+                new HashSet<>(), confirmadas);
+        assertEquals(SeleccionAsientos.Tipo.ENVIAR, s.tocar("1A").getTipo());
+        assertTrue(s.pendiente());
+        assertEquals(new HashSet<>(Arrays.asList("1A", "7A")), s.revertir());
+        assertEquals("7A", s.actuales().get(1));
+        assertFalse(s.pendiente());
+
+        Map<Integer, String> sugerida = new HashMap<>();
+        sugerida.put(1, "7B");
+        assertEquals(SeleccionAsientos.Tipo.ENVIAR, s.aplicar(sugerida).getTipo());
+        s.confirmar(sugerida);
+        assertEquals("7B", s.confirmadas().get(1));
+        assertFalse(s.pendiente());
+    }
+
+    // ------------------------------------------------------------------ carrito y pago
+
+    /** Responde según la operación del sobre; cuenta las llamadas de cada operación. */
+    private static final class Servidor {
+        final Map<String, String> respuestas = new HashMap<>();
+        final List<String> operaciones = new ArrayList<>();
+        final List<String> sobres = new ArrayList<>();
+        IOException falla;
+
+        SoapTransporte transporte() {
+            return new TransporteFalso(sobre -> {
+                String operacion = sobre.replaceAll("(?s).*<ws:([A-Za-z]+)>.*", "$1");
+                operaciones.add(operacion);
+                sobres.add(sobre);
+                if (falla != null && "pagarCarrito".equals(operacion)) {
+                    throw falla;
+                }
+                return respuestas.get(operacion);
+            });
+        }
+    }
+
+    private static CarritoControlador controlador(Servidor servidor, CarritoServicio servicio, SesionServicio sesion,
+                                                  AtomicInteger claves) {
+        SoapTransporte t = servidor.transporte();
+        return new CarritoControlador(new CarritoSoapRepositorio(Datos.URL, t, Datos.CON_RED),
+                new CreditoSoapRepositorio(Datos.URL, t, Datos.CON_RED),
+                new ConversionSoapRepositorio(Datos.URL, t, Datos.CON_RED), sesion, servicio, Datos.RELOJ,
+                () -> "clave-" + claves.incrementAndGet());
+    }
+
+    @Test
+    public void iniciarRetomaElCarritoConLosMismosVuelos() {
+        Servidor servidor = new Servidor();
+        servidor.respuestas.put("crearCarrito", RespuestasCarrito.conTramo("crearCarrito", RespuestasCarrito.ID));
+        CarritoServicio servicio = new CarritoServicio();
+        Resultado<Carrito> r = controlador(servidor, servicio, Datos.cliente(), new AtomicInteger())
+                .iniciar(Collections.singletonList(Datos.vuelo(3, "CO103", "178.00", 89)));
+        assertTrue(r.isExito());
+        assertEquals(Collections.singletonList("crearCarrito"), servidor.operaciones);
+        assertEquals(RespuestasCarrito.ID, servicio.getCarrito().getId());
+    }
+
+    @Test
+    public void iniciarConOtrosVuelosCancelaYAbreUnCarritoNuevo() {
+        Servidor servidor = new Servidor();
+        servidor.respuestas.put("crearCarrito", RespuestasCarrito.conTramo("crearCarrito", RespuestasCarrito.ID));
+        servidor.respuestas.put("cancelarCarrito", TransporteFalso.ok("cancelarCarrito",
+                "<carrito><idCarrito>" + RespuestasCarrito.ID + "</idCarrito><estado>CANCELADO</estado>"
+                        + "<segundosRestantes>0</segundosRestantes></carrito>"));
+        servidor.respuestas.put("agregarTramo", RespuestasCarrito.conTramo("agregarTramo", "nuevo"));
+        CarritoServicio servicio = new CarritoServicio();
+        CarritoControlador c = controlador(servidor, servicio, Datos.cliente(), new AtomicInteger());
+        // Después de cancelar, el servidor devuelve un carrito vacío.
+        Resultado<Carrito> r = c.iniciar(Collections.singletonList(Datos.vuelo(5, "CO105", "120.00", 50)));
+        assertEquals(Arrays.asList("crearCarrito", "cancelarCarrito", "crearCarrito", "agregarTramo"),
+                servidor.operaciones);
+        assertTrue(servidor.sobres.get(3).contains("<idVuelo>5</idVuelo>"));
+        assertTrue(r.isExito());
+    }
+
+    @Test
+    public void laClaveDePagoSeConservaTrasUnFalloDeRedYSeRenuevaTrasUnRechazo() {
+        Servidor servidor = new Servidor();
+        servidor.respuestas.put("consultarCarrito", RespuestasCarrito.asignado("consultarCarrito"));
+        CarritoServicio servicio = new CarritoServicio();
+        AtomicInteger claves = new AtomicInteger();
+        CarritoControlador c = controlador(servidor, servicio, Datos.cliente(), claves);
+        servicio.actualizar(new CarritoSoapRepositorio(Datos.URL, servidor.transporte(), Datos.CON_RED)
+                .consultar("tok", RespuestasCarrito.ID).getDatos(), Datos.RELOJ.instant());
+
+        servidor.falla = new IOException("se cortó la conexión");
+        Resultado<Factura> primero = c.pagar(FormaPago.CREDITO, 3, "USD");
+        assertFalse(primero.isExito());
+        assertTrue(primero.getMensaje().startsWith(SoapErrores.SIN_SERVIDOR));
+        assertEquals("clave-1", servicio.getClavePago());
+
+        servidor.falla = null;
+        servidor.respuestas.put("pagarCarrito", TransporteFalso.error("pagarCarrito", "Importe no válido"));
+        c.pagar(FormaPago.CREDITO, 3, "USD");
+        assertTrue("el reintento usa la misma clave",
+                servidor.sobres.get(servidor.sobres.size() - 1).contains("<claveIdempotencia>clave-1</claveIdempotencia>"));
+        assertNull("el servidor respondió: la clave se descarta", servicio.getClavePago());
+
+        servidor.respuestas.put("pagarCarrito", RespuestasCarrito.pagado());
+        Resultado<Factura> pagado = c.pagar(FormaPago.CREDITO, 3, "USD");
+        assertTrue(servidor.sobres.get(servidor.sobres.size() - 1).contains("<claveIdempotencia>clave-2</claveIdempotencia>"));
+        assertTrue(pagado.isExito());
+        assertEquals("FASJMR", c.ultimaCompra().getCodigoReserva());
+        assertNull("el carrito pagado ya no está abierto", c.actual());
+    }
+
+    @Test
+    public void reservaVencidaLimpiaElCarritoYPlazoFueraDeRangoNoLlamaAlServidor() {
+        Servidor servidor = new Servidor();
+        servidor.respuestas.put("consultarCarrito", RespuestasCarrito.asignado("consultarCarrito"));
+        CarritoServicio servicio = new CarritoServicio();
+        CarritoControlador c = controlador(servidor, servicio, Datos.cliente(), new AtomicInteger());
+        assertTrue(c.consultar().getMensaje().equals(CarritoControlador.SIN_CARRITO));
+
+        servicio.actualizar(new CarritoSoapRepositorio(Datos.URL, servidor.transporte(), Datos.CON_RED)
+                .consultar("tok", RespuestasCarrito.ID).getDatos(), Datos.RELOJ.instant());
+        assertEquals(600, c.segundosRestantes());
+        assertTrue(c.hayReservaAbierta());
+
+        int antes = servidor.operaciones.size();
+        assertEquals(CarritoControlador.PLAZO_INVALIDO, c.pagar(FormaPago.CREDITO, 24, "USD").getMensaje());
+        assertEquals(CarritoControlador.PLAZO_INVALIDO, c.amortizacion(2).getMensaje());
+        assertEquals(antes, servidor.operaciones.size());
+
+        Resultado<Conversion> usd = c.equivalente("USD");
+        assertEquals(new BigDecimal("358.23"), usd.getDatos().getConvertido());
+        assertEquals("USD no consulta la tasa", antes, servidor.operaciones.size());
+
+        servidor.respuestas.put("pagarCarrito", TransporteFalso.error("pagarCarrito", CarritoControlador.RESERVA_VENCIDA));
+        assertEquals(CarritoControlador.RESERVA_VENCIDA, c.pagar(FormaPago.CONTADO, 0, "USD").getMensaje());
+        assertNull(c.actual());
+        assertFalse(c.hayReservaAbierta());
+    }
+
+    @Test
+    public void sinSesionNoSeAbreElCarrito() {
+        Servidor servidor = new Servidor();
+        Resultado<Carrito> r = controlador(servidor, new CarritoServicio(), Datos.sinSesion(), new AtomicInteger())
+                .iniciar(Collections.singletonList(Datos.vuelo(3, "CO103", "178.00", 89)));
+        assertTrue(r.isSesionExpirada());
+        assertTrue(servidor.operaciones.isEmpty());
+    }
+
+    @Test
+    public void registrarPasajerosValidaAntesDeLlamarAlServidor() {
+        Servidor servidor = new Servidor();
+        servidor.respuestas.put("consultarCarrito", RespuestasCarrito.conTramo("consultarCarrito", RespuestasCarrito.ID));
+        CarritoServicio servicio = new CarritoServicio();
+        CarritoControlador c = controlador(servidor, servicio, Datos.cliente(), new AtomicInteger());
+        servicio.actualizar(new CarritoSoapRepositorio(Datos.URL, servidor.transporte(), Datos.CON_RED)
+                .consultar("tok", RespuestasCarrito.ID).getDatos(), Datos.RELOJ.instant());
+        int antes = servidor.operaciones.size();
+        Resultado<Carrito> r = c.registrarPasajeros(Collections.singletonList(adulto("Ana", "1234567890")));
+        assertEquals(ValidadorPasajeros.CEDULA, r.getMensaje());
+        assertEquals(antes, servidor.operaciones.size());
+        assertEquals("la fecha del primer vuelo sale del carrito", PRIMER_VUELO, c.primerVuelo());
+    }
+
+    // ------------------------------------------------------------------ Mis viajes
+
+    @Test
+    public void misViajesSeparaProximosYPasados() {
+        SesionServicio sesion = Datos.cliente();
+        MisViajesControlador c = new MisViajesControlador(new CompraSoapRepositorio(Datos.URL,
+                TransporteFalso.responde(RespuestasCarrito.misCompras()), Datos.CON_RED), sesion, Datos.RELOJ);
+        MisViajesControlador.Viajes viajes = c.listar().getDatos();
+        assertEquals(2, viajes.getProximos().size());
+        assertEquals("el más cercano primero", "KXPLMN", viajes.getProximos().get(0).getCodigoReserva());
+        assertEquals("FASJMR", viajes.getProximos().get(1).getCodigoReserva());
+        assertEquals("QWERTY", viajes.getPasados().get(0).getCodigoReserva());
+        assertTrue(MisViajesControlador.agruparPara(new ArrayList<>(), LocalDateTime.of(2026, 12, 18, 10, 0)).vacio());
+
+        Resultado<MisViajesControlador.Viajes> sinSesion = new MisViajesControlador(new CompraSoapRepositorio(
+                Datos.URL, TransporteFalso.responde(""), Datos.CON_RED), Datos.sinSesion(), Datos.RELOJ).listar();
+        assertTrue(sinSesion.isSesionExpirada());
+        assertNotNull(sinSesion.getMensaje());
+    }
+}
