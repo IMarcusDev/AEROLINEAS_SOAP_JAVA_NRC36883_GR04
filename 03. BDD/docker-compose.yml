@@ -1,0 +1,41 @@
+# revisado y aprobado por Marcos Escobar
+# MariaDB local para el servidor Aerolíneas Cóndor (WS_CONDOR_JAVA_SOAP).
+# Valores por omisión de DBConfig: jdbc:mariadb://localhost:3306/CONDOR, usuario root / clave root.
+#
+# Desde la raíz del proyecto:
+#   Iniciar:   docker compose -f "03. BDD/docker-compose.yml" up -d --wait
+#   Detener:   docker compose -f "03. BDD/docker-compose.yml" down
+#   Reiniciar: docker compose -f "03. BDD/docker-compose.yml" down -v   (borra los datos; los scripts se vuelven a ejecutar)
+#
+# En el primer arranque (volumen vacío) crea las tablas y carga seed.sql. Los vuelos de prueba
+# salen dos días después de ese arranque: si las fechas ya pasaron, reinicie con down -v.
+name: condor
+
+services:
+  mariadb:
+    # 11.4 = LTS actual; compatible con el driver de Payara mariadb-java-client 3.5.1
+    image: mariadb:11.4
+    container_name: condor-mariadb
+    restart: unless-stopped
+    # Misma intercalación que la base de RDS (nube/00_MySQL_RDS_base_y_usuario.sql)
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      MARIADB_ROOT_PASSWORD: root      # clave por omisión de DBConfig (usuario root)
+      MARIADB_DATABASE: CONDOR         # se crea vacía y la llenan los scripts de abajo
+      TZ: America/Guayaquil            # hora de Ecuador para NOW(); sin esto el contenedor usa UTC
+    ports:
+      - "3306:3306"                    # puerto de la URL de DBConfig
+    volumes:
+      # Solo se ejecutan en el primer arranque, en orden alfabético
+      - ./Condor_MySQL.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      # Conserva los datos entre reinicios
+      - condor-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  condor-data:
