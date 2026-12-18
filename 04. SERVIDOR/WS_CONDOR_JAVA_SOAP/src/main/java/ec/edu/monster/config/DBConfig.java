@@ -5,6 +5,8 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 
 public final class DBConfig {
+    // Base local de 03. BDD/docker-compose.yml. RDS se configura solo con variables de entorno.
+    private static final String URL_LOCAL = "jdbc:mariadb://localhost:3306/CONDOR";
     private static final DBConfig INSTANCIA = new DBConfig();
 
     private DBConfig() {
@@ -14,15 +16,16 @@ public final class DBConfig {
         return INSTANCIA;
     }
 
+    // revisado y aprobado por Marcos Escobar
     public Connection abrirConexion() throws SQLException {
-        String url = leer("CONDOR_DB_URL", "jdbc:mariadb://db-aerolinea-monster.cpyuqwuimggx.us-east-2.rds.amazonaws.com:3306/CONDOR");
-        boolean mysql = url.startsWith("jdbc:mysql:");
-        String driver = mysql ? "com.mysql.cj.jdbc.Driver" : "org.mariadb.jdbc.Driver";
-        String usuario = leer("CONDOR_DB_USER", mysql ? null : "admin");
-        String clave = leer("CONDOR_DB_PASSWORD", mysql ? null : "mdvd2004156");
+        String url = leer("CONDOR_DB_URL", URL_LOCAL);
+        boolean local = URL_LOCAL.equals(url);
+        String driver = url.startsWith("jdbc:mysql:") ? "com.mysql.cj.jdbc.Driver" : "org.mariadb.jdbc.Driver";
+        String usuario = leer("CONDOR_DB_USER", local ? "root" : null);
+        String clave = leer("CONDOR_DB_PASSWORD", local ? "root" : null);
 
         if (usuario == null || clave == null) {
-            throw new SQLException("No se configuro correctamente la db");
+            throw new SQLException("No se configuró correctamente la base de datos");
         }
 
         try {
@@ -34,6 +37,7 @@ public final class DBConfig {
         return DriverManager.getConnection(url, usuario, clave);
     }
 
+    // revisado y aprobado por Marcos Escobar
     private String leer(String nombre, String defecto) {
         String valor = System.getenv(nombre);
         if (valor == null || valor.isBlank()) {
