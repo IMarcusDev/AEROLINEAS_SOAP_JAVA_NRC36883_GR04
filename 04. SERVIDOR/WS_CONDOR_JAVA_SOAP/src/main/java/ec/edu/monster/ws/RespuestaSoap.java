@@ -13,13 +13,16 @@ final class RespuestaSoap {
     private RespuestaSoap() {
     }
 
+    // revisado y aprobado por Marcos Escobar
+    // Captura Throwable para que ningún error (por ejemplo un ExceptionInInitializerError o un
+    // driver ausente) llegue al cliente como SOAP Fault.
     static <T extends ResponseDTO> T ejecutar(T respuesta, Operacion<T> operacion) {
         try {
             operacion.ejecutar(respuesta);
         } catch (ErrorNegocio e) {
             respuesta.estado = EstadosEnum.ERROR;
             respuesta.mensaje = e.getMessage();
-        } catch (Exception e) {
+        } catch (Throwable e) {
             if (e instanceof InterruptedException) {
                 Thread.currentThread().interrupt();
             }

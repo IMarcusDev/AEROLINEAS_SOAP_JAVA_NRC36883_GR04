@@ -24,6 +24,14 @@ public class CompraWebService {
         return RespuestaSoap.ejecutar(new CompraResponseDTO(), r -> r.factura = CompraController.consultarFactura(token, numeroFactura));
     }
 
+    // revisado y aprobado por Marcos Escobar
+    // Factura, detalle y boletos de una compra por su código de reserva (PNR).
+    public CompraResponseDTO consultarCompra(@WebParam(name = "token") String token,
+            @WebParam(name = "codigoReserva") String codigoReserva) {
+        return RespuestaSoap.ejecutar(new CompraResponseDTO(),
+                r -> r.factura = CompraController.consultarCompra(token, codigoReserva));
+    }
+
     public CompraResponseDTO listarMisCompras(@WebParam(name = "token") String token) {
         return RespuestaSoap.ejecutar(new CompraResponseDTO(), r -> r.facturas = CompraController.listarCompras(token));
     }
@@ -32,7 +40,8 @@ public class CompraWebService {
         return RespuestaSoap.ejecutar(new CompraResponseDTO(), r -> r.boleto = CompraController.consultarBoleto(codigoQr));
     }
 
-    private FormaPago leerFormaPago(String valor) {
+    // revisado y aprobado por Marcos Escobar
+    static FormaPago leerFormaPago(String valor) {
         if (valor != null) {
             try {
                 return FormaPago.valueOf(valor.strip().toUpperCase(Locale.ROOT));

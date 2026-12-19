@@ -1,6 +1,12 @@
 package ec.edu.monster.pruebas;
 
 import ec.edu.monster.config.DBConfig;
+import ec.edu.monster.controladores.ConversionController;
+import ec.edu.monster.controladores.LoginController;
+import ec.edu.monster.modelos.dto.ConversionResponseDTO;
+import ec.edu.monster.modelos.dto.LoginResponseDTO;
+import ec.edu.monster.servicios.CodigoReservaService;
+import ec.edu.monster.servicios.TarifaService;
 import ec.edu.monster.modelos.data.Usuario;
 import ec.edu.monster.modelos.dto.CreditoResponseDTO;
 import ec.edu.monster.modelos.dto.CuotaDTO;
@@ -82,5 +88,55 @@ class ServiciosTest {
         assertEquals(new BigDecimal("33.33"), resultado.valorCuota);
         assertEquals(new BigDecimal("33.34"), resultado.cuotas.get(2).cuota);
         assertEquals(new BigDecimal("0.00"), resultado.cuotas.get(2).saldo);
+    }
+
+    // revisado y aprobado por Marcos Escobar
+    @Test
+    void tarifaDeNinoInfanteYPreferente() {
+        assertEquals(new BigDecimal("75.00"), TarifaService.linea(new BigDecimal("100.00"), "NINO", "ECONOMICA").subtotal);
+        assertEquals(new BigDecimal("10.00"), TarifaService.linea(new BigDecimal("100.00"), "INFANTE", "PREFERENTE").subtotal);
+        var preferente = TarifaService.linea(new BigDecimal("132.50"), "ADULTO", "PREFERENTE");
+        assertEquals(new BigDecimal("39.75"), preferente.recargo);
+        assertEquals(new BigDecimal("172.25"), preferente.subtotal);
+        assertEquals(new BigDecimal("0.00"), TarifaService.linea(new BigDecimal("132.50"), "ADULTO", null).recargo);
+        assertEquals(new BigDecimal("53.33"), TarifaService.iva(new BigDecimal("355.50")));
+    }
+
+    // revisado y aprobado por Marcos Escobar
+    @Test
+    void mensajesDeLaAuditoria() {
+        assertEquals("Ingrese la fecha en formato AAAA-MM-DD",
+                assertThrows(ErrorNegocio.class, () -> Validaciones.fechaViaje(" ")).getMessage());
+        assertEquals("Moneda no disponible",
+                assertThrows(ErrorNegocio.class, () -> ConversionService.moneda("")).getMessage());
+        assertEquals("No se pudo consultar la tasa de cambio",
+                assertThrows(ErrorNegocio.class, () -> ConversionService.leerTasa("{\"base\":\"USD\"}")).getMessage());
+        assertEquals("No se pudo consultar la tasa de cambio",
+                assertThrows(ErrorNegocio.class, () -> ConversionService.leerTasa("<html>")).getMessage());
+        assertEquals(new BigDecimal("0.9200000000"), ConversionService.leerTasa("{\"rate\":0.92}"));
+        String token = TokenService.crear(new Usuario(9, "prueba", "x", "CLIENTE"));
+        assertEquals("Importe no válido", assertThrows(ErrorNegocio.class,
+                () -> ConversionController.convertir(token, BigDecimal.ZERO, "EUR", new ConversionResponseDTO())).getMessage());
+        assertEquals("Usuario o clave incorrectos", assertThrows(ErrorNegocio.class,
+                () -> LoginController.login("", "Cliente123!", new LoginResponseDTO())).getMessage());
+    }
+
+    // revisado y aprobado por Marcos Escobar
+    @Test
+    void elPnrUsaElAlfabetoSinCaracteresConfusos() {
+        for (int i = 0; i < 200; i++) {
+            assertTrue(CodigoReservaService.generar().matches("[A-HJ-NP-Z2-9]{6}"));
+        }
+        assertEquals("CND4QX", CodigoReservaService.validar(" cnd4qx "));
+    }
+
+    // revisado y aprobado por Marcos Escobar
+    @Test
+    void edadDelPasajeroALaFechaDelPrimerVuelo() {
+        LocalDate vuelo = LocalDate.of(2026, 12, 20);
+        assertEquals("ADULTO", Validaciones.tipoPasajero(LocalDate.of(2014, 12, 20), vuelo));
+        assertEquals("NINO", Validaciones.tipoPasajero(LocalDate.of(2014, 12, 21), vuelo));
+        assertEquals("NINO", Validaciones.tipoPasajero(LocalDate.of(2024, 12, 20), vuelo));
+        assertEquals("INFANTE", Validaciones.tipoPasajero(LocalDate.of(2024, 12, 21), vuelo));
     }
 }

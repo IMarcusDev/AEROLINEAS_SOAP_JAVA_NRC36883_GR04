@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- revisado y aprobado por Marcos Escobar: factura con el PNR y el carrusel de pases de abordar -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fondo">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <include layout="@layout/barra_superior" />
+
+        <androidx.core.widget.NestedScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false">
+
+            <LinearLayout
+                android:id="@+id/contenido"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="32dp">
+
+                <com.google.android.material.progressindicator.CircularProgressIndicator
+                    android:id="@+id/cargando"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="64dp"
+                    android:indeterminate="true"
+                    android:visibility="gone"
+                    app:indicatorColor="@color/primario" />
+
+                <TextView
+                    android:id="@+id/textoErrorCarga"
+                    style="@style/Mensaje.Error"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginTop="24dp" />
+
+                <LinearLayout
+                    android:id="@+id/grupoFactura"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <!-- Confirmación y PNR -->
+                    <LinearLayout
+                        android:id="@+id/grupoPnr"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical"
+                        android:paddingTop="8dp"
+                        android:paddingBottom="12dp">
+
+                        <ImageView
+                            android:id="@+id/iconoExito"
+                            android:layout_width="56dp"
+                            android:layout_height="56dp"
+                            android:background="@drawable/fondo_circulo_boton"
+                            android:backgroundTint="@color/exito_fondo"
+                            android:importantForAccessibility="no"
+                            android:padding="12dp"
+                            android:src="@drawable/ic_exito"
+                            android:visibility="gone"
+                            app:tint="@color/exito" />
+
+                        <TextView
+                            android:id="@+id/textoConfirmada"
+                            style="@style/Texto.Titulo"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:text="@string/compra_confirmada"
+                            android:visibility="gone" />
+
+                        <TextView
+                            style="@style/Texto.Etiqueta"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:text="@string/codigo_reserva" />
+
+                        <TextView
+                            android:id="@+id/textoPnr"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:fontFeatureSettings="tnum"
+                            android:letterSpacing="0.18"
+                            android:textColor="@color/texto"
+                            android:textIsSelectable="false"
+                            android:textSize="44sp"
+                            tools:text="FASJMR" />
+
+                        <TextView
+                            android:id="@+id/textoNumeroFactura"
+                            style="@style/Texto.Secundario"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            tools:text="Factura N.º 1147 · 18/12/2026 17:29" />
+                    </LinearLayout>
+
+                    <!-- Pases de abordar -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="20dp"
+                        android:paddingTop="12dp">
+
+                        <TextView
+                            android:id="@+id/textoPaseActual"
+                            style="@style/Texto.Etiqueta"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:accessibilityLiveRegion="polite"
+                            tools:text="Pase 1 de 2" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/botonCompartir"
+                            style="@style/Boton.Texto"
+                            android:layout_width="wrap_content"
+                            android:layout_height="48dp"
+                            android:text="@string/compartir_pase" />
+                    </LinearLayout>
+
+                    <androidx.viewpager2.widget.ViewPager2
+                        android:id="@+id/carruselPases"
+                        android:layout_width="match_parent"
+                        android:layout_height="500dp" />
+
+                    <!-- Factura -->
+                    <com.google.android.material.card.MaterialCardView
+                        style="@style/Tarjeta"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="16dp"
+                        android:layout_marginTop="16dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="16dp">
+
+                            <TextView
+                                style="@style/Texto.Etiqueta"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:accessibilityHeading="true"
+                                android:text="@string/detalle_compra" />
+
+                            <LinearLayout
+                                android:id="@+id/grupoDetalle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical" />
+
+                            <View
+                                android:layout_width="match_parent"
+                                android:layout_height="1dp"
+                                android:layout_marginVertical="12dp"
+                                android:background="@color/borde" />
+
+                            <include
+                                android:id="@+id/filaSubtotal"
+                                layout="@layout/item_linea_detalle" />
+
+                            <include
+                                android:id="@+id/filaIva"
+                                layout="@layout/item_linea_detalle" />
+
+                            <include
+                                android:id="@+id/filaTotal"
+                                layout="@layout/item_linea_detalle" />
+
+                            <include
+                                android:id="@+id/filaReferencia"
+                                layout="@layout/item_linea_detalle" />
+
+                            <include
+                                android:id="@+id/filaFormaPago"
+                                layout="@layout/item_linea_detalle" />
+
+                            <LinearLayout
+                                android:id="@+id/grupoCuotasFactura"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:visibility="gone">
+
+                                <TextView
+                                    style="@style/Texto.Etiqueta"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="16dp"
+                                    android:text="@string/tabla_amortizacion" />
+
+                                <include
+                                    android:id="@+id/encabezadoCuotasFactura"
+                                    layout="@layout/item_cuota" />
+
+                                <LinearLayout
+                                    android:id="@+id/listaCuotasFactura"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="vertical" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                </LinearLayout>
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </LinearLayout>
+
+    <ec.edu.monster.vista.CelebracionView
+        android:id="@+id/celebracion"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
+</FrameLayout>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- revisado y aprobado por Marcos Escobar: fondo de la cuenta regresiva y de las etiquetas -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/superficie_variante" />
+    <corners android:radius="999dp" />
+</shape>

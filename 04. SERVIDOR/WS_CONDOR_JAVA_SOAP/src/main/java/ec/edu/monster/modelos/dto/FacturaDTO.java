@@ -32,4 +32,9 @@ public class FacturaDTO {
     public BigDecimal totalReferencia;
     public BigDecimal valorCuota;
     public List<CuotaDTO> cuotas = new ArrayList<>();
+    // revisado y aprobado por Marcos Escobar
+    // En una compra de varios pasajeros, asiento, codigoQr y qrPng corresponden al boleto principal.
+    public String codigoReserva;
+    public List<DetalleFacturaDTO> detalle = new ArrayList<>();
+    public List<BoletoDTO> boletos = new ArrayList<>();
 }

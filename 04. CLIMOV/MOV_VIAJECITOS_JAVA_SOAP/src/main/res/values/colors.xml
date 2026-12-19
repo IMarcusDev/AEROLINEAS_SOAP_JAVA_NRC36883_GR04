@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- revisado y aprobado por Marcos Escobar -->
+<!-- Paleta de Viajecitos, tema claro. values-night tiene los mismos nombres para el tema oscuro. -->
+<resources>
+    <color name="primario">#1652B8</color>
+    <color name="sobre_primario">#FFFFFF</color>
+    <color name="primario_suave">#E6EEFB</color>
+    <color name="sobre_primario_suave">#0E3577</color>
+    <color name="acento">#E5791A</color>
+    <color name="acento_suave">#FFF1E0</color>
+
+    <color name="encabezado_inicio">#0E2A4F</color>
+    <color name="encabezado_fin">#1652B8</color>
+    <color name="sobre_encabezado">#FFFFFF</color>
+    <color name="sobre_encabezado_secundario">#C9D7F2</color>
+
+    <color name="fondo">#F3F5F9</color>
+    <color name="superficie">#FFFFFF</color>
+    <color name="superficie_variante">#EDF1F7</color>
+    <color name="borde">#DCE2EC</color>
+    <color name="texto">#121826</color>
+    <color name="texto_secundario">#566072</color>
+    <color name="texto_terciario">#7B8597</color>
+    <color name="esqueleto">#E3E8F0</color>
+    <color name="velo">#99000000</color>
+
+    <color name="exito">#1B7F47</color>
+    <color name="exito_fondo">#E2F3E9</color>
+    <color name="error">#C62828</color>
+    <color name="error_fondo">#FDECEA</color>
+    <color name="advertencia">#9A5B00</color>
+    <color name="advertencia_fondo">#FFF3D6</color>
+
+    <color name="ruta_elegida">#1652B8</color>
+    <color name="ruta_alterna">#9AA8BF</color>
+    <color name="linea_vuelo">#E5791A</color>
+    <color name="marcador_oficina">#1652B8</color>
+    <color name="marcador_aeropuerto">#E5791A</color>
+    <color name="marcador_elegido">#C62828</color>
+    <!-- revisado y aprobado por Marcos Escobar: mapa de asientos y pases -->
+    <color name="asiento_libre">#FFFFFF</color>
+    <color name="asiento_libre_borde">#AEBBD0</color>
+    <color name="asiento_ocupado">#D5DBE5</color>
+    <color name="asiento_retenido">#ECE3D0</color>
+    <color name="asiento_retenido_borde">#C9B488</color>
+    <color name="asiento_preferente">#FFE8CC</color>
+    <color name="asiento_preferente_borde">#E5791A</color>
+    <color name="fuselaje">#F7F9FC</color>
+    <color name="fuselaje_borde">#C8D1DF</color>
+    <color name="ala">#E3E9F2</color>
+    <color name="zona_preferente">#FFF6EA</color>
+    <color name="salida_emergencia">#C2410C</color>
+</resources>

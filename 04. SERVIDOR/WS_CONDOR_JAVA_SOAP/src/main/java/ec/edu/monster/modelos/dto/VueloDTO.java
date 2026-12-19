@@ -15,4 +15,9 @@ public class VueloDTO {
     public BigDecimal valor;
     public int capacidad;
     public String situacion;
+    // revisado y aprobado por Marcos Escobar
+    // Campos agregados al final para no alterar el orden del XSD que ya consume la web.
+    public String modeloAvion;
+    public int asientosLibres;
+    public long duracionMinutos;
 }

@@ -10,3 +10,11 @@ local.properties
 # Documentación interna para Claude Code (no va en el repo)
 05. DOCUMENTACION/para_claude_code/
 PROMPT_CLAUDE_CODE_AEROLINEAS_V2.md
+
+# Secretos: credenciales, llaves y almacenes de certificados
+.env.*
+*.pem
+*.key
+*.p12
+*.jks
+secretos/

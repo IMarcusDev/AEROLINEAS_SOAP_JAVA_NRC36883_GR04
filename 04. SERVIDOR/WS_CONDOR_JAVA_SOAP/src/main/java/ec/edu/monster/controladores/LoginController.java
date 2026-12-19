@@ -45,10 +45,12 @@ public final class LoginController {
         }
     }
 
+    // revisado y aprobado por Marcos Escobar
+    // Un usuario vacío responde igual que uno incorrecto (ECUD2).
     public static void login(String nombre, String clave, LoginResponseDTO respuesta)
             throws SQLException, GeneralSecurityException {
-        nombre = Validaciones.texto(nombre, 50, "Usuario").toLowerCase(Locale.ROOT);
-        if (clave == null || clave.length() > 128) {
+        nombre = nombre == null ? "" : nombre.strip().toLowerCase(Locale.ROOT);
+        if (nombre.isEmpty() || nombre.length() > 50 || clave == null || clave.length() > 128) {
             throw new ErrorNegocio("Usuario o clave incorrectos");
         }
 

@@ -1,6 +1,8 @@
 package ec.edu.monster.servicios;
 
 import jakarta.json.Json;
+import jakarta.json.JsonException;
+import jakarta.json.JsonNumber;
 import jakarta.json.JsonReader;
 import java.io.IOException;
 import java.io.StringReader;
@@ -24,15 +26,20 @@ public final class ConversionService {
     private ConversionService() {
     }
 
+    // revisado y aprobado por Marcos Escobar
+    // Una moneda vacía o fuera de la lista responde «Moneda no disponible» (ECUD7).
     public static String moneda(String codigo) {
-        codigo = Validaciones.texto(codigo, 3, "Moneda").toUpperCase(Locale.ROOT);
-        if (!MONEDAS.contains(codigo)) {
+        String moneda = codigo == null ? "" : codigo.strip().toUpperCase(Locale.ROOT);
+        if (!MONEDAS.contains(moneda)) {
             throw new ErrorNegocio("Moneda no disponible");
         }
-        return codigo;
+        return moneda;
     }
 
-    public static BigDecimal tasa(String destino) throws IOException, InterruptedException {
+    // revisado y aprobado por Marcos Escobar
+    // Un fallo de red, un tiempo agotado o una respuesta sin «rate» se informan como
+    // «No se pudo consultar la tasa de cambio».
+    public static BigDecimal tasa(String destino) throws InterruptedException {
         if ("USD".equals(destino)) {
             return BigDecimal.ONE;
         }
@@ -44,19 +51,37 @@ public final class ConversionService {
 
         HttpRequest consulta = HttpRequest.newBuilder(URI.create("https://api.frankfurter.dev/v2/rate/USD/" + destino))
                 .timeout(Duration.ofSeconds(5)).GET().build();
-        HttpResponse<String> respuesta = HTTP.send(consulta, HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> respuesta;
+        try {
+            respuesta = HTTP.send(consulta, HttpResponse.BodyHandlers.ofString());
+        } catch (IOException e) {
+            throw new ErrorNegocio("No se pudo consultar la tasa de cambio");
+        }
         if (respuesta.statusCode() != 200) {
             throw new ErrorNegocio("No se pudo consultar la tasa de cambio");
         }
 
-        try (JsonReader lector = Json.createReader(new StringReader(respuesta.body()))) {
-            BigDecimal tasa = lector.readObject().getJsonNumber("rate").bigDecimalValue().setScale(10, RoundingMode.HALF_UP);
-            if (tasa.signum() <= 0 || tasa.compareTo(new BigDecimal("10000000000")) >= 0) {
-                throw new ErrorNegocio("Tasa de cambio no válida");
-            }
-            CACHE.put(destino, new TasaCambio(tasa, Instant.now().plusSeconds(3600)));
-            return tasa;
+        BigDecimal tasa = leerTasa(respuesta.body());
+        CACHE.put(destino, new TasaCambio(tasa, Instant.now().plusSeconds(3600)));
+        return tasa;
+    }
+
+    // revisado y aprobado por Marcos Escobar
+    public static BigDecimal leerTasa(String cuerpo) {
+        JsonNumber numero;
+        try (JsonReader lector = Json.createReader(new StringReader(cuerpo == null ? "" : cuerpo))) {
+            numero = lector.readObject().getJsonNumber("rate");
+        } catch (JsonException | IllegalStateException | ClassCastException e) {
+            throw new ErrorNegocio("No se pudo consultar la tasa de cambio");
         }
+        if (numero == null) {
+            throw new ErrorNegocio("No se pudo consultar la tasa de cambio");
+        }
+        BigDecimal tasa = numero.bigDecimalValue().setScale(10, RoundingMode.HALF_UP);
+        if (tasa.signum() <= 0 || tasa.compareTo(new BigDecimal("10000000000")) >= 0) {
+            throw new ErrorNegocio("Tasa de cambio no válida");
+        }
+        return tasa;
     }
 
     public static BigDecimal convertir(BigDecimal importe, BigDecimal tasa, String moneda) {

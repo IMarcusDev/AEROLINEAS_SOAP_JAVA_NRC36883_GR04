@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- revisado y aprobado por Marcos Escobar: oficina o aeropuerto en la lista -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/tarjetaOficina"
+    style="@style/Tarjeta.Borde"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="4dp"
+    android:clickable="true"
+    android:focusable="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="14dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/iconoOficina"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/fondo_chip"
+                android:importantForAccessibility="no"
+                android:padding="7dp"
+                tools:src="@drawable/ic_oficina" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/textoNombreOficina"
+                    style="@style/Texto.Subtitulo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="15sp"
+                    tools:text="Viajecitos Quito Norte" />
+
+                <TextView
+                    android:id="@+id/textoTipoOficina"
+                    style="@style/Texto.Secundario"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    tools:text="Oficina · UIO" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/textoDistancia"
+                style="@style/Texto.Subtitulo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFeatureSettings="tnum"
+                android:textColor="@color/primario"
+                tools:text="2,4 km" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/textoDireccion"
+            style="@style/Texto.Cuerpo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            tools:text="Av. Amazonas N34-120" />
+
+        <TextView
+            android:id="@+id/textoHorario"
+            style="@style/Texto.Secundario"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:drawablePadding="6dp"
+            android:gravity="center_vertical"
+            app:drawableStartCompat="@drawable/ic_reloj"
+            app:drawableTint="@color/texto_terciario"
+            tools:text="Lun a vie 09:00-18:00" />
+
+        <LinearLayout
+            android:id="@+id/grupoAccionesOficina"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/botonComoLlegar"
+                style="@style/Boton.Tonal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/como_llegar"
+                app:icon="@drawable/ic_ruta" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/botonLlamar"
+                style="@style/Boton.Texto"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="@string/llamar"
+                app:icon="@drawable/ic_telefono" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/textoRutaOficina"
+            style="@style/Texto.Secundario"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:fontFeatureSettings="tnum"
+            android:visibility="gone"
+            tools:text="Por carretera: 4,4 km · 12 min" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

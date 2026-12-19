@@ -31,12 +31,11 @@ public class VueloController {
         return vuelos.buscar(origen, destino, fecha);
     }
 
+    // revisado y aprobado por Marcos Escobar
+    // Los vuelos llegan ordenados por valor descendente; se salta los que no tienen asientos libres.
     public VueloDTO mayorValor(String origen, String destino, LocalDate fecha) throws SQLException {
-        List<VueloDTO> encontrados = buscar(origen, destino, fecha);
-        if (encontrados.isEmpty()) {
-            throw new ErrorNegocio("Vuelo no Disponible");
-        }
-        return encontrados.get(0);
+        return buscar(origen, destino, fecha).stream().filter(vuelo -> vuelo.asientosLibres > 0).findFirst()
+                .orElseThrow(() -> new ErrorNegocio("Vuelo no Disponible"));
     }
 
     public List<VueloDTO> listarCatalogo(String origen, String destino, String fecha) throws SQLException {

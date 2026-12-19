@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- revisado y aprobado por Marcos Escobar: solo las imágenes de pases que se comparten -->
+<paths>
+    <cache-path
+        name="pases"
+        path="pases/" />
+</paths>

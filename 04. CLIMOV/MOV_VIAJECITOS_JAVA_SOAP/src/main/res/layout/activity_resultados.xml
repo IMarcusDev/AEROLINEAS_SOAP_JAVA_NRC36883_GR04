@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- revisado y aprobado por Marcos Escobar: resultados de un tramo con el vuelo de mayor valor arriba -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fondo"
+    android:orientation="vertical">
+
+    <include layout="@layout/barra_superior" />
+
+    <!-- Progreso de ida y regreso -->
+    <LinearLayout
+        android:id="@+id/grupoPasos"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingBottom="8dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/textoPaso"
+            style="@style/Texto.Etiqueta"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            tools:text="Paso 1 de 2 · Vuelo de ida" />
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/progresoPasos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:max="2"
+            app:indicatorColor="@color/primario"
+            app:trackColor="@color/borde"
+            app:trackCornerRadius="4dp"
+            app:trackThickness="4dp" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/desplazamiento"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false">
+
+            <LinearLayout
+                android:id="@+id/contenido"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="16dp"
+                android:paddingBottom="120dp">
+
+                <LinearLayout
+                    android:id="@+id/grupoEsqueleto"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include layout="@layout/item_esqueleto" />
+
+                    <include layout="@layout/item_esqueleto" />
+
+                    <include layout="@layout/item_esqueleto" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/grupoResultados"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone" />
+
+                <!-- Estado vacío -->
+                <LinearLayout
+                    android:id="@+id/grupoVacio"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:paddingTop="24dp"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:layout_width="160dp"
+                        android:layout_height="160dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/monstruo_mike" />
+
+                    <TextView
+                        style="@style/Texto.Titulo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:text="@string/sin_vuelos_titulo" />
+
+                    <TextView
+                        android:id="@+id/textoVacioDetalle"
+                        style="@style/Texto.Secundario"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center"
+                        tools:text="No hay vuelos de GPS a GYE el dom 20 dic." />
+
+                    <TextView
+                        android:id="@+id/textoFechasAlternas"
+                        style="@style/Texto.Etiqueta"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="24dp"
+                        android:text="@string/fechas_con_vuelos"
+                        android:visibility="gone" />
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/grupoFechasAlternas"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        app:chipSpacingHorizontal="8dp" />
+                </LinearLayout>
+
+                <!-- Error de red con reintento -->
+                <LinearLayout
+                    android:id="@+id/grupoError"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:paddingTop="48dp"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/textoErrorCarga"
+                        style="@style/Mensaje.Error"
+                        android:visibility="visible"
+                        tools:text="No se pudo conectar con el servidor." />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/botonReintentar"
+                        style="@style/Boton.Tonal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:text="@string/reintentar" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/botonRutaCarretera"
+                    style="@style/Boton.Borde"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:text="@string/ver_ruta_carretera"
+                    android:visibility="gone"
+                    app:icon="@drawable/ic_auto"
+                    app:iconGravity="textStart" />
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+
+        <!-- Resumen de la selección -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/barraSeleccion"
+            style="@style/Tarjeta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:visibility="gone"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="12dp"
+            app:shapeAppearanceOverlay="@style/Forma.HojaInferior">
+
+            <LinearLayout
+                android:id="@+id/contenidoSeleccion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="20dp"
+                android:paddingTop="16dp"
+                android:paddingBottom="16dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Texto.Etiqueta"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/seleccion" />
+
+                    <TextView
+                        android:id="@+id/textoSeleccion"
+                        style="@style/Texto.Cuerpo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:fontFeatureSettings="tnum"
+                        tools:text="CO103 · 17:00 → 17:55" />
+
+                    <TextView
+                        android:id="@+id/textoTotal"
+                        style="@style/Texto.Precio"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        tools:text="$356,00" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/botonContinuar"
+                    style="@style/Boton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/continuar" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </FrameLayout>
+</LinearLayout>

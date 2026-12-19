@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- revisado y aprobado por Marcos Escobar -->
+<!-- Tema claro y oscuro (DayNight): los colores cambian con values-night/colors.xml. -->
+<resources>
+    <style name="Tema.Viajecitos" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/primario</item>
+        <item name="colorOnPrimary">@color/sobre_primario</item>
+        <item name="colorPrimaryContainer">@color/primario_suave</item>
+        <item name="colorOnPrimaryContainer">@color/sobre_primario_suave</item>
+        <item name="colorSecondary">@color/acento</item>
+        <item name="colorOnSecondary">@color/sobre_primario</item>
+        <item name="colorSecondaryContainer">@color/primario_suave</item>
+        <item name="colorOnSecondaryContainer">@color/sobre_primario_suave</item>
+        <item name="colorTertiary">@color/acento</item>
+        <item name="colorSurface">@color/superficie</item>
+        <item name="colorOnSurface">@color/texto</item>
+        <item name="colorOnSurfaceVariant">@color/texto_secundario</item>
+        <item name="colorSurfaceVariant">@color/superficie_variante</item>
+        <item name="colorSurfaceContainerLowest">@color/superficie</item>
+        <item name="colorSurfaceContainerLow">@color/superficie</item>
+        <item name="colorSurfaceContainer">@color/superficie</item>
+        <item name="colorSurfaceContainerHigh">@color/superficie</item>
+        <item name="colorSurfaceContainerHighest">@color/superficie_variante</item>
+        <item name="colorOutline">@color/borde</item>
+        <item name="colorOutlineVariant">@color/borde</item>
+        <item name="colorError">@color/error</item>
+        <item name="colorErrorContainer">@color/error_fondo</item>
+        <item name="android:colorBackground">@color/fondo</item>
+        <item name="android:windowBackground">@color/fondo</item>
+        <item name="android:textColorPrimary">@color/texto</item>
+        <item name="android:textColorSecondary">@color/texto_secundario</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@style/Animacion.Pantalla</item>
+        <item name="materialAlertDialogTheme">@style/Tema.Viajecitos.Dialogo</item>
+        <item name="bottomSheetDialogTheme">@style/Tema.Viajecitos.HojaInferior</item>
+        <item name="textInputStyle">@style/Campo</item>
+        <item name="materialCardViewStyle">@style/Tarjeta</item>
+        <item name="materialButtonStyle">@style/Boton</item>
+        <item name="snackbarStyle">@style/Aviso</item>
+    </style>
+
+    <style name="Tema.Viajecitos.Dialogo" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorPrimary">@color/primario</item>
+        <item name="colorSurfaceContainerHigh">@color/superficie</item>
+        <item name="android:windowAnimationStyle">@style/Animacion.Dialogo</item>
+    </style>
+
+    <style name="Tema.Viajecitos.HojaInferior" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/HojaInferior</item>
+        <item name="android:backgroundDimAmount">0.45</item>
+        <item name="android:windowAnimationStyle">@style/Animacion.Hoja</item>
+        <item name="android:navigationBarColor">@color/superficie</item>
+    </style>
+
+    <style name="HojaInferior" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/superficie</item>
+        <item name="shapeAppearanceOverlay">@style/Forma.HojaInferior</item>
+    </style>
+
+    <style name="Forma.HojaInferior" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">28dp</item>
+        <item name="cornerSizeTopRight">28dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
+
+    <!-- Las hojas entran y salen por el mismo borde; la salida es más rápida que la entrada -->
+    <style name="Animacion.Hoja" parent="">
+        <item name="android:windowEnterAnimation">@anim/hoja_entrar</item>
+        <item name="android:windowExitAnimation">@anim/hoja_salir</item>
+    </style>
+
+    <!-- Los diálogos centrados crecen desde el centro, desde 0.95 y nunca desde 0 -->
+    <style name="Animacion.Dialogo" parent="">
+        <item name="android:windowEnterAnimation">@anim/dialogo_entrar</item>
+        <item name="android:windowExitAnimation">@anim/dialogo_salir</item>
+    </style>
+
+    <style name="Animacion.Pantalla" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/pantalla_abrir_entrar</item>
+        <item name="android:activityOpenExitAnimation">@anim/pantalla_abrir_salir</item>
+        <item name="android:activityCloseEnterAnimation">@anim/pantalla_cerrar_entrar</item>
+        <item name="android:activityCloseExitAnimation">@anim/pantalla_cerrar_salir</item>
+    </style>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- revisado y aprobado por Marcos Escobar: la hoja entra por el borde inferior en 320 ms -->
+<translate xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="320"
+    android:fromYDelta="100%p"
+    android:interpolator="@interpolator/hoja"
+    android:toYDelta="0" />

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- revisado y aprobado por Marcos Escobar: un elemento de la leyenda del mapa -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Texto.Secundario"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginEnd="14dp"
+    android:drawablePadding="6dp"
+    android:gravity="center_vertical"
+    android:textSize="12sp" />

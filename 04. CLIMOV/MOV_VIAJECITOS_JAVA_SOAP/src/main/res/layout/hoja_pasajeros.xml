@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- revisado y aprobado por Marcos Escobar: hoja inferior para contar adultos, niños e infantes -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="20dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="20dp">
+
+    <View
+        android:layout_width="36dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:background="@drawable/fondo_hoja_asa" />
+
+    <TextView
+        style="@style/Texto.Titulo"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="@string/pasajeros" />
+
+    <TextView
+        style="@style/Texto.Secundario"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="@string/regla_pasajeros" />
+
+    <include
+        android:id="@+id/filaAdultos"
+        layout="@layout/item_contador" />
+
+    <include
+        android:id="@+id/filaNinos"
+        layout="@layout/item_contador" />
+
+    <include
+        android:id="@+id/filaInfantes"
+        layout="@layout/item_contador" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/botonListo"
+        style="@style/Boton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="@string/listo" />
+</LinearLayout>
