@@ -144,23 +144,66 @@ Verificación:
 - También en vivo, GPS→GYE mostró «Vuelo no Disponible», Verificar boleto validó el pase recién emitido, Rutas UIO→GYE consultó OSRM real (una ruta de 423 km y 6 h 14 min frente a 55 min en avión) y la conversión de 100 USD dio 93,37 EUR con Frankfurter real a través del servidor.
 - La prueba en vivo encontró y corrigió la columna de pasajeros de Mis viajes, que mostraba 0 porque las cabeceras no traen el detalle.
 
+## Fase 6: cierre (terminada el 18/12/2026)
+
+La fase ejecutó todas las pruebas automáticas y una prueba de punta a punta contra Payara y MariaDB locales, sin cambios de código. RDS no se probó porque no se entregaron las variables `CONDOR_DB_*`.
+
+| Módulo | Comando | Pruebas | Resultado |
+|---|---|---|---|
+| Servidor | `mvn -f "04. SERVIDOR/WS_CONDOR_JAVA_SOAP/pom.xml" test` | 42 JUnit | 42 pasan |
+| Móvil | `gradlew.bat testDebugUnitTest --rerun-tasks` desde `04. CLIMOV/MOV_VIAJECITOS_JAVA_SOAP` | 63 JUnit en 8 clases | 63 pasan |
+| Consola | `mvn -f "04. CLICON/CONSOLE_VIAJECITOS_JAVA_SOAP/pom.xml" test` | 99 JUnit en 12 clases | 99 pasan |
+| SoapUI | `testrunner.bat -r` sobre `CONDOR_JAVA_SOAP-soapui-project.xml`, contra el Payara local | 4 suites, 5 casos, 70 pasos y 131 afirmaciones | 0 fallas |
+| Web, desde una copia temporal | `mvn clean package` y `node --test` sobre `rutas.test.js` | 7 JUnit y 3 JavaScript | 10 pasan y se genera el WAR |
+| Escritorio | — | — | `04. CLIESC/ESC_VIAJECITOS_JAVA_SOAP` está vacía, así que no hay nada que compilar |
+
+Prueba de punta a punta con la consola (entrada escrita de antemano y `--sin-color`) y con SOAP directo, sobre los vuelos del seed cargado el 18/12:
+
+- UIO→GYE el 20/12 mostró CO103 en $178,00 como vuelo de mayor valor, seguido de CO102 en $132,50 y CO101 en $89,00.
+- GYE→GPS el 21/12 mostró «Vuelo no Disponible» y sugirió el 20/12, porque el seed tiene CO108 GYE→GPS ese día. UIO→OCC el 20/12 mostró CO112 «Agotado» y, al elegirlo, «Vuelo no Disponible».
+- `ana` compró ida y regreso para una familia: ella como titular, Carlos Torres como adulto con la infante Emilia en brazos y el niño Mateo. Los vuelos fueron CO103 el 20/12 y CO114 el 23/12. La sugerencia sentó juntos a los tres pasajeros con asiento (22A a 22C en la ida y 17D a 17F en el regreso), fuera de las filas de emergencia. El desglose dio $977,55 más $146,63 de IVA, es decir $1.124,18, con el 25 % de descuento del niño y el 10 % de la tarifa para la infante. La referencia fue 1.049,59 EUR con la tasa 0,93365 de Frankfurter, y el crédito a 12 meses dio 11 cuotas de $102,26 y una última de $102,32, con $103,00 de interés. La compra terminó con la factura 1152, el PNR VNA7BE y ocho pases, los de la infante con «En brazos · Carlos Torres» y todos en el grupo 2 por viajar con niños.
+- Verificar boleto validó el QR de la infante y el de la titular, y un QR inexistente respondió «Boleto no registrado». Mis viajes listó VNA7BE con «Crédito 12 m».
+- Dos clientes (`luis` y `monster`) pidieron por SOAP el mismo asiento de CO102 al mismo tiempo en cinco rondas (30B, 30E, 30F, 29A y 29B). En cada ronda hubo un solo ganador, y el otro recibió «Asiento ocupado: <código>».
+- `luis` retuvo 30B de CO102 a las 23:19:39 con vencimiento a las 23:29:39 y se esperaron los 10 minutos reales, sin tocar la base. Tras la espera, `consultarCarrito` respondió VENCIDO con «Su reserva venció y los asientos fueron liberados», una nueva asignación devolvió el mismo mensaje y la retención de 30B ya no existía.
+- Rutas GYE→UIO consultó OSRM real y dio una sola ruta de 422 km y 6 h 17 min, marcada «MÁS CORTA» y «MÁS RÁPIDA», frente a 55 min en avión.
+
+Observación de la prueba: al iniciar sesión otra vez, Inicio no muestra la reserva que quedó abierta en el servidor; la consola la retoma, con los pasajeros ya registrados, cuando se buscan los mismos vuelos. Es el comportamiento acordado para el móvil en la Fase 4, pero en la defensa conviene cancelar la reserva antes de repetir un caso con los mismos vuelos.
+
+## Casos manuales para la defensa
+
+El día de la defensa se recarga la base con `docker compose -f "03. BDD/docker-compose.yml" down -v` y `up -d --wait`. En esta lista, D es el día de la carga; el seed programa los vuelos para D+2, D+3 y D+5. Rutas y la moneda de referencia necesitan internet, porque consultan OSRM y Frankfurter.
+
+| N.º | Caso | Pasos | Resultado esperado |
+|---|---|---|---|
+| 1 | UIO→GYE con varios precios | Buscar UIO→GYE el D+2 con un adulto | CO103 en $178,00 destacado como mayor valor; CO102 en $132,50 y CO101 en $89,00 en la lista |
+| 2 | GYE→GPS «Vuelo no Disponible» | Buscar GYE→GPS el D+3 (o GPS→GYE cualquier día) | «Vuelo no Disponible»; para GYE→GPS sugiere el D+2, y GPS→GYE no tiene fechas sugeridas |
+| 3 | Familia en ida y regreso | Con `ana`, buscar UIO→GYE el D+2 y regreso el D+5 con 2 adultos, 1 niño y 1 infante; registrar los pasajeros, elegir el adulto que lleva a la infante y pedir la sugerencia en cada vuelo | Los tres pasajeros con asiento quedan juntos en una fila de la zona central, fuera de la salida de emergencia; la infante va «En brazos» con descuento del 90 % y el niño con el 25 % |
+| 4 | Dos celulares por el mismo asiento | Con `ana` en un dispositivo y `luis` en otro (otro emulador, un teléfono o la consola), abrir el mismo vuelo y tocar el mismo asiento libre | El primero en enviarlo lo retiene; el segundo ve «Asiento ocupado: <código>» y su mapa vuelve atrás |
+| 5 | Reserva que vence | Retener asientos y esperar 10 minutos sin pagar | La cuenta regresiva llega a 00:00, se muestra «Su reserva venció y los asientos fueron liberados» y el asiento vuelve a estar libre para otro cliente |
+| 6 | Crédito a 12 meses | En Pago elegir crédito y plazo 12 | Tabla de 12 cuotas sobre el total con IVA, al 16,5 % anual, con el saldo final en 0,00; para la familia del caso 3, cuotas de $102,26 |
+| 7 | Pago con referencia en EUR | En Pago elegir EUR como moneda de referencia y pagar | El resumen y la factura muestran el equivalente en EUR y la tasa del día; el cobro sigue en USD |
+| 8 | Verificación del QR | Escanear el QR de un pase con la cámara del móvil o pegar su texto en Verificar boleto de la consola | «Boleto válido» con el vuelo, el asiento, la clase, el grupo y el PNR; un código inexistente da «Boleto no registrado» |
+| 9 | Guayaquil → Quito por carretera | Rutas GYE→UIO | Unos 422 km y 6 h 17 min por carretera frente a 55 min en avión, con la ruta marcada «MÁS CORTA» y «MÁS RÁPIDA» |
+| 10 | Vuelo lleno | Buscar UIO→OCC el D+2 | CO112 aparece «Agotado» con 0 libres, no se puede elegir y se informa «Vuelo no Disponible» |
+
 ## Pendiente
 
 - **Urgente, fuera del código:** `DBConfig.java` del commit inicial tiene como valores por omisión el endpoint, el usuario maestro y la clave de RDS, y el repositorio de GitHub es público. Marcos debe cambiar la clave del usuario maestro y limitar el grupo de seguridad a las IP del equipo. La Fase 2 quita esos valores del código, pero la clave sigue en el historial.
 - La migración 001 no se ha ejecutado contra RDS, y el servidor nuevo no se ha probado contra RDS.
 - La web desplegada en el Payara local apuntaba a una carpeta que ya no existe; el detalle está en `CAMBIOS_PARA_CLIENTES.md`.
 - En el móvil faltan por probar en un dispositivo el registro, la conversión, la verificación de boleto, Rutas con OSRM real y la cámara. Las pruebas se hacen en el AVD `viajecitos_prueba`, porque el Pixel 7 no tiene espacio libre. La conversión con Frankfurter y la lógica de rutas con OSRM ya respondieron en vivo desde la consola.
-- De la compra en el móvil faltan por probar en vivo el rechazo de un asiento que otro carrito tomó primero (cubierto con pruebas JUnit), «Extender», el vencimiento de la reserva, ida y regreso con dos pestañas, el tema oscuro y TalkBack.
-- En la consola faltan por probar en una terminal real los colores en Windows Terminal, la clave oculta, ida y regreso con dos vuelos y «Extender»; la prueba en vivo usó la entrada escrita de antemano y `--sin-color`.
-- La base local conserva las compras de prueba de `ana` (entre ellas RL3WQ6 y TE3D3V) y un carrito abierto y vencido de las suites SoapUI; se limpian con `down -v`.
+- De la compra en el móvil faltan por probar en vivo, en la pantalla, el rechazo de un asiento que otro carrito tomó primero, «Extender», el vencimiento de la reserva, ida y regreso con dos pestañas, el tema oscuro y TalkBack. La carrera por un asiento y el vencimiento ya se comprobaron en la Fase 6 contra el servidor real por SOAP.
+- En la consola faltan por probar en una terminal real los colores en Windows Terminal, la clave oculta y «Extender». Ida y regreso con dos vuelos ya se probó en la Fase 6 con la entrada escrita de antemano.
+- La carpeta del escritorio (`04. CLIESC/ESC_VIAJECITOS_JAVA_SOAP`) está vacía; le corresponde al compañero.
+- La base local conserva las compras de prueba de `ana` (entre ellas RL3WQ6, TE3D3V y VNA7BE) y un carrito abierto y vencido de las suites SoapUI; se limpian con `down -v`.
 
-## Contexto para la Fase 6
+## Después del cierre
 
-La Fase 6 ejecuta todas las pruebas con una tabla de resultados por módulo: el servidor con `mvn -f "04. SERVIDOR/WS_CONDOR_JAVA_SOAP/pom.xml" test` (42 pruebas), el móvil con `gradlew.bat testDebugUnitTest` desde `04. CLIMOV/MOV_VIAJECITOS_JAVA_SOAP` (63), la consola con `mvn -f "04. CLICON/CONSOLE_VIAJECITOS_JAVA_SOAP/pom.xml" test` (99) y las suites de SoapUI con `testrunner`. La web y el escritorio solo se compilan desde una copia temporal, sin cambios en sus carpetas. La prueba de extremo a extremo usa Docker y el Payara local, y RDS solo si Marcos entrega las variables `CONDOR_DB_*`. La fase termina con la lista de casos manuales para la defensa.
+No hay más fases en la guía. Antes de la defensa, Marcos cambia la clave de RDS y limita el grupo de seguridad, carga el DDL y el seed nuevos en RDS (o aplica la migración 001) según `03. BDD/nube/README_BD_NUBE.md`, y prueba el servidor contra RDS con las variables `CONDOR_DB_*`. El mismo día de la defensa recarga la base local con `down -v` para que las fechas de los casos coincidan. La documentación del curso (ERS, ECUD y manuales) se actualiza con la tabla siguiente.
 
 ## Cambios para la documentación
 
-Lista para que Marcos actualice el ERS y el ECUD.
+Lista final para que Marcos actualice el ERS y el ECUD, con los cambios de las fases 1 a 6.
 
 | Requisito o caso | Qué cambia | Operación o tabla |
 |---|---|---|
@@ -183,7 +226,7 @@ Lista para que Marcos actualice el ERS y el ECUD.
 | RQF-006 Comprar Boleto (precio) | `comprarBoleto` no cobra recargo por asiento preferente y respeta las retenciones del carrito | `CompraWebService.comprarBoleto` |
 | Buscar Vuelos (móvil) | Si no hay vuelos en la fecha, el móvil muestra «Vuelo no Disponible» y sugiere las fechas futuras con vuelos disponibles en la ruta; los vuelos agotados se muestran sin poder elegirlos | `VueloWebService.listarCatalogoVuelos` |
 | Consultar Rutas y Oficinas (móvil) | El móvil calcula la ruta por carretera con OSRM desde el teléfono y compara su duración con la del vuelo; la ubicación no se envía a Cóndor | OSRM |
-| Datos de prueba | 20 vuelos en A320 y E190; GPS→GYE es el caso de «Vuelo no Disponible» (como en el ECUD4) | `seed.sql` |
+| Datos de prueba | 20 vuelos en A320 y E190; GPS→GYE es el caso de «Vuelo no Disponible» (como en el ECUD4), y GYE→GPS da el mismo mensaje en cualquier día distinto del D+2, cuando sale CO108; CO112 UIO→OCC está lleno | `seed.sql` |
 | Registrar Pasajeros (móvil) | El móvil valida la cédula y el pasaporte al salir del campo, muestra el tipo de pasajero calculado con la fecha del primer vuelo, ofrece «Yo también viajo» al primer adulto y pide el adulto que lleva a cada infante | `CarritoWebService.registrarPasajeros` |
 | Seleccionar Asiento y Retener Asientos (móvil) | El cliente toca un pasajero y luego un asiento; el mapa cambia al instante y, si el servidor rechaza el asiento, vuelve atrás con el mensaje. La retención de 10 minutos empieza cuando todos los pasajeros del vuelo tienen asiento. «Extender» aparece en los últimos tres minutos | `listarAsientosCarrito`, `sugerirAsientos`, `asignarAsientos`, `extenderRetencion` |
 | Pagar Carrito (móvil) | Antes de pagar se muestran el desglose por pasajero y tramo, el IVA, el equivalente en la moneda de referencia y, a crédito, la tabla de amortización del total con IVA; el pago pide confirmación | `pagarCarrito`, `CreditoWebService.simularAmortizacion` |
@@ -195,3 +238,4 @@ Lista para que Marcos actualice el ERS y el ECUD.
 | Seleccionar Asiento y Retener Asientos (consola) | Mapa en texto con `[ ]` libre, `[X]` ocupado, `[R]` retenido, `[1]` a `[9]` pasajeros, `≡` alas y `»SALIDA«`; el asiento se elige por código y `S` o `SP` piden la sugerencia; cada pantalla del carrito muestra la cuenta regresiva | `listarAsientosCarrito`, `sugerirAsientos`, `asignarAsientos`, `extenderRetencion` |
 | Pagar Carrito y Generar Factura (consola) | Desglose e IVA en tablas, crédito con la tabla de amortización y confirmación; la factura muestra el PNR espaciado y un pase en recuadro por pasajero y vuelo con el texto del código QR | `pagarCarrito`, `simularAmortizacion`, `consultarFactura` |
 | Consultar Rutas y Oficinas (consola) | Tabla de alternativas por carretera con «MÁS CORTA» y «MÁS RÁPIDA» frente a la duración del vuelo; Oficinas pide latitud y longitud en lugar del GPS | OSRM, `listarOficinasActivas` |
+| Mis viajes, Verificar Boleto, Convertir Moneda y Gestionar Carrito (consola) | Mis viajes separa próximos y pasados por PNR y abre la factura; Verificar boleto recibe el texto del QR sin sesión; la conversión exige sesión; Inicio muestra la reserva en curso con su cuenta regresiva y permite retomarla en el paso que falta o cancelarla | `listarMisCompras`, `consultarFactura`, `consultarBoleto`, `convertirMonto`, `consultarCarrito`, `cancelarCarrito` |
