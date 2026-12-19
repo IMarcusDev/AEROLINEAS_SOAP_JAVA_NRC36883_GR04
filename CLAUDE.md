@@ -7,7 +7,7 @@ Proyecto integrador de Arquitectura de Software (NRC 36883, ESPE). Aerolíneas C
 | `03. BDD/` | Esquema, seed, migraciones, `docker-compose.yml` y guía de RDS | Marcos |
 | `04. SERVIDOR/WS_CONDOR_JAVA_SOAP/` | Servidor SOAP (Java 17, Jakarta EE, Metro, Payara) | Marcos |
 | `04. CLIMOV/MOV_VIAJECITOS_JAVA_SOAP/` | Cliente Android (Java 17, Gradle, SOAP sin librerías externas) | Marcos |
-| `04. CLICON/CONSOLE_VIAJECITOS_JAVA_SOAP/` | Cliente de consola (pendiente) | Marcos |
+| `04. CLICON/CONSOLE_VIAJECITOS_JAVA_SOAP/` | Cliente de consola (Java 21, Maven, SOAP sin librerías externas) | Marcos |
 | `04. CLIWEB/`, `04. CLIESC/` | Web (JSP y Servlets) y escritorio | Compañero, **no se modifican** |
 
 Las observaciones sobre la web o el escritorio se anotan en `04. SERVIDOR/CAMBIOS_PARA_CLIENTES.md`. El proyecto de referencia de solo lectura es EurekaBank SOAP Java (`PARCIAL_1/CONBDD/TG.2.1. ...`), y su `CLAUDE.md` reúne los problemas de entorno ya resueltos (drivers en `domain1/lib`, `fallbackToSystemKeyStore=false`, `stop-domain` y `start-domain` en lugar de `restart-domain`).
@@ -119,19 +119,44 @@ Verificación:
 - Como al Pixel 7 le faltaba espacio, se creó el AVD `viajecitos_prueba` (Android 16, API 36). Contra Payara y MariaDB locales, `ana` buscó UIO→GYE para el 20 de diciembre con un adulto, un niño y un infante, eligió CO103 y registró los pasajeros con cédula y pasaporte. El asiento ocupado 1E se rechazó con «Asiento ocupado: 1E», y la sugerencia ubicó juntos 7E y 7F e inició la cuenta de diez minutos. El desglose dio $329,30 más $49,40 de IVA, y el crédito a 6 meses, cuotas de $66,19. La compra terminó con la factura 1148 y el PNR RL3WQ6, tres pases (el del infante «En brazos») y la hoja de compartir. Mis viajes la listó junto a las anteriores, y en Inicio la tarjeta de una reserva abierta retomó el pago y canceló la reserva.
 - La prueba en el emulador encontró y corrigió un cierre de la aplicación al elegir una fecha de nacimiento (dos métodos de la tarjeta se llamaban entre sí), la clase del pase sin tilde, la franja del pase con esquinas inferiores redondeadas y el chevron de las tarjetas.
 
+## Fase 5: cliente de consola (terminada el 18/12/2026)
+
+Viajecitos Terminal está en `04. CLICON/CONSOLE_VIAJECITOS_JAVA_SOAP`, con Java 21, Maven y sin más dependencia que JUnit 5 para las pruebas. Copia del móvil las capas que no dependen de Android (`config`, `modelos`, `servicios`, `controlador`, `integracion` y `utils`), de modo que las validaciones, los mensajes y los formatos son los mismos. El transporte SOAP usa `java.net.http` con 15 s de espera, OSRM se consulta con `ClienteHttpJava` y `LectorJson` reemplaza a `org.json`. `AplicacionTerminal` arma los repositorios y crea los controladores, y recibe el transporte, las rutas, el reloj y las claves de pago para que las pruebas usen un servidor falso.
+
+La vista sigue la consola de EurekaBank. `Terminal` lee y escribe en UTF-8 (con `chcp 65001` en Windows), oculta la clave en una consola real y repite la pregunta ante una entrada inválida, `Estilo` aplica los colores ANSI, `Tabla` y `Recuadro` dibujan los bordes Unicode con el ancho visible y `Arte` reúne la marca y el monstruo de un ojo, que aparece en el inicio, en los estados vacíos y en la compra confirmada. Las pantallas son el inicio con la reserva en curso, Iniciar sesión y registro, Buscar vuelos, Pasajeros, Asientos, Pago, Factura, Mis viajes, Verificar boleto, Rutas, Oficinas y Convertir moneda. `CompraFlujo` encadena Pasajeros, Asientos y Pago, y las pantallas del carrito muestran «Reserva vence en mm:ss» en el título. El mapa de asientos (`MapaAsientosTexto`) dibuja la nariz, las letras con el pasillo, el número de fila en el pasillo, `[ ]` libre, `[X]` ocupado, `[R]` retenido, `[1]` a `[9]` los pasajeros, `≡` en las filas del ala, `»SALIDA«` en las de emergencia y la zona preferente con su recargo. En Asientos se escribe el código del asiento, `P<n>` cambia de pasajero, `S` y `SP` piden la sugerencia sin o con la clase preferente y `E` extiende la reserva en los últimos tres minutos.
+
+Ejecución: `mvn -f "04. CLICON/CONSOLE_VIAJECITOS_JAVA_SOAP/pom.xml" clean package` compila y ejecuta las pruebas, y `java -jar "04. CLICON/CONSOLE_VIAJECITOS_JAVA_SOAP/target/CONSOLE_VIAJECITOS_JAVA_SOAP.jar" [url] [--sin-color | --color]` abre la consola. Sin URL usa `http://localhost:8080/WS_CONDOR_JAVA_SOAP/`.
+
+Decisiones tomadas sin consulta por ser las más cercanas a la referencia, al móvil o a una aerolínea real:
+
+- Las capas sin Android se copian del móvil en lugar de compartir un módulo, porque cada cliente se compila y se entrega por separado, como en REF.
+- Los colores se activan solo donde se ven (Windows Terminal, VS Code, ConEmu o una terminal con `TERM`). La consola clásica de Windows y la salida a un archivo van sin color, `--color` los fuerza y `--sin-color` o `NO_COLOR` los apagan.
+- La consola no comprueba la red antes de enviar; un fallo de conexión se informa con el mensaje del móvil al responder la operación.
+- Oficinas pide la latitud y la longitud en lugar del GPS para ordenar por distancia y calcular «Cómo llegar».
+- «Retomar reserva» abre Pago si todos tienen asiento, Pasajeros si aún no se registraron y Asientos en los demás casos. Volver desde Pasajeros conserva el carrito y el borrador, como Atrás en el móvil.
+- Mis viajes no muestra el número de pasajeros, porque `listarMisCompras` solo devuelve las cabeceras, y Rutas no muestra indicaciones paso a paso, porque el móvil tampoco las lee de OSRM.
+- Verificar boleto muestra la clase con tilde, igual que el pase. En el móvil esa pantalla la muestra sin tilde.
+
+Verificación:
+
+- Pasaron 99 pruebas JUnit en 12 clases. Las 63 del móvil pasaron a JUnit 5 sin cambiar lo que comprueban, y las 36 nuevas son `PantallasTest` (21), `UtilidadesTerminalTest` (7), `LectorJsonTest` (5) y `MapaAsientosTextoTest` (3). `ServidorFalso` responde cada operación SOAP con las respuestas reales recortadas y ejecuta la consola con la entrada escrita de antemano. Ninguna prueba usa red.
+- Contra Payara y MariaDB locales, `ana` buscó UIO→GYE para el 20 de diciembre con un adulto y un niño, y la consola destacó CO103 en $178,00 sobre CO102 y CO101. Registró a la titular y al niño, y la sugerencia retuvo 21B y 21A con la cuenta de diez minutos. El desglose dio $311,50 más $46,73 de IVA, y el crédito a 3 meses, cuotas de $122,71. La compra terminó con la factura 1149, el PNR TE3D3V y dos pases con embarque a las 16:30, y Mis viajes la listó con las anteriores.
+- También en vivo, GPS→GYE mostró «Vuelo no Disponible», Verificar boleto validó el pase recién emitido, Rutas UIO→GYE consultó OSRM real (una ruta de 423 km y 6 h 14 min frente a 55 min en avión) y la conversión de 100 USD dio 93,37 EUR con Frankfurter real a través del servidor.
+- La prueba en vivo encontró y corrigió la columna de pasajeros de Mis viajes, que mostraba 0 porque las cabeceras no traen el detalle.
+
 ## Pendiente
 
 - **Urgente, fuera del código:** `DBConfig.java` del commit inicial tiene como valores por omisión el endpoint, el usuario maestro y la clave de RDS, y el repositorio de GitHub es público. Marcos debe cambiar la clave del usuario maestro y limitar el grupo de seguridad a las IP del equipo. La Fase 2 quita esos valores del código, pero la clave sigue en el historial.
 - La migración 001 no se ha ejecutado contra RDS, y el servidor nuevo no se ha probado contra RDS.
-- La conversión a una moneda distinta de USD con Frankfurter real queda pendiente de una prueba en vivo.
 - La web desplegada en el Payara local apuntaba a una carpeta que ya no existe; el detalle está en `CAMBIOS_PARA_CLIENTES.md`.
-- En el móvil faltan por probar en un dispositivo el registro, la conversión, la verificación de boleto, Rutas con OSRM real y la cámara. Las pruebas se hacen en el AVD `viajecitos_prueba`, porque el Pixel 7 no tiene espacio libre.
+- En el móvil faltan por probar en un dispositivo el registro, la conversión, la verificación de boleto, Rutas con OSRM real y la cámara. Las pruebas se hacen en el AVD `viajecitos_prueba`, porque el Pixel 7 no tiene espacio libre. La conversión con Frankfurter y la lógica de rutas con OSRM ya respondieron en vivo desde la consola.
 - De la compra en el móvil faltan por probar en vivo el rechazo de un asiento que otro carrito tomó primero (cubierto con pruebas JUnit), «Extender», el vencimiento de la reserva, ida y regreso con dos pestañas, el tema oscuro y TalkBack.
-- La base local conserva las compras de prueba de `ana` (entre ellas RL3WQ6) y un carrito abierto y vencido de las suites SoapUI; se limpian con `down -v`.
+- En la consola faltan por probar en una terminal real los colores en Windows Terminal, la clave oculta, ida y regreso con dos vuelos y «Extender»; la prueba en vivo usó la entrada escrita de antemano y `--sin-color`.
+- La base local conserva las compras de prueba de `ana` (entre ellas RL3WQ6 y TE3D3V) y un carrito abierto y vencido de las suites SoapUI; se limpian con `down -v`.
 
-## Contexto para la Fase 5
+## Contexto para la Fase 6
 
-La consola va en `04. CLICON/CONSOLE_VIAJECITOS_JAVA_SOAP` con Java 21, Maven y sin dependencias externas, según la sección 8 de la guía. El transporte SOAP, el constructor de sobres y el lector de respuestas del móvil (`modelos/soap`, `NodoXml`) no dependen de Android y sirven de base, igual que `CarritoControlador`, `SeleccionAsientos`, `ValidadorPasajeros`, `MisViajesControlador` y los lectores de `LectorCompra`. Las respuestas reales recortadas de `pruebas/apoyo/RespuestasCarrito.java` sirven para el servidor falso en memoria. `CONTRATO_SOAP.md` del móvil enumera las operaciones y los campos que hacen falta.
+La Fase 6 ejecuta todas las pruebas con una tabla de resultados por módulo: el servidor con `mvn -f "04. SERVIDOR/WS_CONDOR_JAVA_SOAP/pom.xml" test` (42 pruebas), el móvil con `gradlew.bat testDebugUnitTest` desde `04. CLIMOV/MOV_VIAJECITOS_JAVA_SOAP` (63), la consola con `mvn -f "04. CLICON/CONSOLE_VIAJECITOS_JAVA_SOAP/pom.xml" test` (99) y las suites de SoapUI con `testrunner`. La web y el escritorio solo se compilan desde una copia temporal, sin cambios en sus carpetas. La prueba de extremo a extremo usa Docker y el Payara local, y RDS solo si Marcos entrega las variables `CONDOR_DB_*`. La fase termina con la lista de casos manuales para la defensa.
 
 ## Cambios para la documentación
 
@@ -165,3 +190,8 @@ Lista para que Marcos actualice el ERS y el ECUD.
 | Generar y Consultar Factura (móvil) | La factura muestra el PNR y un pase por pasajero y tramo con QR, embarque 30 minutos antes de la salida, puerta «—» y grupo de abordaje; el pase se puede compartir como imagen | `CompraWebService.consultarFactura`, `BoletoDTO.grupoAbordaje` |
 | Nuevo: Mis viajes (móvil) | Lista las compras del cliente por PNR, separadas en próximas y pasadas, y abre la factura de cada una | `CompraWebService.listarMisCompras`, `consultarFactura` |
 | Gestionar Carrito (móvil) | Inicio muestra la reserva abierta con su cuenta regresiva y permite retomarla o cancelarla; cerrar sesión no cancela el carrito en el servidor | `consultarCarrito`, `cancelarCarrito` |
+| Nuevo: cliente de consola (Viajecitos Terminal) | Java 21 sin librerías externas; la URL del servidor se pasa como argumento y por omisión es el Payara local; menús numerados, tablas con bordes Unicode y colores que se apagan con `--sin-color`; ningún error cierra la aplicación | Todas las operaciones que usa el móvil |
+| Buscar Vuelos y Consultar vuelo de mayor valor (consola) | El vuelo de mayor valor va en un recuadro doble y los demás en una tabla con su estado; sin vuelos, «Vuelo no Disponible» con las fechas sugeridas | `buscarVuelosPorFecha`, `obtenerVueloMayorValor`, `listarCatalogoVuelos` |
+| Seleccionar Asiento y Retener Asientos (consola) | Mapa en texto con `[ ]` libre, `[X]` ocupado, `[R]` retenido, `[1]` a `[9]` pasajeros, `≡` alas y `»SALIDA«`; el asiento se elige por código y `S` o `SP` piden la sugerencia; cada pantalla del carrito muestra la cuenta regresiva | `listarAsientosCarrito`, `sugerirAsientos`, `asignarAsientos`, `extenderRetencion` |
+| Pagar Carrito y Generar Factura (consola) | Desglose e IVA en tablas, crédito con la tabla de amortización y confirmación; la factura muestra el PNR espaciado y un pase en recuadro por pasajero y vuelo con el texto del código QR | `pagarCarrito`, `simularAmortizacion`, `consultarFactura` |
+| Consultar Rutas y Oficinas (consola) | Tabla de alternativas por carretera con «MÁS CORTA» y «MÁS RÁPIDA» frente a la duración del vuelo; Oficinas pide latitud y longitud en lugar del GPS | OSRM, `listarOficinasActivas` |
