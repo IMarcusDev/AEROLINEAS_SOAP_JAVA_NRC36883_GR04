@@ -21,15 +21,19 @@ import ec.edu.monster.pruebas.apoyo.TransporteFalso;
 import ec.edu.monster.vista.PanelPrincipal;
 import ec.edu.monster.vista.base.Claves;
 import ec.edu.monster.vista.base.Pantalla;
+import ec.edu.monster.vista.base.Pases;
 import ec.edu.monster.vista.base.Tema;
 import ec.edu.monster.vista.compra.PagoPantalla;
 import java.awt.Component;
+import java.awt.Font;
 import java.awt.GridBagLayout;
 import java.awt.event.FocusEvent;
 import java.awt.event.FocusListener;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Base64;
@@ -45,11 +49,13 @@ import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.JSpinner;
 import javax.swing.JTable;
+import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.JToggleButton;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 // revisado y aprobado por Marcos Escobar
 /**
@@ -447,6 +453,49 @@ class CompraPantallasTest {
         assertTrue(textos.contains("Embarque: 16:30"), textos);
         assertTrue(textos.contains("Asiento: 7B   Clase: ECONÓMICA   Puerta: —   Grupo: 2"), textos);
         assertTrue(Componentes.buscar(factura, "qr-1", JLabel.class).getText().contains("VIAJECITOS|BOLETO|"));
+    }
+
+    // revisado y aprobado por Marcos Escobar
+    @Test
+    void losImportesDelPagoNoUsanLetraMonoespaciada() {
+        abrirPago();
+        for (String nombre : List.of("subtotal", "iva", "total")) {
+            Font letra = en(nombre, JLabel.class).getFont();
+            assertFalse(Font.MONOSPACED.equals(letra.getName()) || Font.MONOSPACED.equals(letra.getFamily()),
+                    "«" + nombre + "» usa letra monoespaciada");
+        }
+        assertEquals("$358,23", en("total", JLabel.class).getText());
+    }
+
+    // revisado y aprobado por Marcos Escobar
+    @Test
+    void elPaseDeLaFacturaMuestraElCodigoQrCopiableYSeGuardaComoPng(@TempDir Path carpeta) throws IOException {
+        abrirPago();
+        servidor.responder("pagarCarrito", RespuestasCarrito.pagado());
+        en("pagar", JButton.class).doClick();
+        JPanel factura = ((PagoPantalla) panel.pantalla(Claves.PAGO)).getUltimaFactura();
+        assertNotNull(factura);
+
+        JTextArea codigo = Componentes.buscar(factura, "codigoQr-1", JTextArea.class);
+        assertEquals("VIAJECITOS|BOLETO|00c90c98-40ce-4cae-a75c-782049dc557b", codigo.getText(),
+                "el texto del QR es el codigoQr del boleto");
+        assertFalse(codigo.isEditable(), "el código se copia pero no se edita");
+        assertEquals("VIAJECITOS|BOLETO|310f0878-5d83-407e-9338-8aa3083dd3b6",
+                Componentes.buscar(factura, "codigoQr-2", JTextArea.class).getText());
+
+        JPanel pase = Componentes.buscar(factura, "pase-1", JPanel.class);
+        JButton guardar = Componentes.buscar(pase, "guardarPase-1", JButton.class);
+        assertEquals("Guardar pase como imagen", guardar.getText());
+        assertNotNull(Componentes.buscar(factura, "guardarPase-2", JButton.class));
+        guardar.doClick();
+        assertEquals(0, carpeta.toFile().list().length, "sin pantalla no se abre el diálogo ni se guarda nada");
+
+        File destino = carpeta.resolve("pase.png").toFile();
+        Pases.guardarImagen(pase, destino);
+        BufferedImage imagen = ImageIO.read(destino);
+        assertNotNull(imagen, "el archivo guardado es un PNG legible");
+        assertTrue(imagen.getWidth() > 0 && imagen.getHeight() > 0);
+        assertTrue(guardar.isVisible(), "el botón vuelve a mostrarse después de guardar");
     }
 
     @Test

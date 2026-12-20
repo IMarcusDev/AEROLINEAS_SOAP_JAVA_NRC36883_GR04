@@ -3,6 +3,7 @@ package ec.edu.monster.vista.compra;
 import ec.edu.monster.modelos.data.Boleto;
 import ec.edu.monster.modelos.data.Factura;
 import ec.edu.monster.utils.Formato;
+import ec.edu.monster.vista.base.Pases;
 import ec.edu.monster.vista.base.Tema;
 import java.awt.BasicStroke;
 import java.awt.BorderLayout;
@@ -33,6 +34,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
+import javax.swing.JTextArea;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
@@ -207,7 +209,19 @@ final class FacturaCompra {
             }
         }
         pase.add(datos, BorderLayout.CENTER);
-        pase.add(qr(b, numero), BorderLayout.EAST);
+        JPanel derecha = new JPanel();
+        derecha.setOpaque(false);
+        derecha.setLayout(new BoxLayout(derecha, BoxLayout.Y_AXIS));
+        JLabel imagenQr = qr(b, numero);
+        imagenQr.setAlignmentX(Component.LEFT_ALIGNMENT);
+        derecha.add(imagenQr);
+        JTextArea codigo = Pases.codigoQr(b, "codigoQr-" + numero);
+        codigo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        derecha.add(codigo);
+        JButton guardar = Pases.botonGuardar(pase, "guardarPase-" + numero, b);
+        guardar.setAlignmentX(Component.LEFT_ALIGNMENT);
+        derecha.add(guardar);
+        pase.add(derecha, BorderLayout.EAST);
         return pase;
     }
 

@@ -17,12 +17,15 @@ import ec.edu.monster.pruebas.apoyo.TransporteFalso;
 import ec.edu.monster.vista.PanelPrincipal;
 import ec.edu.monster.vista.base.Claves;
 import ec.edu.monster.vista.base.Pantalla;
+import ec.edu.monster.vista.base.Pases;
 import ec.edu.monster.vista.base.SolicitudRuta;
 import ec.edu.monster.vista.base.Tema;
 import java.awt.Component;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Base64;
 import javax.imageio.ImageIO;
 import javax.swing.JButton;
@@ -31,10 +34,12 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTable;
+import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 // revisado y aprobado por Marcos Escobar
 /**
@@ -198,6 +203,41 @@ class AccesosTest {
         en("volverViajes", JButton.class).doClick();
         assertEquals(2, servidor.veces("listarMisCompras"), "volver consulta otra vez la lista");
         assertNotNull(Componentes.buscarOpcional(actual(), "proximos", JTable.class));
+    }
+
+    // revisado y aprobado por Marcos Escobar
+    @Test
+    void elPaseDeMisViajesMuestraElCodigoQrCopiableYSeGuardaComoPng(@TempDir Path carpeta) throws IOException {
+        String factura = RespuestasCarrito.pagado().replace("pagarCarrito", "consultarFactura")
+                .replaceFirst("<codigoQr>", "<qrPng>" + qrPng() + "</qrPng><codigoQr>");
+        servidor.responder("consultarFactura", factura);
+        panel.mostrar(Claves.LOGIN);
+        entrar();
+        panel.mostrar(Claves.MIS_VIAJES);
+        en("proximos", JTable.class).setRowSelectionInterval(1, 1);
+        en("verFactura-proximos", JButton.class).doClick();
+
+        JPanel pase = en("pase-1171", JPanel.class);
+        JTextArea codigo = Componentes.buscar(pase, "codigoQr", JTextArea.class);
+        assertEquals("VIAJECITOS|BOLETO|00c90c98-40ce-4cae-a75c-782049dc557b", codigo.getText(),
+                "el texto del QR es el codigoQr del boleto");
+        assertFalse(codigo.isEditable(), "el código se copia pero no se edita");
+        assertEquals("VIAJECITOS|BOLETO|310f0878-5d83-407e-9338-8aa3083dd3b6",
+                Componentes.buscar(en("pase-1172", JPanel.class), "codigoQr", JTextArea.class).getText(),
+                "cada pase muestra el código de su boleto");
+
+        JButton guardar = Componentes.buscar(pase, "guardarPase", JButton.class);
+        assertEquals("Guardar pase como imagen", guardar.getText());
+        assertTrue(guardar.isEnabled());
+        guardar.doClick();
+        assertEquals(0, carpeta.toFile().list().length, "sin pantalla no se abre el diálogo ni se guarda nada");
+
+        File destino = carpeta.resolve("pase.png").toFile();
+        Pases.guardarImagen(pase, destino);
+        BufferedImage imagen = ImageIO.read(destino);
+        assertNotNull(imagen, "el archivo guardado es un PNG legible");
+        assertTrue(imagen.getWidth() > 0 && imagen.getHeight() > 0);
+        assertTrue(guardar.isVisible(), "el botón vuelve a mostrarse después de guardar");
     }
 
     @Test

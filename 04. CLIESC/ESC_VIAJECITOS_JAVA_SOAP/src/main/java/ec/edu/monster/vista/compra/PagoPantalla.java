@@ -307,7 +307,7 @@ public class PagoPantalla extends PantallaCompra {
     private static JLabel valor(String nombre) {
         JLabel l = new JLabel(Formato.SIN_DATO, JLabel.RIGHT);
         l.setName(nombre);
-        l.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+        l.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 14));
         return l;
     }
 

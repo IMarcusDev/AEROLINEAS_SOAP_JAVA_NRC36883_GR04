@@ -36,9 +36,12 @@ public final class Tema {
         return new Font(Font.SANS_SERIF, Font.BOLD, 15);
     }
 
-    /** Precios con números de ancho fijo, como los números tabulares del móvil. */
+    /**
+     * Precios con números tabulares, como en el móvil, pero en letra proporcional: la monoespaciada separa la coma
+     * decimal del importe («$977 , 55»).
+     */
     public static Font precio() {
-        return new Font(Font.MONOSPACED, Font.BOLD, 18);
+        return new Font(Font.SANS_SERIF, Font.BOLD, 18);
     }
 
     public static JLabel etiqueta(String texto, Font letra, Color color) {

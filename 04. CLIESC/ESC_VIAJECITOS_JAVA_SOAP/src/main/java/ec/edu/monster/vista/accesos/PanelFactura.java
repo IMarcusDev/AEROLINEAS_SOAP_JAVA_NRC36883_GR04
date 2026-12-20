@@ -4,6 +4,7 @@ import ec.edu.monster.modelos.data.Boleto;
 import ec.edu.monster.modelos.data.Factura;
 import ec.edu.monster.modelos.data.LineaFactura;
 import ec.edu.monster.utils.Formato;
+import ec.edu.monster.vista.base.Pases;
 import ec.edu.monster.vista.base.Tema;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -17,10 +18,12 @@ import javax.imageio.ImageIO;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
+import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTable;
+import javax.swing.JTextArea;
 import javax.swing.table.DefaultTableModel;
 
 // revisado y aprobado por Marcos Escobar
@@ -122,7 +125,19 @@ public class PanelFactura extends JPanel {
         datos.add(Tema.etiqueta("Reserva: " + b.getCodigoReserva() + "   Boleto: " + b.getId(), datos.getFont(),
                 Tema.SECUNDARIO));
         pase.add(datos, BorderLayout.CENTER);
-        pase.add(qr(b), BorderLayout.EAST);
+        JPanel derecha = new JPanel();
+        derecha.setOpaque(false);
+        derecha.setLayout(new BoxLayout(derecha, BoxLayout.Y_AXIS));
+        JLabel imagenQr = qr(b);
+        imagenQr.setAlignmentX(LEFT_ALIGNMENT);
+        derecha.add(imagenQr);
+        JTextArea codigo = Pases.codigoQr(b, "codigoQr");
+        codigo.setAlignmentX(LEFT_ALIGNMENT);
+        derecha.add(codigo);
+        JButton guardar = Pases.botonGuardar(pase, "guardarPase", b);
+        guardar.setAlignmentX(LEFT_ALIGNMENT);
+        derecha.add(guardar);
+        pase.add(derecha, BorderLayout.EAST);
         return pase;
     }
 
