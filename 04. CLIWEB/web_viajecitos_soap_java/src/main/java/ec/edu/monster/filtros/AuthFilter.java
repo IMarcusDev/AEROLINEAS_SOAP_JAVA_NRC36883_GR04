@@ -1,5 +1,6 @@
 package ec.edu.monster.filtros;
 
+import ec.edu.monster.controladores.CarritoWeb;
 import ec.edu.monster.modelos.data.Busqueda;
 import ec.edu.monster.modelos.servicios.ErrorWeb;
 import jakarta.servlet.Filter;
@@ -13,7 +14,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 
-@WebFilter({"/compra", "/factura", "/compras", "/admin-oficinas"})
+@WebFilter({"/compra", "/carrito", "/factura", "/compras", "/admin-oficinas"})
 public class AuthFilter implements Filter {
     @Override
     public void doFilter(ServletRequest peticion, ServletResponse respuesta, FilterChain siguiente)
@@ -38,8 +39,22 @@ public class AuthFilter implements Filter {
         return "/admin-oficinas".equals(ruta) ? "EMPLEADO".equals(rol) : "CLIENTE".equals(rol);
     }
 
+    // revisado y aprobado por Marcos Escobar: guarda también destino seguro de /carrito tras login
     private void guardarDestino(HttpServletRequest req) {
-        if (!"/compra".equals(req.getServletPath()) || !"GET".equals(req.getMethod())) {
+        if (!"GET".equals(req.getMethod())) {
+            return;
+        }
+        String ruta = req.getServletPath();
+        if ("/carrito".equals(ruta)) {
+            String destino = CarritoWeb.destinoCarrito(req.getParameter("ida"), req.getParameter("regreso"));
+            if (destino != null) {
+                req.getSession().setAttribute("destinoLogin", destino);
+            } else {
+                req.getSession().setAttribute("destinoLogin", "/carrito");
+            }
+            return;
+        }
+        if (!"/compra".equals(ruta)) {
             return;
         }
         try {

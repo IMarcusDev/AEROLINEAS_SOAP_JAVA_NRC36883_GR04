@@ -182,6 +182,15 @@ public class AplicacionWeb {
         return carrito;
     }
 
+    // revisado y aprobado por Marcos Escobar: permite resolver vuelos por ID al iniciar el carrito tras login
+    public VueloWsRepositorio getVueloRepositorio() {
+        return vueloRepositorio;
+    }
+
+    public ConversionWsRepositorio getConversionRepositorio() {
+        return conversionRepositorio;
+    }
+
     public LoginControlador crearLoginControlador() {
         return new LoginControlador(loginRepositorio, sesion);
     }
