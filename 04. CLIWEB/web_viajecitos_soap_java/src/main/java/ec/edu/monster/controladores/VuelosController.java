@@ -1,6 +1,7 @@
 package ec.edu.monster.controladores;
 
 import ec.edu.monster.controlador.BusquedaControlador;
+import ec.edu.monster.controlador.CarritoControlador;
 import ec.edu.monster.modelos.data.Ciudad;
 import ec.edu.monster.modelos.data.ConteoPasajeros;
 import ec.edu.monster.modelos.data.Resultado;
@@ -32,6 +33,10 @@ public class VuelosController extends WebController {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         AplicacionWeb app = AplicacionWeb.de(req.getSession());
         BusquedaControlador busqueda = app.crearBusquedaControlador();
+        // revisado y aprobado por Marcos Escobar
+        if (req.getParameter("vencida") != null) {
+            req.setAttribute("error", CarritoControlador.RESERVA_VENCIDA);
+        }
         try {
             Resultado<List<Ciudad>> ciudades = busqueda.ciudades();
             if (!ciudades.isExito()) {

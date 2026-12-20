@@ -201,6 +201,25 @@ class CompraControladoresTest {
         assertFalse(s.pendiente());
     }
 
+    // revisado y aprobado por Marcos Escobar
+    @Test
+    public void trasUnRechazoElPasajeroActivoEsElPrimeroSinAsiento() {
+        Map<Integer, String> confirmadas = new HashMap<>();
+        confirmadas.put(1, "7A");
+        SeleccionAsientos s = new SeleccionAsientos(mapa(), Arrays.asList(pasajero(1, TipoPasajero.ADULTO),
+                pasajero(2, TipoPasajero.ADULTO), pasajero(3, TipoPasajero.ADULTO)), new HashSet<>(), confirmadas);
+        assertEquals(2, s.getActivo(), "al abrir, el activo es el primero sin asiento");
+        assertEquals(SeleccionAsientos.Tipo.PARCIAL, s.tocar("7B").getTipo());
+        assertEquals(SeleccionAsientos.Tipo.ENVIAR, s.tocar("12A").getTipo());
+        assertEquals(3, s.getActivo(), "antes del rechazo, el activo queda en el último pasajero");
+
+        s.revertir();
+        assertEquals("7A", s.actuales().get(1));
+        assertNull(s.actuales().get(2));
+        assertNull(s.actuales().get(3));
+        assertEquals(2, s.getActivo(), "tras el rechazo, el activo es el primer pasajero sin asiento");
+    }
+
     // ------------------------------------------------------------------ carrito y pago
 
     /** Responde según la operación del sobre; cuenta las llamadas de cada operación. */

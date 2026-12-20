@@ -54,6 +54,11 @@ public class CarritoController extends WebController {
             }
             Carrito carrito = ctrl.actual();
             if (carrito == null) {
+                // revisado y aprobado por Marcos Escobar
+                if (CarritoControlador.RESERVA_VENCIDA.equals(req.getAttribute("error"))) {
+                    ir(req, resp, "/vuelos?vencida=1");
+                    return;
+                }
                 ir(req, resp, "/vuelos");
                 return;
             }

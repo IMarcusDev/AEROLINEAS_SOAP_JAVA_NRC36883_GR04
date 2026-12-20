@@ -227,6 +227,7 @@ public final class SeleccionAsientos {
             }
         }
         actuales = new TreeMap<>(confirmadas);
+        activo = primeroSinAsiento();
         return cambiados;
     }
 
