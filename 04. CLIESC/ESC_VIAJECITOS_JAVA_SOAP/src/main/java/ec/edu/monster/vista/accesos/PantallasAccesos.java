@@ -12,6 +12,7 @@ public final class PantallasAccesos {
 
     // revisado y aprobado por Marcos Escobar
     public static List<Pantalla> crear(Contexto c) {
-        return List.of();
+        return List.of(new MisViajesPantalla(c), new VerificarPantalla(c), new RutasPantalla(c),
+                new OficinasPantalla(c), new ConversionPantalla(c));
     }
 }

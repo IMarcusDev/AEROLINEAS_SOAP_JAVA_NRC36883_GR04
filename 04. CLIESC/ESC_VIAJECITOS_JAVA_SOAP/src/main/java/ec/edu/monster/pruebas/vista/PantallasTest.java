@@ -110,15 +110,15 @@ class PantallasTest {
     // ------------------------------------------------------------------ base
 
     @Test
-    void elInicioMuestraLaMarcaYLaBarraLateralConLasSeccionesPendientesDeshabilitadas() {
+    void elInicioMuestraLaMarcaYLaBarraLateralConLasSeccionesHabilitadas() {
         assertEquals(Claves.INICIO, actual().clave());
         String textos = Componentes.textos(actual());
         assertTrue(textos.contains("¿A dónde viajamos?"), textos);
         assertEquals("○ Sin sesión", panel.getTextoUsuario());
         assertEquals("Iniciar sesión", panel.getBotonSesion().getText());
         assertTrue(panel.botonMenu(Claves.BUSCAR).isEnabled());
-        assertFalse(panel.botonMenu(Claves.MIS_VIAJES).isEnabled());
-        assertEquals(PanelPrincipal.PROXIMAMENTE, panel.botonMenu(Claves.RUTAS).getToolTipText());
+        assertTrue(panel.botonMenu(Claves.MIS_VIAJES).isEnabled());
+        assertNull(panel.botonMenu(Claves.RUTAS).getToolTipText());
         assertFalse(Componentes.buscar(actual(), "tarjetaReserva", JPanel.class).isVisible());
         assertEquals("", panel.getTextoReserva());
     }
@@ -338,8 +338,7 @@ class PantallasTest {
         formulario("UIO", "GYE");
         en("buscarVuelos", JButton.class).doClick();
         en("verRuta", JButton.class).doClick();
-        assertEquals("Viajecitos: " + Navegador.NO_DISPONIBLE, dialogos.ultimo(), "Rutas llega en T4");
-        assertEquals(Claves.BUSCAR, actual().clave());
+        assertEquals(Claves.RUTAS, actual().clave());
     }
 
     // revisado y aprobado por Marcos Escobar
@@ -412,7 +411,7 @@ class PantallasTest {
         assertTrue(en("origen", JComboBox.class).isEnabled());
         assertTrue(panel.botonMenu(Claves.INICIO).isEnabled());
         assertTrue(panel.getBotonSesion().isEnabled());
-        assertFalse(panel.botonMenu(Claves.MIS_VIAJES).isEnabled(), "lo no registrado sigue deshabilitado");
+        assertTrue(panel.botonMenu(Claves.MIS_VIAJES).isEnabled(), "la barra lateral vuelve a habilitarse");
         assertFalse(en("fechaRegreso", JSpinner.class).isEnabled(), "lo que estaba deshabilitado no se habilita");
         assertEquals("GYE", ((Ciudad) en("destino", JComboBox.class).getSelectedItem()).getCodigo());
         assertEquals(1, servidor.veces("buscarVuelosPorFecha"));
