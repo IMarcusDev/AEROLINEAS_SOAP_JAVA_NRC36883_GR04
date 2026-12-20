@@ -12,6 +12,6 @@ public final class PantallasCompra {
 
     // revisado y aprobado por Marcos Escobar
     public static List<Pantalla> crear(Contexto c) {
-        return List.of();
+        return List.of(new PasajerosPantalla(c), new AsientosPantalla(c), new PagoPantalla(c));
     }
 }

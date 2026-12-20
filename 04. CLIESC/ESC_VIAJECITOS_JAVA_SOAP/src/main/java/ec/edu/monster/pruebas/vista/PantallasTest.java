@@ -141,7 +141,7 @@ class PantallasTest {
         assertNull(panel.botonMenu(Claves.RUTAS).getToolTipText());
         assertTrue(panel.mostrar(Claves.RUTAS, new SolicitudRuta("UIO", "GYE")));
         assertEquals(new SolicitudRuta("UIO", "GYE"), recibido[0]);
-        assertFalse(panel.mostrar(Claves.PASAJEROS));
+        assertFalse(panel.mostrar("inexistente"));
         assertEquals("Viajecitos: " + Navegador.NO_DISPONIBLE, dialogos.ultimo());
         assertEquals(Claves.RUTAS, actual().clave());
     }
@@ -358,9 +358,9 @@ class PantallasTest {
                 servidor.operaciones().subList(servidor.operaciones().indexOf("crearCarrito"),
                         servidor.operaciones().size()));
         assertEquals(RespuestasCarrito.ID, panel.getContexto().getApp().getCarrito().getCarrito().getId());
-        assertEquals("Viajecitos: " + Navegador.NO_DISPONIBLE, dialogos.ultimo(), "Pasajeros llega en T3");
-        assertEquals(Claves.BUSCAR, actual().clave(), "la búsqueda se conserva");
-        assertNotNull(Componentes.buscarOpcional(actual(), "mayorValor", JPanel.class));
+        assertEquals(Claves.PASAJEROS, actual().clave());
+        assertNotNull(Componentes.buscarOpcional(panel.pantalla(Claves.BUSCAR), "mayorValor", JPanel.class),
+                "la búsqueda se conserva");
     }
 
     // revisado y aprobado por Marcos Escobar
@@ -445,7 +445,8 @@ class PantallasTest {
         assertEquals("Reserva vence en 10:00", panel.getTextoReserva());
 
         en("retomar", JButton.class).doClick();
-        assertEquals("Viajecitos: " + Navegador.NO_DISPONIBLE, dialogos.ultimo(), "Pago llega en T3");
+        assertEquals(Claves.PAGO, actual().clave());
+        panel.mostrar(Claves.INICIO);
 
         en("cancelarReserva", JButton.class).doClick();
         assertEquals(1, servidor.veces("cancelarCarrito"));
