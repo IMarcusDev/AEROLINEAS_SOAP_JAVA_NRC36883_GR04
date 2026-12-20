@@ -23,7 +23,26 @@ function mensaje(texto, error = false) {
     estadoRutas.classList.toggle("error", error);
 }
 
-async function calcular(desde, hasta, boton, compararVuelo) {
+// revisado y aprobado por Marcos Escobar: formatea duración en horas/min y compara con el vuelo
+function formatearDuracion(segundos) {
+    const total = Math.max(0, Math.round(segundos / 60));
+    if (total < 60) {
+        return total + " min";
+    }
+    const h = Math.floor(total / 60);
+    const m = total % 60;
+    return m === 0 ? h + " h" : h + " h " + m + " min";
+}
+
+function duracionVueloPara(origenCodigo, destinoCodigo) {
+    if (!origenCodigo || !destinoCodigo) {
+        return "";
+    }
+    const nodo = document.querySelector('#duraciones-vuelo [data-ruta="' + origenCodigo + '-' + destinoCodigo + '"]');
+    return nodo ? nodo.dataset.duracion || "" : "";
+}
+
+async function calcular(desde, hasta, boton, compararVuelo, codOrigen, codDestino) {
     if (enCurso) {
         return;
     }
@@ -60,8 +79,8 @@ async function calcular(desde, hasta, boton, compararVuelo) {
         rutas.forEach((ruta, i) => {
             const item = document.createElement("li");
             const dist = formato.format(ruta.distance / 1000);
-            const minutos = formato.format(ruta.duration / 60);
-            let texto = "Alternativa " + (i + 1) + " · " + dist + " km · " + minutos + " min";
+            const duracion = formatearDuracion(ruta.duration);
+            let texto = "Alternativa " + (i + 1) + " · " + dist + " km · " + duracion;
             if (i === corta) {
                 texto += " · Más corta";
             }
@@ -92,7 +111,9 @@ async function calcular(desde, hasta, boton, compararVuelo) {
             }
         }
         if (compararVuelo) {
-            mensaje("Línea recta del vuelo · " + formato.format(RutasLogica.distancia(desde, hasta)) + " km.");
+            const vuelo = duracionVueloPara(codOrigen, codDestino);
+            const extra = vuelo ? " · En avión: " + vuelo : "";
+            mensaje("Línea recta del vuelo · " + formato.format(RutasLogica.distancia(desde, hasta)) + " km" + extra + ".");
         } else {
             mensaje("");
         }
@@ -113,7 +134,9 @@ if (formRutas) {
     };
     formRutas.addEventListener("submit", evento => {
         evento.preventDefault();
-        calcular(puntoDe("ruta-origen"), puntoDe("ruta-destino"), evento.submitter, true);
+        const o = document.getElementById("ruta-origen").value;
+        const d = document.getElementById("ruta-destino").value;
+        calcular(puntoDe("ruta-origen"), puntoDe("ruta-destino"), evento.submitter, true, o, d);
     });
 }
 

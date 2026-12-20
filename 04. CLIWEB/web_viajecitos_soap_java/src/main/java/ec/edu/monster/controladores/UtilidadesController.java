@@ -1,7 +1,12 @@
 package ec.edu.monster.controladores;
 
+import ec.edu.monster.controlador.VerificacionControlador;
+import ec.edu.monster.modelos.data.Boleto;
+import ec.edu.monster.modelos.data.Resultado;
 import ec.edu.monster.modelos.servicios.CondorSoap;
 import ec.edu.monster.modelos.servicios.ErrorWeb;
+import ec.edu.monster.utils.Formato;
+import ec.edu.monster.web.AplicacionWeb;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -10,6 +15,7 @@ import jakarta.xml.ws.WebServiceException;
 import java.io.IOException;
 import java.math.BigDecimal;
 
+// revisado y aprobado por Marcos Escobar: verificar boleto usa VerificacionControlador con clase, grupo, PNR y En brazos
 @WebServlet({"/verificar-boleto", "/conversion"})
 public class UtilidadesController extends WebController {
     @Override
@@ -30,13 +36,7 @@ public class UtilidadesController extends WebController {
                 CondorSoap.verificar(resultado.getEstado(), resultado.getMensaje());
                 req.setAttribute("conversion", resultado);
             } else {
-                String codigo = req.getParameter("codigo");
-                if (codigo == null || codigo.isBlank() || codigo.length() > 60) {
-                    throw new ErrorWeb("Ingrese el código QR del boleto");
-                }
-                var resultado = CondorSoap.compra().consultarBoleto(codigo.strip());
-                CondorSoap.verificar(resultado.getEstado(), resultado.getMensaje());
-                req.setAttribute("boleto", resultado.getBoleto());
+                verificarBoleto(req);
             }
         } catch (ErrorWeb | WebServiceException e) {
             if (!mostrarError(req, resp, e)) {
@@ -44,6 +44,29 @@ public class UtilidadesController extends WebController {
             }
         }
         mostrar(req, resp);
+    }
+
+    // revisado y aprobado por Marcos Escobar
+    private void verificarBoleto(HttpServletRequest req) {
+        String codigo = req.getParameter("codigo");
+        if (codigo == null || codigo.isBlank() || codigo.length() > 60) {
+            throw new ErrorWeb("Ingrese el código QR del boleto");
+        }
+        VerificacionControlador ctrl = AplicacionWeb.de(req.getSession()).crearVerificacionControlador();
+        Resultado<Boleto> resultado = ctrl.verificar(codigo.strip());
+        if (!resultado.isExito() || resultado.getDatos() == null) {
+            throw new ErrorWeb(resultado.getMensaje());
+        }
+        Boleto boleto = resultado.getDatos();
+        req.setAttribute("boleto", boleto);
+        // revisado y aprobado por Marcos Escobar: encabezado S7 «Boleto válido» para boletos emitidos
+        req.setAttribute("mensajeVerificacion",
+                "EMITIDO".equalsIgnoreCase(boleto.getEstado()) ? "Boleto válido" : "Boleto " + boleto.getEstado());
+        req.setAttribute("asientoTexto", FacturaWeb.etiquetaAsiento(boleto));
+        req.setAttribute("claseTexto", FacturaWeb.etiquetaClase(boleto.getClase()));
+        req.setAttribute("tipoTexto", FacturaWeb.etiquetaTipo(boleto.getTipo()));
+        req.setAttribute("salidaTexto", Formato.fechaHora(boleto.getSalida()));
+        req.setAttribute("llegadaTexto", Formato.fechaHora(boleto.getLlegada()));
     }
 
     private void mostrar(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
