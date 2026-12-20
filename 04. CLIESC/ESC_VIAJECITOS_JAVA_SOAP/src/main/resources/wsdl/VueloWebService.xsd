@@ -1,0 +1,155 @@
+<?xml version='1.0' encoding='UTF-8'?><xs:schema xmlns:tns="http://ws.condor.monster.edu.ec/" xmlns:xs="http://www.w3.org/2001/XMLSchema" version="1.0" targetNamespace="http://ws.condor.monster.edu.ec/">
+
+<xs:element name="buscarVuelos" type="tns:buscarVuelos"/>
+
+<xs:element name="buscarVuelosPorFecha" type="tns:buscarVuelosPorFecha"/>
+
+<xs:element name="buscarVuelosPorFechaResponse" type="tns:buscarVuelosPorFechaResponse"/>
+
+<xs:element name="buscarVuelosResponse" type="tns:buscarVuelosResponse"/>
+
+<xs:element name="listarAsientos" type="tns:listarAsientos"/>
+
+<xs:element name="listarAsientosResponse" type="tns:listarAsientosResponse"/>
+
+<xs:element name="listarCatalogoVuelos" type="tns:listarCatalogoVuelos"/>
+
+<xs:element name="listarCatalogoVuelosResponse" type="tns:listarCatalogoVuelosResponse"/>
+
+<xs:element name="obtenerVueloMayorValor" type="tns:obtenerVueloMayorValor"/>
+
+<xs:element name="obtenerVueloMayorValorResponse" type="tns:obtenerVueloMayorValorResponse"/>
+
+<xs:complexType name="buscarVuelos">
+<xs:sequence>
+<xs:element name="origen" type="xs:string" minOccurs="0"/>
+<xs:element name="destino" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="buscarVuelosResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:vueloResponseDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="vueloResponseDTO">
+<xs:complexContent>
+<xs:extension base="tns:responseDTO">
+<xs:sequence>
+<xs:element name="vuelos" type="tns:vueloDTO" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
+<xs:element name="vuelo" type="tns:vueloDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:extension>
+</xs:complexContent>
+</xs:complexType>
+
+<xs:complexType name="responseDTO">
+<xs:sequence>
+<xs:element name="estado" type="tns:estadosEnum" minOccurs="0"/>
+<xs:element name="mensaje" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="vueloDTO">
+<xs:sequence>
+<xs:element name="idVuelo" type="xs:int"/>
+<xs:element name="numeroVuelo" type="xs:string" minOccurs="0"/>
+<xs:element name="ciudadOrigen" type="xs:string" minOccurs="0"/>
+<xs:element name="ciudadDestino" type="xs:string" minOccurs="0"/>
+<xs:element name="horaSalida" type="xs:string" minOccurs="0"/>
+<xs:element name="horaLlegada" type="xs:string" minOccurs="0"/>
+<xs:element name="valor" type="xs:decimal" minOccurs="0"/>
+<xs:element name="capacidad" type="xs:int"/>
+<xs:element name="situacion" type="xs:string" minOccurs="0"/>
+<xs:element name="modeloAvion" type="xs:string" minOccurs="0"/>
+<xs:element name="asientosLibres" type="xs:int"/>
+<xs:element name="duracionMinutos" type="xs:long"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="listarCatalogoVuelos">
+<xs:sequence>
+<xs:element name="origen" type="xs:string" minOccurs="0"/>
+<xs:element name="destino" type="xs:string" minOccurs="0"/>
+<xs:element name="fecha" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="listarCatalogoVuelosResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:vueloResponseDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="buscarVuelosPorFecha">
+<xs:sequence>
+<xs:element name="origen" type="xs:string" minOccurs="0"/>
+<xs:element name="destino" type="xs:string" minOccurs="0"/>
+<xs:element name="fecha" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="buscarVuelosPorFechaResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:vueloResponseDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="obtenerVueloMayorValor">
+<xs:sequence>
+<xs:element name="origen" type="xs:string" minOccurs="0"/>
+<xs:element name="destino" type="xs:string" minOccurs="0"/>
+<xs:element name="fecha" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="obtenerVueloMayorValorResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:vueloResponseDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="listarAsientos">
+<xs:sequence>
+<xs:element name="idVuelo" type="xs:int"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="listarAsientosResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:asientoResponseDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="asientoResponseDTO">
+<xs:complexContent>
+<xs:extension base="tns:responseDTO">
+<xs:sequence>
+<xs:element name="asientos" type="tns:asientoDTO" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
+</xs:sequence>
+</xs:extension>
+</xs:complexContent>
+</xs:complexType>
+
+<xs:complexType name="asientoDTO">
+<xs:sequence>
+<xs:element name="codigo" type="xs:string" minOccurs="0"/>
+<xs:element name="clase" type="xs:string" minOccurs="0"/>
+<xs:element name="ocupado" type="xs:boolean"/>
+<xs:element name="estado" type="xs:string" minOccurs="0"/>
+<xs:element name="fila" type="xs:int"/>
+<xs:element name="letra" type="xs:string" minOccurs="0"/>
+<xs:element name="salidaEmergencia" type="xs:boolean"/>
+<xs:element name="ventana" type="xs:boolean"/>
+<xs:element name="numeroPasajero" type="xs:int" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:simpleType name="estadosEnum">
+<xs:restriction base="xs:string">
+<xs:enumeration value="OK"/>
+<xs:enumeration value="ERROR"/>
+</xs:restriction>
+</xs:simpleType>
+</xs:schema>

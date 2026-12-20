@@ -4,11 +4,11 @@
 <xsd:import namespace="http://ws.condor.monster.edu.ec/" schemaLocation="CiudadWebService.xsd"/>
 </xsd:schema>
 </types>
-<message name="registrarOficina">
-<part name="parameters" element="tns:registrarOficina"/>
+<message name="listarOficinas">
+<part name="parameters" element="tns:listarOficinas"/>
 </message>
-<message name="registrarOficinaResponse">
-<part name="parameters" element="tns:registrarOficinaResponse"/>
+<message name="listarOficinasResponse">
+<part name="parameters" element="tns:listarOficinasResponse"/>
 </message>
 <message name="listarCiudades">
 <part name="parameters" element="tns:listarCiudades"/>
@@ -16,17 +16,23 @@
 <message name="listarCiudadesResponse">
 <part name="parameters" element="tns:listarCiudadesResponse"/>
 </message>
+<message name="listarOficinasActivas">
+<part name="parameters" element="tns:listarOficinasActivas"/>
+</message>
+<message name="listarOficinasActivasResponse">
+<part name="parameters" element="tns:listarOficinasActivasResponse"/>
+</message>
+<message name="registrarOficina">
+<part name="parameters" element="tns:registrarOficina"/>
+</message>
+<message name="registrarOficinaResponse">
+<part name="parameters" element="tns:registrarOficinaResponse"/>
+</message>
 <message name="actualizarOficina">
 <part name="parameters" element="tns:actualizarOficina"/>
 </message>
 <message name="actualizarOficinaResponse">
 <part name="parameters" element="tns:actualizarOficinaResponse"/>
-</message>
-<message name="listarOficinas">
-<part name="parameters" element="tns:listarOficinas"/>
-</message>
-<message name="listarOficinasResponse">
-<part name="parameters" element="tns:listarOficinasResponse"/>
 </message>
 <message name="cambiarEstadoOficina">
 <part name="parameters" element="tns:cambiarEstadoOficina"/>
@@ -34,41 +40,35 @@
 <message name="cambiarEstadoOficinaResponse">
 <part name="parameters" element="tns:cambiarEstadoOficinaResponse"/>
 </message>
-<message name="listarOficinasActivas">
-<part name="parameters" element="tns:listarOficinasActivas"/>
-</message>
-<message name="listarOficinasActivasResponse">
-<part name="parameters" element="tns:listarOficinasActivasResponse"/>
-</message>
 <portType name="CiudadWebService">
-<operation name="registrarOficina">
-<input wsam:Action="http://ws.condor.monster.edu.ec/CiudadWebService/registrarOficinaRequest" message="tns:registrarOficina"/>
-<output wsam:Action="http://ws.condor.monster.edu.ec/CiudadWebService/registrarOficinaResponse" message="tns:registrarOficinaResponse"/>
+<operation name="listarOficinas">
+<input wsam:Action="http://ws.condor.monster.edu.ec/CiudadWebService/listarOficinasRequest" message="tns:listarOficinas"/>
+<output wsam:Action="http://ws.condor.monster.edu.ec/CiudadWebService/listarOficinasResponse" message="tns:listarOficinasResponse"/>
 </operation>
 <operation name="listarCiudades">
 <input wsam:Action="http://ws.condor.monster.edu.ec/CiudadWebService/listarCiudadesRequest" message="tns:listarCiudades"/>
 <output wsam:Action="http://ws.condor.monster.edu.ec/CiudadWebService/listarCiudadesResponse" message="tns:listarCiudadesResponse"/>
 </operation>
+<operation name="listarOficinasActivas">
+<input wsam:Action="http://ws.condor.monster.edu.ec/CiudadWebService/listarOficinasActivasRequest" message="tns:listarOficinasActivas"/>
+<output wsam:Action="http://ws.condor.monster.edu.ec/CiudadWebService/listarOficinasActivasResponse" message="tns:listarOficinasActivasResponse"/>
+</operation>
+<operation name="registrarOficina">
+<input wsam:Action="http://ws.condor.monster.edu.ec/CiudadWebService/registrarOficinaRequest" message="tns:registrarOficina"/>
+<output wsam:Action="http://ws.condor.monster.edu.ec/CiudadWebService/registrarOficinaResponse" message="tns:registrarOficinaResponse"/>
+</operation>
 <operation name="actualizarOficina">
 <input wsam:Action="http://ws.condor.monster.edu.ec/CiudadWebService/actualizarOficinaRequest" message="tns:actualizarOficina"/>
 <output wsam:Action="http://ws.condor.monster.edu.ec/CiudadWebService/actualizarOficinaResponse" message="tns:actualizarOficinaResponse"/>
-</operation>
-<operation name="listarOficinas">
-<input wsam:Action="http://ws.condor.monster.edu.ec/CiudadWebService/listarOficinasRequest" message="tns:listarOficinas"/>
-<output wsam:Action="http://ws.condor.monster.edu.ec/CiudadWebService/listarOficinasResponse" message="tns:listarOficinasResponse"/>
 </operation>
 <operation name="cambiarEstadoOficina">
 <input wsam:Action="http://ws.condor.monster.edu.ec/CiudadWebService/cambiarEstadoOficinaRequest" message="tns:cambiarEstadoOficina"/>
 <output wsam:Action="http://ws.condor.monster.edu.ec/CiudadWebService/cambiarEstadoOficinaResponse" message="tns:cambiarEstadoOficinaResponse"/>
 </operation>
-<operation name="listarOficinasActivas">
-<input wsam:Action="http://ws.condor.monster.edu.ec/CiudadWebService/listarOficinasActivasRequest" message="tns:listarOficinasActivas"/>
-<output wsam:Action="http://ws.condor.monster.edu.ec/CiudadWebService/listarOficinasActivasResponse" message="tns:listarOficinasActivasResponse"/>
-</operation>
 </portType>
 <binding name="CiudadWebServicePortBinding" type="tns:CiudadWebService">
 <soap:binding transport="http://schemas.xmlsoap.org/soap/http" style="document"/>
-<operation name="registrarOficina">
+<operation name="listarOficinas">
 <soap:operation soapAction=""/>
 <input>
 <soap:body use="literal"/>
@@ -86,6 +86,24 @@
 <soap:body use="literal"/>
 </output>
 </operation>
+<operation name="listarOficinasActivas">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="registrarOficina">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
 <operation name="actualizarOficina">
 <soap:operation soapAction=""/>
 <input>
@@ -95,25 +113,7 @@
 <soap:body use="literal"/>
 </output>
 </operation>
-<operation name="listarOficinas">
-<soap:operation soapAction=""/>
-<input>
-<soap:body use="literal"/>
-</input>
-<output>
-<soap:body use="literal"/>
-</output>
-</operation>
 <operation name="cambiarEstadoOficina">
-<soap:operation soapAction=""/>
-<input>
-<soap:body use="literal"/>
-</input>
-<output>
-<soap:body use="literal"/>
-</output>
-</operation>
-<operation name="listarOficinasActivas">
 <soap:operation soapAction=""/>
 <input>
 <soap:body use="literal"/>

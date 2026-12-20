@@ -16,6 +16,12 @@ public final class WsConfig {
         return endpoint(ajuste("CONDOR_SOAP_URL", "ws.url"), servicio);
     }
 
+    // revisado y aprobado por Marcos Escobar
+    /** URL base del servidor, validada y con la barra final, para los repositorios de AplicacionWeb. */
+    public static String urlBase() {
+        return endpoint(ajuste("CONDOR_SOAP_URL", "ws.url"), "");
+    }
+
     public static String endpoint(String base, String servicio) {
         URI uri = URI.create(base.strip());
         if (!"http".equals(uri.getScheme()) && !"https".equals(uri.getScheme()) || uri.getHost() == null

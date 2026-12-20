@@ -24,6 +24,11 @@
         </div>
         <button type="submit">Calcular rutas</button>
     </form>
+    <div id="duraciones-vuelo" hidden>
+        <c:forEach var="entry" items="${duracionesVuelo}">
+            <span data-ruta="${fn:escapeXml(entry.key)}" data-duracion="${fn:escapeXml(entry.value)}"></span>
+        </c:forEach>
+    </div>
     <div id="mapa" class="mapa" aria-label="Mapa de rutas" hidden></div>
     <p id="estado-rutas" class="alerta" role="status" hidden></p>
     <ol id="alternativas" hidden aria-label="Alternativas por carretera"></ol>

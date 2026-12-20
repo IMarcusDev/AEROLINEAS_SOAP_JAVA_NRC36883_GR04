@@ -89,6 +89,9 @@ th, td { text-align: left; padding: .55rem .65rem; border-bottom: 1px solid var(
 th { background: var(--fondo); }
 fieldset { min-width: 0; width: 100%; border: 1px solid var(--borde); border-radius: .4rem; }
 legend { font-weight: 650; }
+.opciones-linea { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: center; }
+.opcion-inline { display: inline-flex; width: auto; align-items: center; gap: .35rem; font-weight: 500; cursor: pointer; }
+.opciones-linea input[type=radio], .opcion-inline input[type=checkbox] { width: auto; }
 .asientos { display: grid; grid-template-columns: repeat(6, minmax(2rem, 3.4rem)); gap: .35rem; margin: .5rem 0; }
 .asiento { position: relative; }
 .asiento input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
@@ -112,6 +115,46 @@ legend { font-weight: 650; }
 #alternativas { padding-inline-start: 1.55rem; }
 #alternativas li { margin-bottom: .35rem; }
 .ruta-corta { color: #126b55; font-weight: 650; }
+.ayuda { color: #475d72; font-size: .92rem; margin: 0 0 .5rem; }
+.barra-carrito { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; border-left: .3rem solid var(--azul); }
+.alerta-tiempo { border-left-color: #902428; background: #fbe9e8; color: #902428; }
+.pestanas { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.tarjeta-pasajero { display: grid; gap: .6rem; padding: .9rem; }
+.chips-pasajeros { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .9rem; }
+.chip-pasajero { display: inline-flex; align-items: center; gap: .45rem; background: var(--blanco); color: var(--tinta); border: 1px solid var(--borde); font-weight: 500; }
+.chip-pasajero:hover { background: var(--acento); }
+.chip-pasajero.activo { background: var(--azul); color: var(--blanco); border-color: var(--azul); }
+.chip-num { display: inline-grid; place-items: center; inline-size: 1.45rem; block-size: 1.45rem; border-radius: 999px; background: var(--acento); color: var(--azul); font-size: .82rem; font-weight: 700; }
+.chip-pasajero.activo .chip-num { background: var(--blanco); color: var(--azul); }
+.asignaciones-manuales { margin-bottom: .75rem; }
+.leyenda-mapa { display: flex; flex-wrap: wrap; gap: .55rem 1rem; align-items: center; margin-bottom: .85rem; font-size: .9rem; }
+.muestra { display: inline-block; inline-size: .95rem; block-size: .95rem; border: 1px solid var(--borde); border-radius: .2rem; vertical-align: -.15rem; margin-right: .25rem; }
+.muestra.libre { background: var(--acento); }
+.muestra.preferente { background: #fff3cd; border-color: #d6a42b; }
+.muestra.seleccionado { background: var(--azul); border-color: var(--azul); }
+.muestra.ocupado { background: #e4e7eb; }
+.muestra.retenido { background: #f8d7da; border-color: #c96e75; }
+.muestra.ala { background: #d6e2ec; }
+.cabina { display: grid; gap: .32rem; max-width: 34rem; margin-inline: auto; padding: .9rem; border: 1px solid var(--borde); border-radius: 1.5rem 1.5rem .75rem .75rem; background: #fafcff; overflow-x: auto; }
+.nariz-avion { text-align: center; font-size: .82rem; color: #52697f; letter-spacing: .04em; text-transform: uppercase; margin-bottom: .25rem; }
+.fila-mapa { display: flex; align-items: center; justify-content: center; gap: .4rem; padding: .15rem .3rem; border-radius: .3rem; }
+.fila-ala { background: #e9eff5; }
+.fila-salida { border-top: 2px dashed #b45309; border-bottom: 2px dashed #b45309; }
+.grupo-asientos { display: flex; gap: .28rem; }
+.letra-col { inline-size: 2.8rem; text-align: center; font-size: .85rem; font-weight: 700; color: #475d72; }
+.pasillo { inline-size: 1.9rem; text-align: center; font-size: .82rem; font-weight: 650; color: #475d72; }
+.marca-lateral { inline-size: 3.3rem; text-align: center; font-size: .78rem; color: #475d72; }
+.badge-salida { display: inline-block; padding: .08rem .28rem; border-radius: .2rem; background: #fef3c7; color: #92400e; font-size: .65rem; font-weight: 750; letter-spacing: .03em; }
+.butaca { display: grid; place-items: center; inline-size: 2.8rem; block-size: 2.35rem; padding: .1rem; border-radius: .35rem; font-size: .76rem; font-weight: 650; line-height: 1.05; border: 1px solid var(--borde); background: var(--acento); color: var(--tinta); }
+.butaca:hover:not(:disabled) { border-color: var(--azul); background: #d6e7f7; }
+.butaca.preferente { background: #fff3cd; border-color: #d6a42b; color: #664d03; }
+.butaca.seleccionado { background: var(--azul); border-color: var(--azul); color: var(--blanco); }
+.butaca.ocupado { background: #e4e7eb; color: #626a73; text-decoration: line-through; cursor: not-allowed; opacity: .85; }
+.butaca.retenido { background: #f8d7da; border-color: #c96e75; color: #842029; cursor: not-allowed; opacity: .9; }
+.butaca-pasajero { font-size: .68rem; font-weight: 800; }
+.pase { border: 1px solid var(--borde); border-radius: .6rem; padding: 1rem; margin-bottom: .9rem; background: var(--blanco); break-inside: avoid; }
+.pase-cabecera { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .5rem; border-bottom: 1px dashed var(--borde); padding-bottom: .5rem; margin-bottom: .65rem; }
+.pnr-codigo { font-family: ui-monospace, monospace; font-size: 1.35rem; font-weight: 800; letter-spacing: .18em; color: var(--azul); }
 
 @media (max-width: 50rem) {
     .columnas { grid-template-columns: 1fr; }

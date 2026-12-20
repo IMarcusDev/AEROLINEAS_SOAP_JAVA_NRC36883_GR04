@@ -1,0 +1,76 @@
+<?xml version='1.0' encoding='UTF-8'?><xs:schema xmlns:tns="http://ws.condor.monster.edu.ec/" xmlns:xs="http://www.w3.org/2001/XMLSchema" version="1.0" targetNamespace="http://ws.condor.monster.edu.ec/">
+
+<xs:element name="consultarAmortizacion" type="tns:consultarAmortizacion"/>
+
+<xs:element name="consultarAmortizacionResponse" type="tns:consultarAmortizacionResponse"/>
+
+<xs:element name="simularAmortizacion" type="tns:simularAmortizacion"/>
+
+<xs:element name="simularAmortizacionResponse" type="tns:simularAmortizacionResponse"/>
+
+<xs:complexType name="consultarAmortizacion">
+<xs:sequence>
+<xs:element name="token" type="xs:string" minOccurs="0"/>
+<xs:element name="idCredito" type="xs:long"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="consultarAmortizacionResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:creditoResponseDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="creditoResponseDTO">
+<xs:complexContent>
+<xs:extension base="tns:responseDTO">
+<xs:sequence>
+<xs:element name="idCredito" type="xs:long"/>
+<xs:element name="plazoMeses" type="xs:int"/>
+<xs:element name="monto" type="xs:decimal" minOccurs="0"/>
+<xs:element name="tasaAnual" type="xs:decimal" minOccurs="0"/>
+<xs:element name="valorCuota" type="xs:decimal" minOccurs="0"/>
+<xs:element name="cuotas" type="tns:cuotaDTO" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
+</xs:sequence>
+</xs:extension>
+</xs:complexContent>
+</xs:complexType>
+
+<xs:complexType name="responseDTO">
+<xs:sequence>
+<xs:element name="estado" type="tns:estadosEnum" minOccurs="0"/>
+<xs:element name="mensaje" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="cuotaDTO">
+<xs:sequence>
+<xs:element name="numeroCuota" type="xs:int"/>
+<xs:element name="fechaPago" type="xs:string" minOccurs="0"/>
+<xs:element name="cuota" type="xs:decimal" minOccurs="0"/>
+<xs:element name="interes" type="xs:decimal" minOccurs="0"/>
+<xs:element name="capital" type="xs:decimal" minOccurs="0"/>
+<xs:element name="saldo" type="xs:decimal" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="simularAmortizacion">
+<xs:sequence>
+<xs:element name="importe" type="xs:decimal" minOccurs="0"/>
+<xs:element name="plazoMeses" type="xs:int"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="simularAmortizacionResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:creditoResponseDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:simpleType name="estadosEnum">
+<xs:restriction base="xs:string">
+<xs:enumeration value="OK"/>
+<xs:enumeration value="ERROR"/>
+</xs:restriction>
+</xs:simpleType>
+</xs:schema>

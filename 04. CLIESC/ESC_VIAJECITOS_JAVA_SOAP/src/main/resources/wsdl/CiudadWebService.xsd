@@ -1,0 +1,150 @@
+<?xml version='1.0' encoding='UTF-8'?><xs:schema xmlns:tns="http://ws.condor.monster.edu.ec/" xmlns:xs="http://www.w3.org/2001/XMLSchema" version="1.0" targetNamespace="http://ws.condor.monster.edu.ec/">
+
+<xs:element name="actualizarOficina" type="tns:actualizarOficina"/>
+
+<xs:element name="actualizarOficinaResponse" type="tns:actualizarOficinaResponse"/>
+
+<xs:element name="cambiarEstadoOficina" type="tns:cambiarEstadoOficina"/>
+
+<xs:element name="cambiarEstadoOficinaResponse" type="tns:cambiarEstadoOficinaResponse"/>
+
+<xs:element name="listarCiudades" type="tns:listarCiudades"/>
+
+<xs:element name="listarCiudadesResponse" type="tns:listarCiudadesResponse"/>
+
+<xs:element name="listarOficinas" type="tns:listarOficinas"/>
+
+<xs:element name="listarOficinasActivas" type="tns:listarOficinasActivas"/>
+
+<xs:element name="listarOficinasActivasResponse" type="tns:listarOficinasActivasResponse"/>
+
+<xs:element name="listarOficinasResponse" type="tns:listarOficinasResponse"/>
+
+<xs:element name="registrarOficina" type="tns:registrarOficina"/>
+
+<xs:element name="registrarOficinaResponse" type="tns:registrarOficinaResponse"/>
+
+<xs:complexType name="listarCiudades">
+<xs:sequence/>
+</xs:complexType>
+
+<xs:complexType name="listarCiudadesResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:ciudadResponseDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="ciudadResponseDTO">
+<xs:complexContent>
+<xs:extension base="tns:responseDTO">
+<xs:sequence>
+<xs:element name="ciudades" type="tns:ciudadDTO" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
+<xs:element name="oficinas" type="tns:oficinaDTO" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
+<xs:element name="oficina" type="tns:oficinaDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:extension>
+</xs:complexContent>
+</xs:complexType>
+
+<xs:complexType name="responseDTO">
+<xs:sequence>
+<xs:element name="estado" type="tns:estadosEnum" minOccurs="0"/>
+<xs:element name="mensaje" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="ciudadDTO">
+<xs:sequence>
+<xs:element name="codigo" type="xs:string" minOccurs="0"/>
+<xs:element name="nombre" type="xs:string" minOccurs="0"/>
+<xs:element name="provincia" type="xs:string" minOccurs="0"/>
+<xs:element name="pais" type="xs:string" minOccurs="0"/>
+<xs:element name="latitud" type="xs:decimal" minOccurs="0"/>
+<xs:element name="longitud" type="xs:decimal" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="oficinaDTO">
+<xs:sequence>
+<xs:element name="idOficina" type="xs:int"/>
+<xs:element name="nombre" type="xs:string" minOccurs="0"/>
+<xs:element name="direccion" type="xs:string" minOccurs="0"/>
+<xs:element name="ciudad" type="xs:string" minOccurs="0"/>
+<xs:element name="tipo" type="xs:string" minOccurs="0"/>
+<xs:element name="horario" type="xs:string" minOccurs="0"/>
+<xs:element name="telefono" type="xs:string" minOccurs="0"/>
+<xs:element name="estado" type="xs:string" minOccurs="0"/>
+<xs:element name="latitud" type="xs:decimal" minOccurs="0"/>
+<xs:element name="longitud" type="xs:decimal" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="registrarOficina">
+<xs:sequence>
+<xs:element name="token" type="xs:string" minOccurs="0"/>
+<xs:element name="oficina" type="tns:oficinaDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="registrarOficinaResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:ciudadResponseDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="cambiarEstadoOficina">
+<xs:sequence>
+<xs:element name="token" type="xs:string" minOccurs="0"/>
+<xs:element name="idOficina" type="xs:int"/>
+<xs:element name="estado" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="cambiarEstadoOficinaResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:ciudadResponseDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="listarOficinasActivas">
+<xs:sequence/>
+</xs:complexType>
+
+<xs:complexType name="listarOficinasActivasResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:ciudadResponseDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="listarOficinas">
+<xs:sequence>
+<xs:element name="token" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="listarOficinasResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:ciudadResponseDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="actualizarOficina">
+<xs:sequence>
+<xs:element name="token" type="xs:string" minOccurs="0"/>
+<xs:element name="oficina" type="tns:oficinaDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="actualizarOficinaResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:ciudadResponseDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:simpleType name="estadosEnum">
+<xs:restriction base="xs:string">
+<xs:enumeration value="OK"/>
+<xs:enumeration value="ERROR"/>
+</xs:restriction>
+</xs:simpleType>
+</xs:schema>

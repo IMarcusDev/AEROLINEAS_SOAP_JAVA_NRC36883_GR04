@@ -62,6 +62,9 @@
 <xs:element name="valor" type="xs:decimal" minOccurs="0"/>
 <xs:element name="capacidad" type="xs:int"/>
 <xs:element name="situacion" type="xs:string" minOccurs="0"/>
+<xs:element name="modeloAvion" type="xs:string" minOccurs="0"/>
+<xs:element name="asientosLibres" type="xs:int"/>
+<xs:element name="duracionMinutos" type="xs:long"/>
 </xs:sequence>
 </xs:complexType>
 
@@ -134,6 +137,12 @@
 <xs:element name="codigo" type="xs:string" minOccurs="0"/>
 <xs:element name="clase" type="xs:string" minOccurs="0"/>
 <xs:element name="ocupado" type="xs:boolean"/>
+<xs:element name="estado" type="xs:string" minOccurs="0"/>
+<xs:element name="fila" type="xs:int"/>
+<xs:element name="letra" type="xs:string" minOccurs="0"/>
+<xs:element name="salidaEmergencia" type="xs:boolean"/>
+<xs:element name="ventana" type="xs:boolean"/>
+<xs:element name="numeroPasajero" type="xs:int" minOccurs="0"/>
 </xs:sequence>
 </xs:complexType>
 

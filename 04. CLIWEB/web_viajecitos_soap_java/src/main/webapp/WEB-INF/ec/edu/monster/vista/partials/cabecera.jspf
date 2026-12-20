@@ -19,7 +19,8 @@
             <a href="${ctx}/oficinas">Oficinas</a>
             <a href="${ctx}/verificar-boleto">Verificar boleto</a>
             <a href="${ctx}/conversion">Monedas</a>
-            <c:if test="${sessionScope.rol eq 'CLIENTE'}"><a href="${ctx}/compras">Mis compras</a></c:if>
+            <c:if test="${sessionScope.rol eq 'CLIENTE'}"><a href="${ctx}/compras">Mis viajes</a></c:if>
+            <c:if test="${sessionScope.rol eq 'CLIENTE' and not empty sessionScope.aplicacionWeb.carrito.carrito}"><a href="${ctx}/carrito">Mi reserva</a></c:if>
             <c:if test="${sessionScope.rol eq 'EMPLEADO'}"><a href="${ctx}/admin-oficinas">Administrar oficinas</a></c:if>
         </nav>
         <c:choose>

@@ -10,30 +10,30 @@
 <message name="loginResponse">
 <part name="parameters" element="tns:loginResponse"/>
 </message>
-<message name="logout">
-<part name="parameters" element="tns:logout"/>
-</message>
-<message name="logoutResponse">
-<part name="parameters" element="tns:logoutResponse"/>
-</message>
 <message name="registrarCliente">
 <part name="parameters" element="tns:registrarCliente"/>
 </message>
 <message name="registrarClienteResponse">
 <part name="parameters" element="tns:registrarClienteResponse"/>
 </message>
+<message name="logout">
+<part name="parameters" element="tns:logout"/>
+</message>
+<message name="logoutResponse">
+<part name="parameters" element="tns:logoutResponse"/>
+</message>
 <portType name="LoginWebService">
 <operation name="login">
 <input wsam:Action="http://ws.condor.monster.edu.ec/LoginWebService/loginRequest" message="tns:login"/>
 <output wsam:Action="http://ws.condor.monster.edu.ec/LoginWebService/loginResponse" message="tns:loginResponse"/>
 </operation>
-<operation name="logout">
-<input wsam:Action="http://ws.condor.monster.edu.ec/LoginWebService/logoutRequest" message="tns:logout"/>
-<output wsam:Action="http://ws.condor.monster.edu.ec/LoginWebService/logoutResponse" message="tns:logoutResponse"/>
-</operation>
 <operation name="registrarCliente">
 <input wsam:Action="http://ws.condor.monster.edu.ec/LoginWebService/registrarClienteRequest" message="tns:registrarCliente"/>
 <output wsam:Action="http://ws.condor.monster.edu.ec/LoginWebService/registrarClienteResponse" message="tns:registrarClienteResponse"/>
+</operation>
+<operation name="logout">
+<input wsam:Action="http://ws.condor.monster.edu.ec/LoginWebService/logoutRequest" message="tns:logout"/>
+<output wsam:Action="http://ws.condor.monster.edu.ec/LoginWebService/logoutResponse" message="tns:logoutResponse"/>
 </operation>
 </portType>
 <binding name="LoginWebServicePortBinding" type="tns:LoginWebService">
@@ -47,7 +47,7 @@
 <soap:body use="literal"/>
 </output>
 </operation>
-<operation name="logout">
+<operation name="registrarCliente">
 <soap:operation soapAction=""/>
 <input>
 <soap:body use="literal"/>
@@ -56,7 +56,7 @@
 <soap:body use="literal"/>
 </output>
 </operation>
-<operation name="registrarCliente">
+<operation name="logout">
 <soap:operation soapAction=""/>
 <input>
 <soap:body use="literal"/>

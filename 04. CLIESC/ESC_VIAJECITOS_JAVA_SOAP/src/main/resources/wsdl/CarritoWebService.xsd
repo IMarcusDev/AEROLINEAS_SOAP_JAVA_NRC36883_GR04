@@ -1,0 +1,447 @@
+<?xml version='1.0' encoding='UTF-8'?><xs:schema xmlns:tns="http://ws.condor.monster.edu.ec/" xmlns:xs="http://www.w3.org/2001/XMLSchema" version="1.0" targetNamespace="http://ws.condor.monster.edu.ec/">
+
+<xs:element name="agregarTramo" type="tns:agregarTramo"/>
+
+<xs:element name="agregarTramoResponse" type="tns:agregarTramoResponse"/>
+
+<xs:element name="asignarAsientos" type="tns:asignarAsientos"/>
+
+<xs:element name="asignarAsientosResponse" type="tns:asignarAsientosResponse"/>
+
+<xs:element name="cancelarCarrito" type="tns:cancelarCarrito"/>
+
+<xs:element name="cancelarCarritoResponse" type="tns:cancelarCarritoResponse"/>
+
+<xs:element name="consultarCarrito" type="tns:consultarCarrito"/>
+
+<xs:element name="consultarCarritoResponse" type="tns:consultarCarritoResponse"/>
+
+<xs:element name="crearCarrito" type="tns:crearCarrito"/>
+
+<xs:element name="crearCarritoResponse" type="tns:crearCarritoResponse"/>
+
+<xs:element name="extenderRetencion" type="tns:extenderRetencion"/>
+
+<xs:element name="extenderRetencionResponse" type="tns:extenderRetencionResponse"/>
+
+<xs:element name="listarAsientosCarrito" type="tns:listarAsientosCarrito"/>
+
+<xs:element name="listarAsientosCarritoResponse" type="tns:listarAsientosCarritoResponse"/>
+
+<xs:element name="pagarCarrito" type="tns:pagarCarrito"/>
+
+<xs:element name="pagarCarritoResponse" type="tns:pagarCarritoResponse"/>
+
+<xs:element name="quitarTramo" type="tns:quitarTramo"/>
+
+<xs:element name="quitarTramoResponse" type="tns:quitarTramoResponse"/>
+
+<xs:element name="registrarPasajeros" type="tns:registrarPasajeros"/>
+
+<xs:element name="registrarPasajerosResponse" type="tns:registrarPasajerosResponse"/>
+
+<xs:element name="sugerirAsientos" type="tns:sugerirAsientos"/>
+
+<xs:element name="sugerirAsientosResponse" type="tns:sugerirAsientosResponse"/>
+
+<xs:complexType name="asignarAsientos">
+<xs:sequence>
+<xs:element name="token" type="xs:string" minOccurs="0"/>
+<xs:element name="idCarrito" type="xs:string" minOccurs="0"/>
+<xs:element name="idVuelo" type="xs:int"/>
+<xs:element name="asignaciones" type="tns:asignacionAsientoDTO" minOccurs="0" maxOccurs="unbounded"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="asignacionAsientoDTO">
+<xs:sequence>
+<xs:element name="numeroPasajero" type="xs:int"/>
+<xs:element name="codigoAsiento" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="asignarAsientosResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:carritoResponseDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="carritoResponseDTO">
+<xs:complexContent>
+<xs:extension base="tns:responseDTO">
+<xs:sequence>
+<xs:element name="carrito" type="tns:carritoDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:extension>
+</xs:complexContent>
+</xs:complexType>
+
+<xs:complexType name="responseDTO">
+<xs:sequence>
+<xs:element name="estado" type="tns:estadosEnum" minOccurs="0"/>
+<xs:element name="mensaje" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="carritoDTO">
+<xs:sequence>
+<xs:element name="idCarrito" type="xs:string" minOccurs="0"/>
+<xs:element name="estado" type="xs:string" minOccurs="0"/>
+<xs:element name="creado" type="xs:string" minOccurs="0"/>
+<xs:element name="vence" type="xs:string" minOccurs="0"/>
+<xs:element name="ahora" type="xs:string" minOccurs="0"/>
+<xs:element name="segundosRestantes" type="xs:long"/>
+<xs:element name="extendido" type="xs:boolean"/>
+<xs:element name="tramos" type="tns:tramoDTO" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
+<xs:element name="pasajeros" type="tns:pasajeroDTO" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
+<xs:element name="titular" type="xs:string" minOccurs="0"/>
+<xs:element name="asientosNecesarios" type="xs:int"/>
+<xs:element name="lineas" type="tns:detalleFacturaDTO" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
+<xs:element name="subtotal" type="xs:decimal" minOccurs="0"/>
+<xs:element name="iva" type="xs:decimal" minOccurs="0"/>
+<xs:element name="total" type="xs:decimal" minOccurs="0"/>
+<xs:element name="listoParaPagar" type="xs:boolean"/>
+<xs:element name="aviso" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="tramoDTO">
+<xs:sequence>
+<xs:element name="orden" type="xs:int"/>
+<xs:element name="vuelo" type="tns:vueloDTO" minOccurs="0"/>
+<xs:element name="asignaciones" type="tns:asignacionAsientoDTO" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="vueloDTO">
+<xs:sequence>
+<xs:element name="idVuelo" type="xs:int"/>
+<xs:element name="numeroVuelo" type="xs:string" minOccurs="0"/>
+<xs:element name="ciudadOrigen" type="xs:string" minOccurs="0"/>
+<xs:element name="ciudadDestino" type="xs:string" minOccurs="0"/>
+<xs:element name="horaSalida" type="xs:string" minOccurs="0"/>
+<xs:element name="horaLlegada" type="xs:string" minOccurs="0"/>
+<xs:element name="valor" type="xs:decimal" minOccurs="0"/>
+<xs:element name="capacidad" type="xs:int"/>
+<xs:element name="situacion" type="xs:string" minOccurs="0"/>
+<xs:element name="modeloAvion" type="xs:string" minOccurs="0"/>
+<xs:element name="asientosLibres" type="xs:int"/>
+<xs:element name="duracionMinutos" type="xs:long"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="pasajeroDTO">
+<xs:sequence>
+<xs:element name="numero" type="xs:int"/>
+<xs:element name="nombres" type="xs:string" minOccurs="0"/>
+<xs:element name="tipoDocumento" type="xs:string" minOccurs="0"/>
+<xs:element name="numeroDocumento" type="xs:string" minOccurs="0"/>
+<xs:element name="fechaNacimiento" type="xs:string" minOccurs="0"/>
+<xs:element name="tipoPasajero" type="xs:string" minOccurs="0"/>
+<xs:element name="acompanante" type="xs:int" minOccurs="0"/>
+<xs:element name="esTitular" type="xs:boolean"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="detalleFacturaDTO">
+<xs:sequence>
+<xs:element name="linea" type="xs:int"/>
+<xs:element name="numeroPasajero" type="xs:int"/>
+<xs:element name="pasajero" type="xs:string" minOccurs="0"/>
+<xs:element name="tipoPasajero" type="xs:string" minOccurs="0"/>
+<xs:element name="idVuelo" type="xs:int"/>
+<xs:element name="numeroVuelo" type="xs:string" minOccurs="0"/>
+<xs:element name="ciudadOrigen" type="xs:string" minOccurs="0"/>
+<xs:element name="ciudadDestino" type="xs:string" minOccurs="0"/>
+<xs:element name="asiento" type="xs:string" minOccurs="0"/>
+<xs:element name="clase" type="xs:string" minOccurs="0"/>
+<xs:element name="tarifaBase" type="xs:decimal" minOccurs="0"/>
+<xs:element name="descuento" type="xs:decimal" minOccurs="0"/>
+<xs:element name="recargo" type="xs:decimal" minOccurs="0"/>
+<xs:element name="subtotal" type="xs:decimal" minOccurs="0"/>
+<xs:element name="idBoleto" type="xs:long"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="registrarPasajeros">
+<xs:sequence>
+<xs:element name="token" type="xs:string" minOccurs="0"/>
+<xs:element name="idCarrito" type="xs:string" minOccurs="0"/>
+<xs:element name="pasajeros" type="tns:pasajeroDTO" minOccurs="0" maxOccurs="unbounded"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="registrarPasajerosResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:carritoResponseDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="quitarTramo">
+<xs:sequence>
+<xs:element name="token" type="xs:string" minOccurs="0"/>
+<xs:element name="idCarrito" type="xs:string" minOccurs="0"/>
+<xs:element name="idVuelo" type="xs:int"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="quitarTramoResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:carritoResponseDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="listarAsientosCarrito">
+<xs:sequence>
+<xs:element name="token" type="xs:string" minOccurs="0"/>
+<xs:element name="idCarrito" type="xs:string" minOccurs="0"/>
+<xs:element name="idVuelo" type="xs:int"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="listarAsientosCarritoResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:mapaAsientosResponseDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="mapaAsientosResponseDTO">
+<xs:complexContent>
+<xs:extension base="tns:responseDTO">
+<xs:sequence>
+<xs:element name="mapa" type="tns:mapaAvionDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:extension>
+</xs:complexContent>
+</xs:complexType>
+
+<xs:complexType name="mapaAvionDTO">
+<xs:sequence>
+<xs:element name="idVuelo" type="xs:int"/>
+<xs:element name="modelo" type="xs:string" minOccurs="0"/>
+<xs:element name="filas" type="xs:int"/>
+<xs:element name="letras" type="xs:string" minOccurs="0"/>
+<xs:element name="pasilloDespuesDe" type="xs:string" minOccurs="0"/>
+<xs:element name="filaAlaInicio" type="xs:int"/>
+<xs:element name="filaAlaFin" type="xs:int"/>
+<xs:element name="filasEmergencia" type="xs:int" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
+<xs:element name="filasPreferentes" type="xs:int"/>
+<xs:element name="recargoPreferente" type="xs:decimal" minOccurs="0"/>
+<xs:element name="asientos" type="tns:asientoDTO" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="asientoDTO">
+<xs:sequence>
+<xs:element name="codigo" type="xs:string" minOccurs="0"/>
+<xs:element name="clase" type="xs:string" minOccurs="0"/>
+<xs:element name="ocupado" type="xs:boolean"/>
+<xs:element name="estado" type="xs:string" minOccurs="0"/>
+<xs:element name="fila" type="xs:int"/>
+<xs:element name="letra" type="xs:string" minOccurs="0"/>
+<xs:element name="salidaEmergencia" type="xs:boolean"/>
+<xs:element name="ventana" type="xs:boolean"/>
+<xs:element name="numeroPasajero" type="xs:int" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="extenderRetencion">
+<xs:sequence>
+<xs:element name="token" type="xs:string" minOccurs="0"/>
+<xs:element name="idCarrito" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="extenderRetencionResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:carritoResponseDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="crearCarrito">
+<xs:sequence>
+<xs:element name="token" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="crearCarritoResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:carritoResponseDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="sugerirAsientos">
+<xs:sequence>
+<xs:element name="token" type="xs:string" minOccurs="0"/>
+<xs:element name="idCarrito" type="xs:string" minOccurs="0"/>
+<xs:element name="idVuelo" type="xs:int"/>
+<xs:element name="incluirPreferente" type="xs:boolean"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="sugerirAsientosResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:sugerenciaResponseDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="sugerenciaResponseDTO">
+<xs:complexContent>
+<xs:extension base="tns:responseDTO">
+<xs:sequence>
+<xs:element name="sugerencia" type="tns:sugerenciaDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:extension>
+</xs:complexContent>
+</xs:complexType>
+
+<xs:complexType name="sugerenciaDTO">
+<xs:sequence>
+<xs:element name="asignaciones" type="tns:asignacionAsientoDTO" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
+<xs:element name="juntos" type="xs:boolean"/>
+<xs:element name="aviso" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="consultarCarrito">
+<xs:sequence>
+<xs:element name="token" type="xs:string" minOccurs="0"/>
+<xs:element name="idCarrito" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="consultarCarritoResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:carritoResponseDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="pagarCarrito">
+<xs:sequence>
+<xs:element name="token" type="xs:string" minOccurs="0"/>
+<xs:element name="idCarrito" type="xs:string" minOccurs="0"/>
+<xs:element name="formaPago" type="xs:string" minOccurs="0"/>
+<xs:element name="plazoMeses" type="xs:int"/>
+<xs:element name="monedaReferencia" type="xs:string" minOccurs="0"/>
+<xs:element name="claveIdempotencia" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="pagarCarritoResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:compraResponseDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="compraResponseDTO">
+<xs:complexContent>
+<xs:extension base="tns:responseDTO">
+<xs:sequence>
+<xs:element name="factura" type="tns:facturaDTO" minOccurs="0"/>
+<xs:element name="facturas" type="tns:facturaDTO" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
+<xs:element name="boleto" type="tns:boletoDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:extension>
+</xs:complexContent>
+</xs:complexType>
+
+<xs:complexType name="facturaDTO">
+<xs:sequence>
+<xs:element name="numeroFactura" type="xs:long"/>
+<xs:element name="idBoleto" type="xs:long"/>
+<xs:element name="idCredito" type="xs:long"/>
+<xs:element name="idVuelo" type="xs:int"/>
+<xs:element name="plazoMeses" type="xs:int"/>
+<xs:element name="pasajero" type="xs:string" minOccurs="0"/>
+<xs:element name="correo" type="xs:string" minOccurs="0"/>
+<xs:element name="numeroVuelo" type="xs:string" minOccurs="0"/>
+<xs:element name="ciudadOrigen" type="xs:string" minOccurs="0"/>
+<xs:element name="ciudadDestino" type="xs:string" minOccurs="0"/>
+<xs:element name="horaSalida" type="xs:string" minOccurs="0"/>
+<xs:element name="asiento" type="xs:string" minOccurs="0"/>
+<xs:element name="fecha" type="xs:string" minOccurs="0"/>
+<xs:element name="formaPago" type="xs:string" minOccurs="0"/>
+<xs:element name="monedaReferencia" type="xs:string" minOccurs="0"/>
+<xs:element name="codigoQr" type="xs:string" minOccurs="0"/>
+<xs:element name="qrPng" type="xs:base64Binary" minOccurs="0"/>
+<xs:element name="subtotal" type="xs:decimal" minOccurs="0"/>
+<xs:element name="iva" type="xs:decimal" minOccurs="0"/>
+<xs:element name="total" type="xs:decimal" minOccurs="0"/>
+<xs:element name="tasa" type="xs:decimal" minOccurs="0"/>
+<xs:element name="totalReferencia" type="xs:decimal" minOccurs="0"/>
+<xs:element name="valorCuota" type="xs:decimal" minOccurs="0"/>
+<xs:element name="cuotas" type="tns:cuotaDTO" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
+<xs:element name="codigoReserva" type="xs:string" minOccurs="0"/>
+<xs:element name="detalle" type="tns:detalleFacturaDTO" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
+<xs:element name="boletos" type="tns:boletoDTO" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="cuotaDTO">
+<xs:sequence>
+<xs:element name="numeroCuota" type="xs:int"/>
+<xs:element name="fechaPago" type="xs:string" minOccurs="0"/>
+<xs:element name="cuota" type="xs:decimal" minOccurs="0"/>
+<xs:element name="interes" type="xs:decimal" minOccurs="0"/>
+<xs:element name="capital" type="xs:decimal" minOccurs="0"/>
+<xs:element name="saldo" type="xs:decimal" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="boletoDTO">
+<xs:sequence>
+<xs:element name="idBoleto" type="xs:long"/>
+<xs:element name="pasajero" type="xs:string" minOccurs="0"/>
+<xs:element name="numeroVuelo" type="xs:string" minOccurs="0"/>
+<xs:element name="ciudadOrigen" type="xs:string" minOccurs="0"/>
+<xs:element name="ciudadDestino" type="xs:string" minOccurs="0"/>
+<xs:element name="horaSalida" type="xs:string" minOccurs="0"/>
+<xs:element name="asiento" type="xs:string" minOccurs="0"/>
+<xs:element name="estado" type="xs:string" minOccurs="0"/>
+<xs:element name="codigoReserva" type="xs:string" minOccurs="0"/>
+<xs:element name="tipoPasajero" type="xs:string" minOccurs="0"/>
+<xs:element name="esInfante" type="xs:boolean"/>
+<xs:element name="acompanante" type="xs:string" minOccurs="0"/>
+<xs:element name="codigoQr" type="xs:string" minOccurs="0"/>
+<xs:element name="qrPng" type="xs:base64Binary" minOccurs="0"/>
+<xs:element name="idVuelo" type="xs:int"/>
+<xs:element name="horaLlegada" type="xs:string" minOccurs="0"/>
+<xs:element name="clase" type="xs:string" minOccurs="0"/>
+<xs:element name="grupoAbordaje" type="xs:int"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="cancelarCarrito">
+<xs:sequence>
+<xs:element name="token" type="xs:string" minOccurs="0"/>
+<xs:element name="idCarrito" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="cancelarCarritoResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:carritoResponseDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="agregarTramo">
+<xs:sequence>
+<xs:element name="token" type="xs:string" minOccurs="0"/>
+<xs:element name="idCarrito" type="xs:string" minOccurs="0"/>
+<xs:element name="idVuelo" type="xs:int"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="agregarTramoResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:carritoResponseDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:simpleType name="estadosEnum">
+<xs:restriction base="xs:string">
+<xs:enumeration value="OK"/>
+<xs:enumeration value="ERROR"/>
+</xs:restriction>
+</xs:simpleType>
+</xs:schema>

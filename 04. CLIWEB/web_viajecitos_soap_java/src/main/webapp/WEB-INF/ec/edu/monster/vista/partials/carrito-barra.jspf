@@ -1,0 +1,37 @@
+<%@ page pageEncoding="UTF-8" %>
+<c:if test="${not empty aviso}"><p class="alerta" role="status"><c:out value="${aviso}"/></p></c:if>
+<c:if test="${not empty carrito and carrito.retieneAsientos()}">
+    <div class="panel barra-carrito ${enAviso ? 'alerta-tiempo' : ''}" id="cuenta-regresiva"
+         data-segundos="${segundosRestantes}" data-extendido="${carrito.extendido}">
+        <div>
+            <strong>Tu reserva vence en <span id="reloj-carrito"><c:out value="${tiempoTexto}"/></span></strong>
+            <span class="ayuda" id="mensaje-vencimiento" hidden>Su reserva venció y los asientos fueron liberados</span>
+        </div>
+        <div class="acciones">
+            <c:if test="${not carrito.extendido}">
+                <form method="post" action="${ctx}/carrito" data-envio id="form-extender" ${puedeExtender ? '' : 'hidden'}>
+                    <%@ include file="csrf.jspf" %>
+                    <input type="hidden" name="accion" value="extender">
+                    <input type="hidden" name="paso" value="${fn:escapeXml(paso)}">
+                    <c:if test="${not empty vueloActualId}"><input type="hidden" name="vuelo" value="${vueloActualId}"></c:if>
+                    <button type="submit" class="secundario" id="btn-extender">Extender</button>
+                </form>
+            </c:if>
+            <form method="post" action="${ctx}/carrito" data-envio>
+                <%@ include file="csrf.jspf" %>
+                <input type="hidden" name="accion" value="cancelar">
+                <button type="submit" class="secundario">Cancelar reserva</button>
+            </form>
+        </div>
+    </div>
+</c:if>
+<c:if test="${not empty carrito and not carrito.retieneAsientos()}">
+    <div class="panel barra-carrito">
+        <div><strong>Reserva abierta</strong> · La cuenta regresiva inicia al retener los asientos de un vuelo.</div>
+        <form method="post" action="${ctx}/carrito" data-envio>
+            <%@ include file="csrf.jspf" %>
+            <input type="hidden" name="accion" value="cancelar">
+            <button type="submit" class="secundario">Cancelar reserva</button>
+        </form>
+    </div>
+</c:if>

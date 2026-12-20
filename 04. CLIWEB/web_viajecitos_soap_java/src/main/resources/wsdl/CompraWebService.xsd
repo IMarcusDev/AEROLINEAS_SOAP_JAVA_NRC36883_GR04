@@ -8,6 +8,10 @@
 
 <xs:element name="consultarBoletoResponse" type="tns:consultarBoletoResponse"/>
 
+<xs:element name="consultarCompra" type="tns:consultarCompra"/>
+
+<xs:element name="consultarCompraResponse" type="tns:consultarCompraResponse"/>
+
 <xs:element name="consultarFactura" type="tns:consultarFactura"/>
 
 <xs:element name="consultarFacturaResponse" type="tns:consultarFacturaResponse"/>
@@ -73,6 +77,9 @@
 <xs:element name="totalReferencia" type="xs:decimal" minOccurs="0"/>
 <xs:element name="valorCuota" type="xs:decimal" minOccurs="0"/>
 <xs:element name="cuotas" type="tns:cuotaDTO" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
+<xs:element name="codigoReserva" type="xs:string" minOccurs="0"/>
+<xs:element name="detalle" type="tns:detalleFacturaDTO" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
+<xs:element name="boletos" type="tns:boletoDTO" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
 </xs:sequence>
 </xs:complexType>
 
@@ -87,6 +94,26 @@
 </xs:sequence>
 </xs:complexType>
 
+<xs:complexType name="detalleFacturaDTO">
+<xs:sequence>
+<xs:element name="linea" type="xs:int"/>
+<xs:element name="numeroPasajero" type="xs:int"/>
+<xs:element name="pasajero" type="xs:string" minOccurs="0"/>
+<xs:element name="tipoPasajero" type="xs:string" minOccurs="0"/>
+<xs:element name="idVuelo" type="xs:int"/>
+<xs:element name="numeroVuelo" type="xs:string" minOccurs="0"/>
+<xs:element name="ciudadOrigen" type="xs:string" minOccurs="0"/>
+<xs:element name="ciudadDestino" type="xs:string" minOccurs="0"/>
+<xs:element name="asiento" type="xs:string" minOccurs="0"/>
+<xs:element name="clase" type="xs:string" minOccurs="0"/>
+<xs:element name="tarifaBase" type="xs:decimal" minOccurs="0"/>
+<xs:element name="descuento" type="xs:decimal" minOccurs="0"/>
+<xs:element name="recargo" type="xs:decimal" minOccurs="0"/>
+<xs:element name="subtotal" type="xs:decimal" minOccurs="0"/>
+<xs:element name="idBoleto" type="xs:long"/>
+</xs:sequence>
+</xs:complexType>
+
 <xs:complexType name="boletoDTO">
 <xs:sequence>
 <xs:element name="idBoleto" type="xs:long"/>
@@ -97,6 +124,16 @@
 <xs:element name="horaSalida" type="xs:string" minOccurs="0"/>
 <xs:element name="asiento" type="xs:string" minOccurs="0"/>
 <xs:element name="estado" type="xs:string" minOccurs="0"/>
+<xs:element name="codigoReserva" type="xs:string" minOccurs="0"/>
+<xs:element name="tipoPasajero" type="xs:string" minOccurs="0"/>
+<xs:element name="esInfante" type="xs:boolean"/>
+<xs:element name="acompanante" type="xs:string" minOccurs="0"/>
+<xs:element name="codigoQr" type="xs:string" minOccurs="0"/>
+<xs:element name="qrPng" type="xs:base64Binary" minOccurs="0"/>
+<xs:element name="idVuelo" type="xs:int"/>
+<xs:element name="horaLlegada" type="xs:string" minOccurs="0"/>
+<xs:element name="clase" type="xs:string" minOccurs="0"/>
+<xs:element name="grupoAbordaje" type="xs:int"/>
 </xs:sequence>
 </xs:complexType>
 
@@ -108,6 +145,19 @@
 </xs:complexType>
 
 <xs:complexType name="consultarFacturaResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:compraResponseDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="consultarCompra">
+<xs:sequence>
+<xs:element name="token" type="xs:string" minOccurs="0"/>
+<xs:element name="codigoReserva" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="consultarCompraResponse">
 <xs:sequence>
 <xs:element name="return" type="tns:compraResponseDTO" minOccurs="0"/>
 </xs:sequence>

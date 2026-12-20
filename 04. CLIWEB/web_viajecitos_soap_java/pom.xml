@@ -31,6 +31,14 @@
             <version>5.11.4</version>
             <scope>test</scope>
         </dependency>
+        <!-- revisado y aprobado por Marcos Escobar: Payara trae Metro en tiempo de ejecución; las pruebas de los
+             repositorios necesitan el mismo JAX-WS fuera del servidor, por eso solo va en el alcance test. -->
+        <dependency>
+            <groupId>org.glassfish.metro</groupId>
+            <artifactId>webservices-rt</artifactId>
+            <version>4.0.6</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -60,11 +68,17 @@
             <plugin>
                 <groupId>com.sun.xml.ws</groupId>
                 <artifactId>jaxws-maven-plugin</artifactId>
-                <version>4.0.3</version>
+                <version>4.0.4</version>
+                <!-- revisado y aprobado por Marcos Escobar: los siete servicios comparten el espacio de nombres y
+                     los DTO, por eso van al mismo paquete, como en el escritorio: un solo VueloDTO y un solo FacturaDTO. -->
                 <configuration>
                     <wsdlDirectory>${project.basedir}/src/main/resources/wsdl</wsdlDirectory>
+                    <packageName>ec.edu.monster.ws</packageName>
                     <xnocompile>true</xnocompile>
                     <keep>true</keep>
+                    <vmArgs>
+                        <vmArg>-Djavax.xml.accessExternalSchema=all</vmArg>
+                    </vmArgs>
                 </configuration>
                 <executions>
                     <execution>
@@ -72,7 +86,6 @@
                         <goals><goal>wsimport</goal></goals>
                         <configuration>
                             <wsdlFiles><wsdlFile>LoginWebService.wsdl</wsdlFile></wsdlFiles>
-                            <packageName>ec.edu.monster.ws.login</packageName>
                             <wsdlLocation>/wsdl/LoginWebService.wsdl</wsdlLocation>
                             <staleFile>${project.build.directory}/jaxws/stale/login.stale</staleFile>
                         </configuration>
@@ -82,7 +95,6 @@
                         <goals><goal>wsimport</goal></goals>
                         <configuration>
                             <wsdlFiles><wsdlFile>VueloWebService.wsdl</wsdlFile></wsdlFiles>
-                            <packageName>ec.edu.monster.ws.vuelo</packageName>
                             <wsdlLocation>/wsdl/VueloWebService.wsdl</wsdlLocation>
                             <staleFile>${project.build.directory}/jaxws/stale/vuelo.stale</staleFile>
                         </configuration>
@@ -92,7 +104,6 @@
                         <goals><goal>wsimport</goal></goals>
                         <configuration>
                             <wsdlFiles><wsdlFile>CompraWebService.wsdl</wsdlFile></wsdlFiles>
-                            <packageName>ec.edu.monster.ws.compra</packageName>
                             <wsdlLocation>/wsdl/CompraWebService.wsdl</wsdlLocation>
                             <staleFile>${project.build.directory}/jaxws/stale/compra.stale</staleFile>
                         </configuration>
@@ -102,7 +113,6 @@
                         <goals><goal>wsimport</goal></goals>
                         <configuration>
                             <wsdlFiles><wsdlFile>CreditoWebService.wsdl</wsdlFile></wsdlFiles>
-                            <packageName>ec.edu.monster.ws.credito</packageName>
                             <wsdlLocation>/wsdl/CreditoWebService.wsdl</wsdlLocation>
                             <staleFile>${project.build.directory}/jaxws/stale/credito.stale</staleFile>
                         </configuration>
@@ -112,7 +122,6 @@
                         <goals><goal>wsimport</goal></goals>
                         <configuration>
                             <wsdlFiles><wsdlFile>CiudadWebService.wsdl</wsdlFile></wsdlFiles>
-                            <packageName>ec.edu.monster.ws.ciudad</packageName>
                             <wsdlLocation>/wsdl/CiudadWebService.wsdl</wsdlLocation>
                             <staleFile>${project.build.directory}/jaxws/stale/ciudad.stale</staleFile>
                         </configuration>
@@ -122,9 +131,17 @@
                         <goals><goal>wsimport</goal></goals>
                         <configuration>
                             <wsdlFiles><wsdlFile>ConversionWebService.wsdl</wsdlFile></wsdlFiles>
-                            <packageName>ec.edu.monster.ws.conversion</packageName>
                             <wsdlLocation>/wsdl/ConversionWebService.wsdl</wsdlLocation>
                             <staleFile>${project.build.directory}/jaxws/stale/conversion.stale</staleFile>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>carrito-ws</id>
+                        <goals><goal>wsimport</goal></goals>
+                        <configuration>
+                            <wsdlFiles><wsdlFile>CarritoWebService.wsdl</wsdlFile></wsdlFiles>
+                            <wsdlLocation>/wsdl/CarritoWebService.wsdl</wsdlLocation>
+                            <staleFile>${project.build.directory}/jaxws/stale/carrito.stale</staleFile>
                         </configuration>
                     </execution>
                 </executions>
