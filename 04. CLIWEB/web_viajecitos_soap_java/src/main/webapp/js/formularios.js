@@ -6,8 +6,10 @@ document.querySelectorAll("form[data-envio]").forEach(formulario => {
         }
         formulario.dataset.enviando = "1";
         if (evento.submitter) {
-            evento.submitter.dataset.bloqueado = "1";
-            evento.submitter.disabled = true;
+            const boton = evento.submitter;
+            boton.dataset.bloqueado = "1";
+            // revisado y aprobado por Marcos Escobar: pospone disabled para que el navegador envíe name=value del botón
+            window.setTimeout(() => { boton.disabled = true; }, 0);
         }
     });
 });
@@ -19,6 +21,22 @@ window.addEventListener("pageshow", () => {
         delete boton.dataset.bloqueado;
     });
 });
+
+const campoRegreso = document.getElementById("campo-regreso");
+const radiosTipo = document.querySelectorAll('input[name="tipo"]');
+if (campoRegreso && radiosTipo.length > 0) {
+    const inputRegreso = campoRegreso.querySelector("input");
+    const actualizarTipo = () => {
+        const seleccionado = document.querySelector('input[name="tipo"]:checked');
+        const idaVuelta = seleccionado && seleccionado.value === "IDA_VUELTA";
+        campoRegreso.hidden = !idaVuelta;
+        if (inputRegreso) {
+            inputRegreso.disabled = !idaVuelta;
+        }
+    };
+    radiosTipo.forEach(radio => radio.addEventListener("change", actualizarTipo));
+    actualizarTipo();
+}
 
 const formaPago = document.getElementById("forma-pago");
 if (formaPago) {
