@@ -116,6 +116,18 @@
 </xs:sequence>
 </xs:complexType>
 
+<xs:complexType name="listarOficinas">
+<xs:sequence>
+<xs:element name="token" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="listarOficinasResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:ciudadResponseDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
 <xs:complexType name="actualizarOficina">
 <xs:sequence>
 <xs:element name="token" type="xs:string" minOccurs="0"/>
@@ -124,18 +136,6 @@
 </xs:complexType>
 
 <xs:complexType name="actualizarOficinaResponse">
-<xs:sequence>
-<xs:element name="return" type="tns:ciudadResponseDTO" minOccurs="0"/>
-</xs:sequence>
-</xs:complexType>
-
-<xs:complexType name="listarOficinas">
-<xs:sequence>
-<xs:element name="token" type="xs:string" minOccurs="0"/>
-</xs:sequence>
-</xs:complexType>
-
-<xs:complexType name="listarOficinasResponse">
 <xs:sequence>
 <xs:element name="return" type="tns:ciudadResponseDTO" minOccurs="0"/>
 </xs:sequence>

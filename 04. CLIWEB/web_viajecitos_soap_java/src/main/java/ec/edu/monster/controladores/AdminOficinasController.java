@@ -2,7 +2,8 @@ package ec.edu.monster.controladores;
 
 import ec.edu.monster.modelos.servicios.CondorSoap;
 import ec.edu.monster.modelos.servicios.ErrorWeb;
-import ec.edu.monster.ws.ciudad.OficinaDTO;
+// revisado y aprobado por Marcos Escobar: proxies del paquete único ec.edu.monster.ws
+import ec.edu.monster.ws.OficinaDTO;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;

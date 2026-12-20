@@ -4,6 +4,24 @@
 <xsd:import namespace="http://ws.condor.monster.edu.ec/" schemaLocation="CompraWebService.xsd"/>
 </xsd:schema>
 </types>
+<message name="consultarBoleto">
+<part name="parameters" element="tns:consultarBoleto"/>
+</message>
+<message name="consultarBoletoResponse">
+<part name="parameters" element="tns:consultarBoletoResponse"/>
+</message>
+<message name="consultarCompra">
+<part name="parameters" element="tns:consultarCompra"/>
+</message>
+<message name="consultarCompraResponse">
+<part name="parameters" element="tns:consultarCompraResponse"/>
+</message>
+<message name="consultarFactura">
+<part name="parameters" element="tns:consultarFactura"/>
+</message>
+<message name="consultarFacturaResponse">
+<part name="parameters" element="tns:consultarFacturaResponse"/>
+</message>
 <message name="comprarBoleto">
 <part name="parameters" element="tns:comprarBoleto"/>
 </message>
@@ -16,19 +34,19 @@
 <message name="listarMisComprasResponse">
 <part name="parameters" element="tns:listarMisComprasResponse"/>
 </message>
-<message name="consultarFactura">
-<part name="parameters" element="tns:consultarFactura"/>
-</message>
-<message name="consultarFacturaResponse">
-<part name="parameters" element="tns:consultarFacturaResponse"/>
-</message>
-<message name="consultarBoleto">
-<part name="parameters" element="tns:consultarBoleto"/>
-</message>
-<message name="consultarBoletoResponse">
-<part name="parameters" element="tns:consultarBoletoResponse"/>
-</message>
 <portType name="CompraWebService">
+<operation name="consultarBoleto">
+<input wsam:Action="http://ws.condor.monster.edu.ec/CompraWebService/consultarBoletoRequest" message="tns:consultarBoleto"/>
+<output wsam:Action="http://ws.condor.monster.edu.ec/CompraWebService/consultarBoletoResponse" message="tns:consultarBoletoResponse"/>
+</operation>
+<operation name="consultarCompra">
+<input wsam:Action="http://ws.condor.monster.edu.ec/CompraWebService/consultarCompraRequest" message="tns:consultarCompra"/>
+<output wsam:Action="http://ws.condor.monster.edu.ec/CompraWebService/consultarCompraResponse" message="tns:consultarCompraResponse"/>
+</operation>
+<operation name="consultarFactura">
+<input wsam:Action="http://ws.condor.monster.edu.ec/CompraWebService/consultarFacturaRequest" message="tns:consultarFactura"/>
+<output wsam:Action="http://ws.condor.monster.edu.ec/CompraWebService/consultarFacturaResponse" message="tns:consultarFacturaResponse"/>
+</operation>
 <operation name="comprarBoleto">
 <input wsam:Action="http://ws.condor.monster.edu.ec/CompraWebService/comprarBoletoRequest" message="tns:comprarBoleto"/>
 <output wsam:Action="http://ws.condor.monster.edu.ec/CompraWebService/comprarBoletoResponse" message="tns:comprarBoletoResponse"/>
@@ -37,17 +55,36 @@
 <input wsam:Action="http://ws.condor.monster.edu.ec/CompraWebService/listarMisComprasRequest" message="tns:listarMisCompras"/>
 <output wsam:Action="http://ws.condor.monster.edu.ec/CompraWebService/listarMisComprasResponse" message="tns:listarMisComprasResponse"/>
 </operation>
-<operation name="consultarFactura">
-<input wsam:Action="http://ws.condor.monster.edu.ec/CompraWebService/consultarFacturaRequest" message="tns:consultarFactura"/>
-<output wsam:Action="http://ws.condor.monster.edu.ec/CompraWebService/consultarFacturaResponse" message="tns:consultarFacturaResponse"/>
-</operation>
-<operation name="consultarBoleto">
-<input wsam:Action="http://ws.condor.monster.edu.ec/CompraWebService/consultarBoletoRequest" message="tns:consultarBoleto"/>
-<output wsam:Action="http://ws.condor.monster.edu.ec/CompraWebService/consultarBoletoResponse" message="tns:consultarBoletoResponse"/>
-</operation>
 </portType>
 <binding name="CompraWebServicePortBinding" type="tns:CompraWebService">
 <soap:binding transport="http://schemas.xmlsoap.org/soap/http" style="document"/>
+<operation name="consultarBoleto">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="consultarCompra">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="consultarFactura">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
 <operation name="comprarBoleto">
 <soap:operation soapAction=""/>
 <input>
@@ -58,24 +95,6 @@
 </output>
 </operation>
 <operation name="listarMisCompras">
-<soap:operation soapAction=""/>
-<input>
-<soap:body use="literal"/>
-</input>
-<output>
-<soap:body use="literal"/>
-</output>
-</operation>
-<operation name="consultarFactura">
-<soap:operation soapAction=""/>
-<input>
-<soap:body use="literal"/>
-</input>
-<output>
-<soap:body use="literal"/>
-</output>
-</operation>
-<operation name="consultarBoleto">
 <soap:operation soapAction=""/>
 <input>
 <soap:body use="literal"/>

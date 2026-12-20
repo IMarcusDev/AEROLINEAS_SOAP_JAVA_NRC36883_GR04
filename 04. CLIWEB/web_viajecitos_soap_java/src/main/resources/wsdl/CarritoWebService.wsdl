@@ -1,0 +1,226 @@
+<?xml version='1.0' encoding='UTF-8'?><definitions xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd" xmlns:wsp="http://www.w3.org/ns/ws-policy" xmlns:wsp1_2="http://schemas.xmlsoap.org/ws/2004/09/policy" xmlns:wsam="http://www.w3.org/2007/05/addressing/metadata" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="http://ws.condor.monster.edu.ec/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://schemas.xmlsoap.org/wsdl/" targetNamespace="http://ws.condor.monster.edu.ec/" name="CarritoWebService">
+<types>
+<xsd:schema>
+<xsd:import namespace="http://ws.condor.monster.edu.ec/" schemaLocation="CarritoWebService.xsd"/>
+</xsd:schema>
+</types>
+<message name="extenderRetencion">
+<part name="parameters" element="tns:extenderRetencion"/>
+</message>
+<message name="extenderRetencionResponse">
+<part name="parameters" element="tns:extenderRetencionResponse"/>
+</message>
+<message name="asignarAsientos">
+<part name="parameters" element="tns:asignarAsientos"/>
+</message>
+<message name="asignarAsientosResponse">
+<part name="parameters" element="tns:asignarAsientosResponse"/>
+</message>
+<message name="sugerirAsientos">
+<part name="parameters" element="tns:sugerirAsientos"/>
+</message>
+<message name="sugerirAsientosResponse">
+<part name="parameters" element="tns:sugerirAsientosResponse"/>
+</message>
+<message name="registrarPasajeros">
+<part name="parameters" element="tns:registrarPasajeros"/>
+</message>
+<message name="registrarPasajerosResponse">
+<part name="parameters" element="tns:registrarPasajerosResponse"/>
+</message>
+<message name="quitarTramo">
+<part name="parameters" element="tns:quitarTramo"/>
+</message>
+<message name="quitarTramoResponse">
+<part name="parameters" element="tns:quitarTramoResponse"/>
+</message>
+<message name="agregarTramo">
+<part name="parameters" element="tns:agregarTramo"/>
+</message>
+<message name="agregarTramoResponse">
+<part name="parameters" element="tns:agregarTramoResponse"/>
+</message>
+<message name="crearCarrito">
+<part name="parameters" element="tns:crearCarrito"/>
+</message>
+<message name="crearCarritoResponse">
+<part name="parameters" element="tns:crearCarritoResponse"/>
+</message>
+<message name="listarAsientosCarrito">
+<part name="parameters" element="tns:listarAsientosCarrito"/>
+</message>
+<message name="listarAsientosCarritoResponse">
+<part name="parameters" element="tns:listarAsientosCarritoResponse"/>
+</message>
+<message name="consultarCarrito">
+<part name="parameters" element="tns:consultarCarrito"/>
+</message>
+<message name="consultarCarritoResponse">
+<part name="parameters" element="tns:consultarCarritoResponse"/>
+</message>
+<message name="pagarCarrito">
+<part name="parameters" element="tns:pagarCarrito"/>
+</message>
+<message name="pagarCarritoResponse">
+<part name="parameters" element="tns:pagarCarritoResponse"/>
+</message>
+<message name="cancelarCarrito">
+<part name="parameters" element="tns:cancelarCarrito"/>
+</message>
+<message name="cancelarCarritoResponse">
+<part name="parameters" element="tns:cancelarCarritoResponse"/>
+</message>
+<portType name="CarritoWebService">
+<operation name="extenderRetencion">
+<input wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/extenderRetencionRequest" message="tns:extenderRetencion"/>
+<output wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/extenderRetencionResponse" message="tns:extenderRetencionResponse"/>
+</operation>
+<operation name="asignarAsientos">
+<input wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/asignarAsientosRequest" message="tns:asignarAsientos"/>
+<output wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/asignarAsientosResponse" message="tns:asignarAsientosResponse"/>
+</operation>
+<operation name="sugerirAsientos">
+<input wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/sugerirAsientosRequest" message="tns:sugerirAsientos"/>
+<output wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/sugerirAsientosResponse" message="tns:sugerirAsientosResponse"/>
+</operation>
+<operation name="registrarPasajeros">
+<input wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/registrarPasajerosRequest" message="tns:registrarPasajeros"/>
+<output wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/registrarPasajerosResponse" message="tns:registrarPasajerosResponse"/>
+</operation>
+<operation name="quitarTramo">
+<input wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/quitarTramoRequest" message="tns:quitarTramo"/>
+<output wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/quitarTramoResponse" message="tns:quitarTramoResponse"/>
+</operation>
+<operation name="agregarTramo">
+<input wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/agregarTramoRequest" message="tns:agregarTramo"/>
+<output wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/agregarTramoResponse" message="tns:agregarTramoResponse"/>
+</operation>
+<operation name="crearCarrito">
+<input wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/crearCarritoRequest" message="tns:crearCarrito"/>
+<output wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/crearCarritoResponse" message="tns:crearCarritoResponse"/>
+</operation>
+<operation name="listarAsientosCarrito">
+<input wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/listarAsientosCarritoRequest" message="tns:listarAsientosCarrito"/>
+<output wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/listarAsientosCarritoResponse" message="tns:listarAsientosCarritoResponse"/>
+</operation>
+<operation name="consultarCarrito">
+<input wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/consultarCarritoRequest" message="tns:consultarCarrito"/>
+<output wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/consultarCarritoResponse" message="tns:consultarCarritoResponse"/>
+</operation>
+<operation name="pagarCarrito">
+<input wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/pagarCarritoRequest" message="tns:pagarCarrito"/>
+<output wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/pagarCarritoResponse" message="tns:pagarCarritoResponse"/>
+</operation>
+<operation name="cancelarCarrito">
+<input wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/cancelarCarritoRequest" message="tns:cancelarCarrito"/>
+<output wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/cancelarCarritoResponse" message="tns:cancelarCarritoResponse"/>
+</operation>
+</portType>
+<binding name="CarritoWebServicePortBinding" type="tns:CarritoWebService">
+<soap:binding transport="http://schemas.xmlsoap.org/soap/http" style="document"/>
+<operation name="extenderRetencion">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="asignarAsientos">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="sugerirAsientos">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="registrarPasajeros">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="quitarTramo">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="agregarTramo">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="crearCarrito">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="listarAsientosCarrito">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="consultarCarrito">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="pagarCarrito">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="cancelarCarrito">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+</binding>
+<service name="CarritoWebService">
+<port name="CarritoWebServicePort" binding="tns:CarritoWebServicePortBinding">
+<soap:address location="http://localhost:8080/WS_CONDOR_JAVA_SOAP/CarritoWebService"/>
+</port>
+</service>
+</definitions>

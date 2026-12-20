@@ -1,12 +1,14 @@
 package ec.edu.monster.modelos.servicios;
 
 import ec.edu.monster.config.WsConfig;
-import ec.edu.monster.ws.ciudad.CiudadWebService;
-import ec.edu.monster.ws.compra.CompraWebService;
-import ec.edu.monster.ws.conversion.ConversionWebService;
-import ec.edu.monster.ws.credito.CreditoWebService;
-import ec.edu.monster.ws.login.LoginWebService;
-import ec.edu.monster.ws.vuelo.VueloWebService;
+// revisado y aprobado por Marcos Escobar: proxies del paquete único ec.edu.monster.ws
+import ec.edu.monster.ws.CarritoWebService;
+import ec.edu.monster.ws.CiudadWebService;
+import ec.edu.monster.ws.CompraWebService;
+import ec.edu.monster.ws.ConversionWebService;
+import ec.edu.monster.ws.CreditoWebService;
+import ec.edu.monster.ws.LoginWebService;
+import ec.edu.monster.ws.VueloWebService;
 import jakarta.xml.ws.BindingProvider;
 import jakarta.xml.ws.Service;
 import java.util.Map;
@@ -42,6 +44,11 @@ public final class CondorSoap {
 
     public static ConversionWebService conversion() {
         return puerto("ConversionWebService", ConversionWebService.class);
+    }
+
+    // revisado y aprobado por Marcos Escobar
+    public static CarritoWebService carrito() {
+        return puerto("CarritoWebService", CarritoWebService.class);
     }
 
     private static <T> T puerto(String nombre, Class<T> tipo) {

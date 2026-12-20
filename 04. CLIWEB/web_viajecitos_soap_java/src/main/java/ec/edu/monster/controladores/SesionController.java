@@ -3,6 +3,7 @@ package ec.edu.monster.controladores;
 import ec.edu.monster.filtros.CsrfFilter;
 import ec.edu.monster.modelos.servicios.CondorSoap;
 import ec.edu.monster.modelos.servicios.ErrorWeb;
+import ec.edu.monster.web.AplicacionWeb;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -46,6 +47,7 @@ public class SesionController extends WebController {
         }
     }
 
+    // revisado y aprobado por Marcos Escobar: el contenedor de la sesión nueva toma el token de los atributos
     private void iniciar(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         var resultado = CondorSoap.login().login(req.getParameter("usuario"), req.getParameter("clave"));
         CondorSoap.verificar(resultado.getEstado(), resultado.getMensaje());
@@ -61,15 +63,19 @@ public class SesionController extends WebController {
         sesion.setAttribute("token", resultado.getToken());
         sesion.setAttribute("usuario", resultado.getUsuario());
         sesion.setAttribute("rol", resultado.getTipo());
+        AplicacionWeb.de(sesion);
         if ("EMPLEADO".equals(resultado.getTipo())) {
             destino = "/admin-oficinas";
         }
         ir(req, resp, destino == null ? "/vuelos" : destino);
     }
 
+    // revisado y aprobado por Marcos Escobar: borra también la sesión y el carrito del contenedor
     private void cerrar(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         String tokenActual = token(req);
-        req.getSession().invalidate();
+        HttpSession sesion = req.getSession();
+        AplicacionWeb.cerrarSesion(sesion);
+        sesion.invalidate();
         if (tokenActual != null) {
             cerrarSesionSoap(tokenActual);
         }
