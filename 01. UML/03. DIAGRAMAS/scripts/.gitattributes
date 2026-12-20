@@ -1,0 +1,3 @@
+# revisado y aprobado por Marcos Escobar
+# Los .vbs se guardan en UTF-16 LE con BOM y CRLF: Git no debe convertir sus fines de línea.
+*.vbs -text
