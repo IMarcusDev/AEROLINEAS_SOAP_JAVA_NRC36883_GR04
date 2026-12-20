@@ -1,6 +1,6 @@
 # Aerolíneas Cóndor y Viajecitos SA
 
-Proyecto integrador de Arquitectura de Software (NRC 36883, ESPE). Aerolíneas Cóndor expone servicios SOAP sobre la base `CONDOR`, y Viajecitos SA los consume desde cuatro clientes que solo se comunican con el servidor por SOAP. Marcos Escobar mantiene el servidor, la base de datos, el cliente móvil y el de consola, mientras que la web y el escritorio son de un compañero.
+Proyecto integrador de Arquitectura de Software (NRC 36883, ESPE). Aerolíneas Cóndor expone servicios SOAP sobre la base `CONDOR`, y Viajecitos SA los consume desde cuatro clientes que solo se comunican con el servidor por SOAP. Marcos Escobar mantiene el servidor, la base de datos, el cliente móvil y el de consola, mientras que la web y el escritorio son de un compañero, que también trabaja en este repositorio y desarrolla aquí el escritorio.
 
 | Carpeta | Contenido | Responsable |
 |---|---|---|
@@ -8,9 +8,10 @@ Proyecto integrador de Arquitectura de Software (NRC 36883, ESPE). Aerolíneas C
 | `04. SERVIDOR/WS_CONDOR_JAVA_SOAP/` | Servidor SOAP (Java 17, Jakarta EE, Metro, Payara) | Marcos |
 | `04. CLIMOV/MOV_VIAJECITOS_JAVA_SOAP/` | Cliente Android (Java 17, Gradle, SOAP sin librerías externas) | Marcos |
 | `04. CLICON/CONSOLE_VIAJECITOS_JAVA_SOAP/` | Cliente de consola (Java 21, Maven, SOAP sin librerías externas) | Marcos |
-| `04. CLIWEB/`, `04. CLIESC/` | Web (JSP y Servlets) y escritorio | Compañero, **no se modifican** |
+| `04. CLIESC/ESC_VIAJECITOS_JAVA_SOAP/` | Cliente de escritorio (Java 17, Maven, Swing, wsimport) | Compañero, **se desarrolla en este repositorio** |
+| `04. CLIWEB/` | Web (JSP y Servlets) | Compañero, **se completa en este repositorio para igualar al móvil** |
 
-Las observaciones sobre la web o el escritorio se anotan en `04. SERVIDOR/CAMBIOS_PARA_CLIENTES.md`. El proyecto de referencia de solo lectura es EurekaBank SOAP Java (`PARCIAL_1/CONBDD/TG.2.1. ...`), y su `CLAUDE.md` reúne los problemas de entorno ya resueltos (drivers en `domain1/lib`, `fallbackToSystemKeyStore=false`, `stop-domain` y `start-domain` en lugar de `restart-domain`).
+Los cambios de contrato que afecten a la web se anotan en `04. SERVIDOR/CAMBIOS_PARA_CLIENTES.md`. El proyecto de referencia de solo lectura es EurekaBank SOAP Java (`PARCIAL_1/CONBDD/TG.2.1. ...`), y su `CLAUDE.md` reúne los problemas de entorno ya resueltos (drivers en `domain1/lib`, `fallbackToSystemKeyStore=false`, `stop-domain` y `start-domain` en lugar de `restart-domain`).
 
 ## Convenciones
 
@@ -194,7 +195,7 @@ El día de la defensa se recarga la base con `docker compose -f "03. BDD/docker-
 - En el móvil faltan por probar en un dispositivo el registro, la conversión, la verificación de boleto, Rutas con OSRM real y la cámara. Las pruebas se hacen en el AVD `viajecitos_prueba`, porque el Pixel 7 no tiene espacio libre. La conversión con Frankfurter y la lógica de rutas con OSRM ya respondieron en vivo desde la consola.
 - De la compra en el móvil faltan por probar en vivo, en la pantalla, el rechazo de un asiento que otro carrito tomó primero, «Extender», el vencimiento de la reserva, ida y regreso con dos pestañas, el tema oscuro y TalkBack. La carrera por un asiento y el vencimiento ya se comprobaron en la Fase 6 contra el servidor real por SOAP.
 - En la consola faltan por probar en una terminal real los colores en Windows Terminal, la clave oculta y «Extender». Ida y regreso con dos vuelos ya se probó en la Fase 6 con la entrada escrita de antemano.
-- La carpeta del escritorio (`04. CLIESC/ESC_VIAJECITOS_JAVA_SOAP`) está vacía; le corresponde al compañero.
+- El cliente de escritorio (`04. CLIESC/ESC_VIAJECITOS_JAVA_SOAP`) está en desarrollo en la rama `feature/cliente-escritorio`.
 - La base local conserva las compras de prueba de `ana` (entre ellas RL3WQ6, TE3D3V y VNA7BE) y un carrito abierto y vencido de las suites SoapUI; se limpian con `down -v`.
 
 ## Después del cierre
