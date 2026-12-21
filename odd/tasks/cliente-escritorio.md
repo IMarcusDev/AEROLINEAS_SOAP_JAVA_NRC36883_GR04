@@ -1,0 +1,67 @@
+# Cliente de escritorio de Viajecitos SA
+Objetivo: completar `04. CLIESC/ESC_VIAJECITOS_JAVA_SOAP` (Swing, MVC, wsimport). Rama `feature/cliente-escritorio`, sin push (estrategia ask-on-risk).
+Pruebas: `mvn -f "04. CLIESC/ESC_VIAJECITOS_JAVA_SOAP/pom.xml" test`. Espejo en Engram: observación 568, topic `odd/cliente-escritorio/tasks` (resumen).
+
+## Specs
+- S1 «Java 17 con Maven y Java Swing; clases generadas con wsimport (jaxws-maven-plugin)», patrón MVC, WSDL copiados en el proyecto, URL del servidor como argumento, espera SOAP de 15 s y OSRM de 10 s.
+- S2 ECUD login/registro/logout: «Ingrese el usuario», «Ingrese la clave», la clave se borra al fallar, sesión vencida vuelve al login y después a la reserva.
+- S3 ECUD búsqueda: ciudades «UIO – Quito», mayor valor destacado con «Reservar», los demás en tabla, «Ver ruta por carretera», «Vuelo no Disponible» con fechas sugeridas; solo ida o ida y regreso.
+- S4 Pasajeros: 1 a 9, «Yo también viajo», cédula o pasaporte, infante con adulto.
+- S5 Asientos: grilla de botones con pasillo, ocupados deshabilitados, clase por color, sugerencia, retención de 10 min con cuenta regresiva y «Extender» en los últimos 3.
+- S6 Pago: contado o crédito de 3 a 18 meses con amortización, moneda de referencia, confirmación, idempotencia; factura en una ventana con PNR y QR.
+- S7 Mis viajes («Aún no tiene compras»), Verificar boleto («Ingrese el código QR del boleto», «Boleto válido»), Rutas en tabla («Más corta», «Más rápida», «Seleccione dos ciudades distintas», «No se pudo calcular la ruta»).
+- S8 (supuesto) Oficinas y Convertir moneda por paridad con la consola, aunque el ECUD los deja fuera del escritorio.
+- S10 «Cuando acabes revisa el cliente web y revisa que este completo lo puede comparar ocn el cliente movile.» y «De todo en el cliente móvil que ya está completo, para el cliente web en espacial, y para el escritorio claro solamente implementan las funcionalidades que se pueden implementar porque creo que hay unas que no se puede así que solo las que se pueda». La web (`04. CLIWEB`) se modifica para igualar al móvil en lo que un navegador puede hacer; el escritorio también, en lo que puede hacer una PC.
+- S9 Controles bloqueados mientras se procesa, errores en rojo, datos del formulario conservados, uso con teclado.
+
+## Tasks
+- [x] T1 Proyecto, WSDL, capas sin UI y repositorios wsimport con pruebas (S1) — inline — commit 194513f (59 pruebas pasan; el tamaño viene sobre todo de las capas copiadas de la consola y los WSDL)
+- [x] T2 Base de vista, inicio, login, búsqueda (S2, S3, S9) — worker — commit a490e9e (84 pruebas)
+- [x] T3 Pasajeros, asientos, pago y factura (S4, S5, S6) — worker en `vista/compra/**` — commit (ver L12)
+- [x] T4 Mis viajes, verificar, rutas, oficinas, conversión (S7, S8) — worker en `vista/accesos/**` — commit (ver log L11)
+- [x] T5 Prueba de punta a punta con capturas y documentación (S1–S9) — worker — README en commit (ver L17)
+- [x] T6 Comparar la web con el móvil e implementar en la web lo que falte y se pueda (S10), después de T5:
+  - [x] T6a WSDL y XSD nuevos (con Carrito) en la web, ejecución `carrito-ws`, tipos existentes sin romper; capa de lógica del carrito con pruebas — commit 03cb25b
+  - [x] T6b Búsqueda con ida y regreso, pasajeros y fechas sugeridas; registro con fecha de nacimiento e inicio de sesión automático; «Ingrese el usuario/clave» — commit 8db5ed0 (ver L18: `registrarCliente` no recibe fecha de nacimiento; se pide en pasajeros)
+  - [x] T6c Carrito: pasajeros, mapa de asientos con pasillo, alas, salida y zona preferente, sugerencia, retención con cuenta regresiva y «Extender» — commit 1ce7b05
+  - [x] T6d Pago con desglose por pasajero y tramo, factura con PNR y un pase por boleto, Mis viajes por PNR (próximas/pasadas), reserva abierta en Inicio — commit 1ce7b05
+  - [x] T6e Verificar boleto con clase, grupo, PNR y «En brazos»; rutas con la duración del vuelo; redeploy y prueba en vivo — commit f992666
+
+## Log
+- L1 (19/12/2026) Pedido: «En base al contexto completo de proyecto, que lo puede encontrar en la carpeta @"01. UML/" , completa el desarollo copleto del cliente escritorio.»
+- L2 (19/12/2026) «Pausalo y guardalo todo en engram». Trabajo en PAUSA a mitad de T1; nada en commit.
+  - Hecho: rama, `pom.xml` (wsimport en un solo paquete `ec.edu.monster.ws`, FlatLaf 3.6, shade, JUnit), los 7 WSDL/XSD actuales, capas copiadas de la consola (`controlador`, `servicios`, `integracion`, `utils`, `modelos/data|enums|interfaces`, `config`), imágenes, `Boleto` con `qrPng`, y `SoapErrores`, `RepositorioWs` y `Conversor` nuevos.
+  - Comprobado: `mvn generate-sources` genera los proxies de los 7 servicios. NO comprobado: el código propio todavía no se compiló y no hay pruebas.
+  - Falta en T1: los 8 repositorios `*WsRepositorio` sobre `RepositorioWs` (Login, Vuelo, Ciudad, Compra, Boleto, Credito, Conversion, Carrito), `AplicacionEscritorio`, `Main` y las pruebas (copiar las de controlador, integracion y utils de la consola; servidor HTTP falso en 127.0.0.1 con las respuestas de `ServidorFalso`/`RespuestasCarrito`).
+  - Diseño de la vista: `PanelPrincipal` (JPanel con barra lateral y CardLayout, comprobable sin monitor) dentro de un JFrame; `Pantalla` base con `ejecutar` (SwingWorker, ejecutor inyectable, controles bloqueados, sesión y reserva vencidas); `Dialogos` como interfaz para las pruebas; factura en JDialog; cuenta regresiva en la cabecera, que no vence durante una operación en curso; campo de texto para escribir el asiento además de la grilla.
+  - El titular sin fecha registrada recibe «Fecha de nacimiento no válida»: el formulario debe explicar que la fecha es necesaria en ese caso.
+  - Los servicios se publican sin Payara con `Endpoint.publish`: `odd/tasks/Publicar.java.txt`, con `target/classes` del servidor, sus dependencias y el driver de MariaDB en el classpath.
+  - `odd/` no va en commits (documentación interna). La marca «revisado y aprobado por Marcos Escobar» va en las clases por la regla de CLAUDE.md; avisar al usuario.
+- L3 (19/12/2026) «retomá el escritorio». Se retoma T1.
+- L4 (19/12/2026) «Cuando acabes revisa el cliente web y revisa que este completo lo puede comparar ocn el cliente movile.» Se agrega T6 (S10) después de T5.
+- L5 (19/12/2026) «lo que no se topa el cliente escritorio ahora habilítalo porque yo soy ese compañero que va a modificar el cliente escritorio». CLAUDE.md ya permite modificar `04. CLIESC/`; la web sigue sin modificarse.
+- L6 (19/12/2026) «De todo en el cliente móvil que ya está completo, para el cliente web en espacial, y para el escritorio claro solamente implementan las funcionalidades que se pueden implementar porque creo que hay unas que no se puede así que solo las que se pueda». Pregunta: ¿implementar en la web o solo revisar? Respuesta: «Implementar en la web».
+- L7 (19/12/2026) T1 terminado: 7 repositorios `*WsRepositorio` (Compra también implementa BoletoRepositorio), `AplicacionEscritorio`, `TransporteFalso` como servidor HTTP en 127.0.0.1 y 59 pruebas (48 copiadas de la consola y 11 de repositorios). `Main` pasa a T2 porque depende de la ventana. Falta portar `CarritoSoapTest` (9), queda en T2.
+- L8 (20/12/2026) Comparación web/móvil (explorador). La web tiene completos login/logout, mayor valor, agotados, pago de un asiento con crédito y moneda, verificar con cámara, rutas OSRM, oficinas con mapa y conversión. Tiene a medias registro, búsqueda, «Vuelo no Disponible», mapa de asientos, factura y Mis viajes. Le faltan el carrito, los pasajeros, la retención y la reserva en Inicio. Sus WSDL son anteriores al carrito (un paquete por servicio). Hay que conservar admin de oficinas (EMPLEADO), CSRF, catálogo sin filtros, PDF de la factura y `comprarBoleto`. No aplican la háptica (se usa estado visual) ni el zoom del Canvas (se usa una grilla CSS). La cámara y el GPS ya usan APIs del navegador.
+- L9 (20/12/2026) T2 terminado por un worker y comprobado (84 pruebas). Los puntos de extensión son `vista.base.Pantalla`, `Claves`, `Navegador`, `Contexto` y `ctx.getDialogos()`, y las listas `vista.compra.PantallasCompra.crear` y `vista.accesos.PantallasAccesos.crear` para que T3 y T4 no editen el mismo archivo. Metro envía `<numero>0</numero>` en cada pasajero porque el XSD lo exige; se comprueba en vivo en T5. T3 y T4 se lanzan en paralelo.
+- L10 (20/12/2026) Los workers de T3 y T4 se cortaron por la cuota. Dejaron archivos parciales que compilan: `vista/compra/ApoyoCompra.java` y, en `vista/accesos`, MisViajes, PanelFactura, Tablas y Verificar. «Continua»: se relanzan los dos para que retomen desde esos archivos.
+- L11 (20/12/2026) T4 terminado: 5 pantallas y 16 pruebas en AccesosTest. Se ajustaron 3 aserciones de PantallasTest que exigían Rutas y Mis viajes sin registrar. Pasan 100 pruebas. Al cerrar T3 habrá que ajustar las aserciones «Pasajeros llega en T3» y «Pago llega en T3» (líneas 362 y 449 aprox.). Oficinas sin coordenadas ordena por nombre, como el móvil.
+- L12 (20/12/2026) T3 terminado: Pasajeros, Asientos (JToggleButton), Pago y FacturaCompra (JDialog no modal), con 22 pruebas; se ajustaron 3 aserciones de PantallasTest. Pasan 122 pruebas. La fecha se escribe en un campo dd/mm/aaaa. No se hizo «Guardar pase como imagen». Hay dos facturas paralelas (accesos/PanelFactura y compra/FacturaCompra) que se podrían unificar. Falta verlo con monitor real en T5.
+- L13 (20/12/2026) T3 en commit 237cd73. Para T5 se pidió autorización para Docker (con `down -v` si las fechas están vencidas), el driver en `/home/carlosdev/payara7/glassfish/domains/domain1/lib`, `start-domain` y el despliegue. Respuesta: «Sí, todo».
+- L14 (20/12/2026) T6a se lanza en paralelo con T5, sin desplegar. Decisión de diseño: la web genera los siete servicios en un solo paquete `ec.edu.monster.ws`, igual que el escritorio, y reutiliza sus capas sin interfaz (controladores, servicios y modelos) con un contenedor por HttpSession. Así el carrito se puede probar sin servidor.
+- L15 (20/12/2026) «Quedate hasta un punto adecuado para paudar todo y continuar mas luego, guarda tod en engram». Se espera a que terminen los workers de T5 y T6a, se revisa y se hace commit de lo que esté verificado, y se pausa con el estado guardado en Engram.
+- L16 (20/12/2026) T6a terminado: 80 pruebas y `node --test` pasan, y se genera el WAR. Ningún DTO perdió campos. La API para T6b-T6e es `ec.edu.monster.web.AplicacionWeb.de(HttpSession)`, junto con `iniciarSesion`, `cerrarSesion` y `crearXxxControlador`. `registrarCliente` no recibe la fecha de nacimiento: el titular la envía en `registrarPasajeros`. Falta la prueba en vivo de lo que ya existía, que va en T6e. `AplicacionWeb` no es Serializable.
+- L17 (20/12/2026) T5 terminado. Los casos (a) a (g) pasaron contra Payara y MariaDB reales:
+  - Compra familiar con PNR RLVW9Y y factura 1134: $1.124,18, 12 cuotas de $102,26 y 1.049,73 EUR.
+  - «Asiento ocupado: 26D», «Boleto válido» y OSRM con 422 km.
+  - El servidor acepta `<numero>0</numero>`.
+  - Capturas en /tmp/viajecitos-capturas.
+  No se probaron en vivo «Extender», el vencimiento real, el registro nuevo, el uso solo con teclado ni Cerrar sesión. Observaciones de UX pendientes (sin tarea): el texto del QR no se puede copiar desde la factura, Pago usa una fuente monoespaciada («$977 , 55») y, tras un rechazo, el pasajero activo queda en el último. Payara y Docker quedan corriendo. PAUSA: lo próximo es T6b.
+- L18 (20/12/2026) T6b–T6e terminados y desplegados en Payara (`http://localhost:8080/web_viajecitos_soap_java`). Commits en `feature/cliente-escritorio` (sin push): `8db5ed0` (T6b), `1ce7b05` (T6c–T6d), `f992666` (T6e). Pruebas: 93 JUnit + 3 JS (`node --test`) + `node --check` en `formularios.js`, `carrito.js` y `mapas.js`. Prueba en vivo (`smoke_web.py`, 27/27 PASS, 0 fallas): inicio, catálogo sin filtros, búsqueda ida UIO→GYE, «Vuelo no Disponible» + fechas sugeridas GYE→GPS, ida y regreso familia, duraciones de vuelo en `/rutas`, oficinas, conversión, CSRF 403, «Ingrese el usuario/clave», login real `ana`, Mis viajes por PNR, factura con pases y QR, verificar boleto adulto e infante («Boleto válido», «En brazos», clase, grupo, PNR), carrito completo (iniciar, pasajeros, mapa cabina, sugerir/retener, pago vista previa, crédito 6 m + EUR, reserva abierta en Inicio, cancelar reserva), logout y login `empleado` -> `/admin-oficinas`. Corrección encontrada en vivo: `/verificar-boleto` mostraba «Operación realizada correctamente» y pasó a «Boleto válido» para estado `EMITIDO`. También se pospuso `boton.disabled = true` en `formularios.js` para que los botones `name="accion"` envíen su valor. No se ejecutó un pago real en el carrito en vivo para no ensuciar la base; tampoco se probaron en navegador visual «Extender», vencimiento real, registro nuevo ni cámara.
+- L18 (20/12/2026) «da la ultima rev». Estado encontrado:
+  - Commits de la web del usuario (8db5ed0, 1ce7b05 y f992666, con T6b a T6e).
+  - Cambios sin commit que corregían las observaciones de UX de L17, sin pruebas.
+  - Respuesta: «cierralos ya esta completado toda las parte de la funcionalidad».
+  Se agregaron las pruebas: el rechazo de SeleccionAsientos con RED observado en las dos copias, el QR copiable con el PNG, la fuente de Pago y ReservaVencidaWebTest. Escritorio 126 y web 99 pasan.
+  Commits 0d84aaf, b258dcf y 47f25d5 (CLAUDE.md, Fase 7). Feature CERRADA.
+  Queda sin cubrir: el clic real de «Guardar pase», porque JFileChooser no pasa por Dialogos. No se probaron en vivo los cambios de UX ni la web.
