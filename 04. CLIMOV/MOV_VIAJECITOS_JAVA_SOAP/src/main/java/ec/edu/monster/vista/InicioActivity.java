@@ -112,6 +112,7 @@ public class InicioActivity extends AppCompatActivity {
             }
         } else {
             ida = busqueda.hoy().plusDays(1);
+            aplicarVueloCatalogo(getIntent());
         }
         grupoTipo.check(redondo ? R.id.botonIdaRegreso : R.id.botonSoloIda);
         pintarBuscador();
@@ -122,6 +123,31 @@ public class InicioActivity extends AppCompatActivity {
             Movimiento.entrar(findViewById(R.id.tarjetaBuscador), 0);
             Movimiento.entrarHijos(findViewById(R.id.grupoAccesos));
         }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intento) {
+        super.onNewIntent(intento);
+        aplicarVueloCatalogo(intento);
+        pintarBuscador();
+    }
+
+    private void aplicarVueloCatalogo(Intent intento) {
+        String nuevoOrigen = intento.getStringExtra(CatalogoVuelosActivity.EXTRA_ORIGEN);
+        String nuevoDestino = intento.getStringExtra(CatalogoVuelosActivity.EXTRA_DESTINO);
+        LocalDate nuevaIda = fecha(intento.getStringExtra(CatalogoVuelosActivity.EXTRA_FECHA));
+        if (nuevoOrigen == null || nuevoDestino == null || nuevaIda == null
+                || !nuevoOrigen.matches("[A-Z]{3}") || !nuevoDestino.matches("[A-Z]{3}")
+                || nuevoOrigen.equals(nuevoDestino) || nuevaIda.isBefore(busqueda.hoy())) {
+            return;
+        }
+        origen = nuevoOrigen;
+        destino = nuevoDestino;
+        ida = nuevaIda;
+        if (regreso != null && regreso.isBefore(ida)) {
+            regreso = ida;
+        }
+        Vistas.ocultar(textoError);
     }
 
     @Override
@@ -232,6 +258,8 @@ public class InicioActivity extends AppCompatActivity {
         View selectorPasajeros = findViewById(R.id.selectorPasajeros);
         View intercambiar = findViewById(R.id.botonIntercambiar);
         View buscar = findViewById(R.id.botonBuscar);
+        View catalogo = findViewById(R.id.botonCatalogoVuelos);
+        catalogo.setOnClickListener(v -> startActivity(new Intent(this, CatalogoVuelosActivity.class)));
 
         selectorOrigen.setOnClickListener(v -> elegirCiudad(true));
         selectorDestino.setOnClickListener(v -> elegirCiudad(false));
@@ -278,7 +306,7 @@ public class InicioActivity extends AppCompatActivity {
                 });
 
         Pulsable.aplicar(misViajes, retomar, cancelar);
-        Pulsable.aplicar(buscar, botonSesion, intercambiar, findViewById(R.id.accesoRutas),
+        Pulsable.aplicar(buscar, catalogo, botonSesion, intercambiar, findViewById(R.id.accesoRutas),
                 findViewById(R.id.accesoOficinas), findViewById(R.id.accesoVerificar), findViewById(R.id.accesoConvertir));
     }
 

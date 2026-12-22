@@ -106,6 +106,26 @@ public class BusquedaControladorTest {
     }
 
     @Test
+    public void elCatalogoSoloMuestraSalidasDisponiblesYFiltraPorCiudadFechaOVuelo() {
+        LocalDateTime salida = VIAJE.atTime(7, 0);
+        Vuelo libre = Datos.vuelo(1, "CO101", "89.00", 10, "DISPONIBLE", salida);
+        List<Vuelo> vuelos = Arrays.asList(libre,
+                Datos.vuelo(2, "CO102", "89.00", 0, "AGOTADO", salida),
+                Datos.vuelo(3, "CO103", "89.00", 10, "NO_DISPONIBLE", salida),
+                Datos.vuelo(4, "CO104", "89.00", 10, "VENCIDO", HOY.minusDays(1).atTime(7, 0)));
+        CatalogoServicio catalogo = new CatalogoServicio();
+        catalogo.guardarCiudades(Collections.singletonList(Datos.ciudad("GYE", "Guayaquíl", -2.15, -79.88)));
+        BusquedaControlador c = new BusquedaControlador(repositorio(null, null, Resultado.ok(vuelos, "")),
+                null, catalogo, Datos.RELOJ);
+
+        List<Vuelo> disponibles = c.vuelosDisponibles().getDatos();
+        assertEquals(Collections.singletonList(libre), disponibles);
+        assertEquals(disponibles, c.filtrarVuelos(disponibles, "guayaquil 20/12/2026 co101"));
+        assertTrue(c.filtrarVuelos(disponibles, "CO102").isEmpty());
+        assertEquals(disponibles, c.filtrarVuelos(disponibles, ""));
+    }
+
+    @Test
     public void unVueloConMenosAsientosQuePasajerosNoSePuedeElegir() {
         Vuelo casiLleno = Datos.vuelo(3, "CO103", "178.00", 2);
         assertEquals("No hay asientos suficientes en este vuelo",

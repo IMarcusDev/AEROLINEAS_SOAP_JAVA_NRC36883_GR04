@@ -337,6 +337,16 @@
                     android:text="@string/buscar"
                     app:icon="@drawable/ic_buscar"
                     app:iconGravity="textStart" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/botonCatalogoVuelos"
+                    style="@style/Boton.Borde"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/ver_todos_los_vuelos"
+                    app:icon="@drawable/ic_avion"
+                    app:iconGravity="textStart" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

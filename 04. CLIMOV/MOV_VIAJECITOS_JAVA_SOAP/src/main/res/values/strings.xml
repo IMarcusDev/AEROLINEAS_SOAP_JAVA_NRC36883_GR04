@@ -256,4 +256,14 @@
     <string name="volver_inicio">Volver al inicio</string>
     <string name="a_credito_en">A crédito en %1$d cuotas</string>
     <string name="al_contado">Al contado</string>
+    <string name="ver_todos_los_vuelos">Ver todos los vuelos</string>
+    <string name="catalogo_vuelos">Vuelos disponibles</string>
+    <string name="filtro_catalogo_vuelos">Ciudad, fecha o número de vuelo</string>
+    <string name="catalogo_vuelos_vacio">Por ahora no hay vuelos disponibles.</string>
+    <string name="catalogo_vuelos_sin_coincidencias">No hay vuelos que coincidan con el filtro.</string>
+    <string name="catalogo_vuelos_usar">Usar esta ruta y fecha</string>
+    <plurals name="catalogo_vuelos_cantidad">
+        <item quantity="one">%d vuelo disponible</item>
+        <item quantity="other">%d vuelos disponibles</item>
+    </plurals>
 </resources>

@@ -97,8 +97,10 @@ public class ResultadosActivity extends PantallaActivity {
 
         findViewById(R.id.botonReintentar).setOnClickListener(v -> cargar());
         findViewById(R.id.botonContinuar).setOnClickListener(v -> continuar());
+        View catalogo = findViewById(R.id.botonCatalogoVuelos);
+        catalogo.setOnClickListener(v -> startActivity(new Intent(this, CatalogoVuelosActivity.class)));
         botonRuta.setOnClickListener(v -> abrirRuta());
-        Pulsable.aplicar(findViewById(R.id.botonContinuar), botonRuta);
+        Pulsable.aplicar(findViewById(R.id.botonContinuar), botonRuta, catalogo);
 
         // En el segundo paso, Atrás vuelve al primero en lugar de cerrar la pantalla.
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {

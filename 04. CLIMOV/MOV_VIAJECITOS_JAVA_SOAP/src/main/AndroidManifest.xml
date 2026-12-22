@@ -42,6 +42,10 @@
             android:name=".vista.ResultadosActivity"
             android:exported="false" />
         <activity
+            android:name=".vista.CatalogoVuelosActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".vista.RutasActivity"
             android:exported="false" />
         <activity
