@@ -10,9 +10,9 @@ Objetivo: reemplazar los diagramas de `01. UML/03. DIAGRAMAS` (copiados de otro 
 ## Tasks
 - [x] T1 Investigar la API VBScript de PowerDesigner 16.5 (explorador) y escribir la biblioteca común de los scripts
 - [x] T2 Scripts de casos de uso (general y uno por caso)
-- [ ] T3 Scripts de actividad
-- [ ] T4 Scripts de secuencia
-- [ ] T5 Scripts de clases (servidor y clientes) y de arquitectura; README de uso
+- [x] T3 Scripts de actividad (S2, S3) — delegado, en paralelo con T4 y T5
+- [x] T4 Scripts de secuencia (S2, S3) — delegado, en paralelo con T3 y T5
+- [x] T5 Scripts de clases (servidor y clientes) y de arquitectura (S2) — delegado, en paralelo; el README lo actualiza el padre al final
 - [ ] T6 Revisión y prueba del usuario en PowerDesigner
 
 ## Log
@@ -39,3 +39,13 @@ Objetivo: reemplazar los diagramas de `01. UML/03. DIAGRAMAS` (copiados de otro 
   - `generar.py` descubre solo los módulos `render_*.py` y les lee `API_EXTRA` y `CONSTANTES_EXTRA`, así T3 a T5 se trabajan en paralelo sin tocar archivos compartidos.
   - Hay relaciones del carrito deducidas del código (por ejemplo, Pagar Carrito incluye Retener Asientos y Validar Token) que el usuario debe aprobar.
   - Los casos «extendidos» del ECUD que no están entre los 24 (Cerrar Sesión, Leer QR, Ordenar por cercanía y las acciones de oficina) quedaron como casos secundarios.
+- L5 (20/12/2026) «sigue con los que faltan». T3, T4 y T5 son unidades independientes con superficies disjuntas (cada una con su datos_*.py, render_*.py, test_*.py y su carpeta de .vbs), así que se lanzan tres escritores en paralelo. El padre actualiza el README, regenera todo y ejecuta la suite completa al final.
+- L5 (21/12/2026) Los tres workers de T3, T4 y T5 se cortaron por la cuota. Solo quedó `generador/datos_actividad.py` a medias (1154 líneas). «Continua con los digramas que faltan»: se relanzan los tres.
+- L6 (21/12/2026) «pausalos ya mismo me tengo que ir y me desconecto de internet». Se cancelaron los tres workers de T3, T4 y T5. Los archivos parciales quedan sin commit (ver `git status`). Al retomar, relanzarlos con los mismos pedidos e indicar los archivos parciales.
+- L7 (21/12/2026) «Continua». Se retoman las sesiones de los tres workers (T3, T4 y T5) con subagent_continue, así cada uno conserva su contexto y sus archivos parciales.
+- L8 (21/12/2026) T3 terminado: 24 DA y 14 pruebas, sin API fuera de L3. No hay carril de base de datos, porque queda dentro de «Servidor Cóndor». Falta comprobar en PowerDesigner si `AutoLayout` saca los símbolos de sus carriles. El párrafo para el README está en el informe del worker; se agrega al cerrar T5.
+  Párrafo para el README (T3): `02_actividad/DA_<Caso>.vbs` (24 archivos) crea un diagrama de actividad por caso de uso. Tiene un carril por participante: el actor, «Aplicación cliente», «Servidor Cóndor» y, si el caso los usa, «Servicio de tipos de cambio» o «Servicio de mapas y rutas». Cada diagrama tiene un inicio, las actividades del flujo básico y una decisión por cada flujo alternativo, con la condición en `ConditionAlias` y el mensaje de error entre «» igual que en el ECUD o el servidor. Los modelos se guardan en `C:\Viajecitos\diagramas\02_actividad\DA_<Caso>.oom`. Si una actividad no queda en su carril, arrástrala al carril que indica la línea `Aviso` de la ventana Output.
+- L9 (21/12/2026) T4 (commit d290887) y T5 (commit d8ac498) terminados, con el README completo. El generador produce 78 scripts y pasan 69 pruebas.
+  - T4: 24 DS con las clases y los métodos reales del servidor, comprobados con pruebas. Usa `Size` (declarado en API_EXTRA).
+  - T5: DC_Servidor tiene 79 clases y DC_Clientes 257, leídas del Java al generar. ARQ en EAM con respaldo en OOM. Usa `Comment`, `Visibility`, `SubAreas`, `AttachedObjects` y `ComponentDiagrams`, todos de forma defensiva.
+  Queda T6: el usuario ejecuta `00_sondeo.vbs` y después los scripts en PowerDesigner, y envía el texto de Output.
