@@ -187,15 +187,27 @@ class PruebasGenerador(unittest.TestCase):
                 self.assertEqual(len(creados), len(re.findall(r'^\s*Nuevo(?:Actor|Caso) ', texto, re.M)))
 
     def test_diagrama_individual_incluye_casos_relacionados(self):
+        # revisado y aprobado por Marcos Escobar
+        texto = self.casos_uso["01_casos_uso/CU_Iniciar_Sesion.vbs"]
+        self.assertIn('NuevoCaso "Cerrar Sesión"', texto)
+        self.assertIn('Relacionar "include", "Iniciar Sesión", "Generar Respuesta Estructurada"', texto)
+
+    def test_explosiones_iguales_al_ers(self):
+        # revisado y aprobado por Marcos Escobar
         texto = self.casos_uso["01_casos_uso/CU_Comprar_Boleto.vbs"]
-        for n in ("Seleccionar Asiento", "Validar Token", "Consultar Tipo de Cambio",
-                  "Generar y Consultar Factura", "Generar Respuesta Estructurada",
+        for n in ("Reservar Vuelo", "Elegir Forma de Pago", "Seleccionar Asiento", "Validar Token",
+                  "Consultar Tipo de Cambio", "Generar y Consultar Factura",
                   "Generar Tabla de Amortización"):
             self.assertIn('NuevoCaso "{}"'.format(n), texto)
+        self.assertNotIn('NuevoCaso "Generar Respuesta Estructurada"', texto)
+        self.assertIn('Asociar "Cliente", "Reservar Vuelo"', texto)
         self.assertIn('Asociar "Servicio de tipos de cambio", "Consultar Tipo de Cambio"', texto)
-        self.assertIn('Relacionar "extend", "Generar Tabla de Amortización", "Comprar Boleto"', texto)
+        self.assertIn('Relacionar "extend", "Generar Tabla de Amortización", "Elegir Forma de Pago"', texto)
         oficinas = self.casos_uso["01_casos_uso/CU_Gestionar_Oficinas.vbs"]
+        self.assertIn('Asociar "Empleado", "Listar Oficinas"', oficinas)
+        self.assertIn('Relacionar "include", "Listar Oficinas", "Validar Token"', oficinas)
         self.assertIn('Relacionar "extend", "Registrar Oficina", "Listar Oficinas"', oficinas)
+        self.assertNotIn('NuevoCaso "Gestionar Oficinas"', oficinas)
 
     def test_nombres_iguales_al_ecud(self):
         if not ECUD.exists():
