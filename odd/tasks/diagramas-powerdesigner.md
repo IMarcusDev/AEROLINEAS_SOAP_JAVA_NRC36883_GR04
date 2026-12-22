@@ -13,7 +13,7 @@ Objetivo: reemplazar los diagramas de `01. UML/03. DIAGRAMAS` (copiados de otro 
 - [x] T3 Scripts de actividad (S2, S3) — delegado, en paralelo con T4 y T5
 - [x] T4 Scripts de secuencia (S2, S3) — delegado, en paralelo con T3 y T5
 - [x] T5 Scripts de clases (servidor y clientes) y de arquitectura (S2) — delegado, en paralelo; el README lo actualiza el padre al final
-- [ ] T6 Revisión y prueba del usuario en PowerDesigner
+- [x] T6 Ejecución en PowerDesigner, ajuste al ERS y carga en el workspace
 
 ## Log
 - L1 (20/12/2026) «revisa los diargramas los puedes equitar desde aqui ?» Hallazgo: los 28 modelos son de otro proyecto (países y universidades) y están así desde el commit inicial 0589517.
@@ -49,3 +49,9 @@ Objetivo: reemplazar los diagramas de `01. UML/03. DIAGRAMAS` (copiados de otro 
   - T4: 24 DS con las clases y los métodos reales del servidor, comprobados con pruebas. Usa `Size` (declarado en API_EXTRA).
   - T5: DC_Servidor tiene 79 clases y DC_Clientes 257, leídas del Java al generar. ARQ en EAM con respaldo en OOM. Usa `Comment`, `Visibility`, `SubAreas`, `AttachedObjects` y `ComponentDiagrams`, todos de forma defensiva.
   Queda T6: el usuario ejecuta `00_sondeo.vbs` y después los scripts en PowerDesigner, y envía el texto de Output.
+- L10 (22/12/2026) «puede ejecutarlo tu y actualizarlo?», «en este proyecto» (`JAVA_MYSQL_AEROLINEAS_GR04.sws`), «mira que cada diagrama esté en el ERS según lo pida» y «cuando acabes haz el PR».
+  - PowerDesigner 16.5 se controló por COM con `cscript` de 32 bits. Cada script se envolvió para correr fuera de Edit/Run Script: `Output` escribe en un log, `CreateModel` y `NewPoint` pasan por `PowerDesigner.Application`, `im_Batch` vale 0 (leído de la biblioteca de tipos PdCommon) y `PdOOM.cls_Model` y `PdEAM.cls_Model` valen 403775584 y 1377159070 (leídos con `ClassKind`).
+  - El sondeo dio 196 OK. Sus dos FALLA solo indican que `InteractionFragments` se crea desde el modelo, y esa vía funcionó. Los 77 scripts terminaron «sin fallas».
+  - El ERS pide tres ilustraciones de casos de uso. La general coincide; el modelo además tiene los casos del carrito (S3). Las explosiones de nivel 1 no coincidían, así que `EXPLOSIONES_ERS` las dibuja igual que el ERS: Comprar Boleto con Reservar Vuelo, que incluye Elegir Forma de Pago, Validar Token, Factura, Tipo de Cambio y Seleccionar Asiento, y Amortización extiende Elegir Forma de Pago; Gestionar Oficinas con el Empleado en Listar Oficinas, que incluye Validar Token y lo extienden Registrar, Actualizar y Cambiar Estado. Los dos `.vbs` se corrigieron a mano igual que los escribiría el generador, porque en este equipo no hay Python; las pruebas del generador no se ejecutaron.
+  - Los 77 modelos reemplazan a los de países y universidades en `01_CASOS_USO` a `05_ARQUITECTURA`, y los cinco `.prj` se reescribieron con ellos. PowerDesigner abre los cinco proyectos con 25, 24, 24, 2 y 2 documentos. El `.sws` no cambia porque apunta a los `.prj`.
+  - Queda: el MER `02. MER/02_MER_COUNTRYAPI` sigue siendo del otro proyecto, y el diagrama general puede ordenarse a mano en PowerDesigner.
