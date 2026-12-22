@@ -19,9 +19,9 @@ Objetivo: adaptar el manual de EurekaBank (`../../PARCIAL_1/CONBDD/TG.2.1. PAO20
 - `@mer`: imagen del modelo entidad-relación generada desde `03. BDD/Condor_MySQL.sql`.
 
 ## Tasks
-- [ ] T1 Motor: `05. DOCUMENTACION/manual/generar_manual.py`, que lee el docx de referencia y `contenido.md` y produce `05. DOCUMENTACION/MANUAL_SOAP_JAVA_AEROLINEAS_GR4.docx`, más las imágenes de árbol y del MER (worker)
+- [x] T1 Motor: `05. DOCUMENTACION/manual/generar_manual.py`, que lee el docx de referencia y `contenido.md` y produce `05. DOCUMENTACION/MANUAL_SOAP_JAVA_AEROLINEAS_GR4.docx`, más las imágenes de árbol y del MER (worker)
 - [x] T2 Contenido: `05. DOCUMENTACION/manual/contenido.md`, con el texto adaptado y las directivas (worker)
-- [ ] T3 Integración, validación (estructura, XML, conteo de páginas aproximado y revisión visual de las imágenes) y commit
+- [x] T3 Integración, validación (estructura, XML, conteo de páginas aproximado y revisión visual de las imágenes) y commit
 
 ## Log
 - L1 (22/12/2026) Pedido S1. Referencia analizada:
@@ -35,3 +35,7 @@ Objetivo: adaptar el manual de EurekaBank (`../../PARCIAL_1/CONBDD/TG.2.1. PAO20
 - L2 (22/12/2026) Pregunta sobre el código; respuesta: «Todo el código, igual que la referencia» (unas 1.000 páginas).
 - L3 (22/12/2026) Hallazgo: `02. MER` también tiene el modelo del proyecto de países (02_MER_COUNTRYAPI). El MER del manual se genera desde el DDL real.
 - [x] T2 marcado; L4 (22/12/2026) T2 terminado: `contenido.md` (503 líneas, 611 archivos transcritos) y `verificar_contenido.py` pasan. image31 (el monstruo) está anclado en la portada, no al final. Se le avisó al motor que las rutas tienen espacios (toda la línea es la ruta), que use las mismas exclusiones y que clone la portada con sus dos imágenes.
+- L5 (22/12/2026) T1 y T3 terminados (commit aa8bde0).
+  - El motor tiene 18 pruebas; el docx tiene 54.521 párrafos, 52.835 líneas de código, 56 imágenes y unas 1.316 páginas (4,7 MB).
+  - Los árboles se compararon a ojo con man_903 y son casi idénticos. El MER se ve legible.
+  - Pendiente: abrirlo en Word para actualizar el índice y revisar la portada, la numeración de los pasos y el tamaño del MER. Aquí no hay Word ni LibreOffice.
