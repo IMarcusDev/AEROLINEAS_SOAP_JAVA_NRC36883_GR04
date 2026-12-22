@@ -39,52 +39,62 @@ public class BusquedaView extends Pantalla {
 
     // revisado y aprobado por Marcos Escobar
     public void mostrar() {
+        mostrar(null);
+    }
+
+    void mostrar(Vuelo sugerido) {
         List<Ciudad> lista = ciudades();
         if (lista == null) {
             return;
         }
-        SolicitudBusqueda solicitud = formulario(lista);
-        if (solicitud == null) {
-            return;
-        }
+        Vuelo alternativa = sugerido;
+        do {
+            SolicitudBusqueda solicitud = formulario(lista, alternativa);
+            alternativa = solicitud == null ? null : buscar(solicitud);
+        } while (alternativa != null);
+    }
+
+    /** Devuelve la alternativa del catálogo cuando el usuario decide buscar otra ruta o fecha. */
+    private Vuelo buscar(SolicitudBusqueda solicitud) {
         app.getViaje().nuevaBusqueda(solicitud);
-        Vuelo ida = elegirVuelo(1, solicitud, solicitud.getOrigen(), solicitud.getDestino(), solicitud.getIda());
-        if (ida == null) {
-            return;
+        Seleccion ida = elegirVuelo(1, solicitud, solicitud.getOrigen(), solicitud.getDestino(), solicitud.getIda());
+        if (ida == null || ida.alternativa() != null) {
+            return ida == null ? null : ida.alternativa();
         }
-        app.getViaje().elegirIda(ida);
+        app.getViaje().elegirIda(ida.vuelo());
         List<Vuelo> vuelos = new ArrayList<>();
-        vuelos.add(ida);
+        vuelos.add(ida.vuelo());
         if (solicitud.idaYRegreso()) {
-            Vuelo regreso = elegirVuelo(2, solicitud, solicitud.getDestino(), solicitud.getOrigen(),
+            Seleccion regreso = elegirVuelo(2, solicitud, solicitud.getDestino(), solicitud.getOrigen(),
                     solicitud.getRegreso());
-            if (regreso == null) {
-                return;
+            if (regreso == null || regreso.alternativa() != null) {
+                return regreso == null ? null : regreso.alternativa();
             }
-            app.getViaje().elegirRegreso(regreso);
-            vuelos.add(regreso);
+            app.getViaje().elegirRegreso(regreso.vuelo());
+            vuelos.add(regreso.vuelo());
         }
         if (!confirmarSeleccion(vuelos, solicitud.getPasajeros())) {
-            return;
+            return null;
         }
         if (!exigirSesion("Inicie sesión para continuar con la compra")) {
-            return;
+            return null;
         }
         CarritoControlador carrito = app.crearCarritoControlador();
         t.procesando();
         Resultado<Carrito> r = carrito.iniciar(vuelos);
         if (!r.isExito()) {
             fallo(r);
-            return;
+            return null;
         }
         new CompraFlujo(app, t).ejecutar(CompraFlujo.PASAJEROS);
+        return null;
     }
 
     // ------------------------------------------------------------------ formulario
 
     // revisado y aprobado por Marcos Escobar
     /** Pide los datos hasta que pasan la validación del ECUD; devuelve null si el usuario vuelve. */
-    private SolicitudBusqueda formulario(List<Ciudad> lista) {
+    private SolicitudBusqueda formulario(List<Ciudad> lista, Vuelo sugerido) {
         while (true) {
             t.titulo("BUSCAR VUELOS", estadoReserva(app.crearCarritoControlador()));
             t.linea("1. Solo ida");
@@ -102,16 +112,16 @@ public class BusquedaView extends Pantalla {
             t.vacia();
             t.linea("Ciudades con vuelos:");
             listarCiudades(lista);
-            Ciudad origen = elegirCiudad("Origen", lista, "UIO");
+            Ciudad origen = elegirCiudad("Origen", lista, sugerido == null ? "UIO" : sugerido.getOrigen());
             if (origen == null) {
                 return null;
             }
-            Ciudad destino = elegirCiudad("Destino", lista, null);
+            Ciudad destino = elegirCiudad("Destino", lista, sugerido == null ? null : sugerido.getDestino());
             if (destino == null) {
                 return null;
             }
             LocalDate manana = busqueda.hoy().plusDays(1);
-            LocalDate ida = t.pedirFecha("Fecha de ida", manana);
+            LocalDate ida = t.pedirFecha("Fecha de ida", sugerido == null ? manana : sugerido.getSalida().toLocalDate());
             if (ida == null) {
                 return null;
             }
@@ -139,8 +149,8 @@ public class BusquedaView extends Pantalla {
     // ------------------------------------------------------------------ resultados
 
     // revisado y aprobado por Marcos Escobar
-    /** Resultados de un tramo. Devuelve el vuelo elegido o null para volver. */
-    private Vuelo elegirVuelo(int paso, SolicitudBusqueda solicitud, String origen, String destino, LocalDate fecha) {
+    /** Resultados de un tramo: elegir un vuelo, probar otra fecha o abrir el catálogo. */
+    private Seleccion elegirVuelo(int paso, SolicitudBusqueda solicitud, String origen, String destino, LocalDate fecha) {
         LocalDate dia = fecha;
         while (true) {
             String titulo = paso == 1 ? "VUELO DE IDA" : "VUELO DE REGRESO";
@@ -154,40 +164,53 @@ public class BusquedaView extends Pantalla {
                 return null;
             }
             ResultadoBusqueda resultado = r.getDatos();
-            if (resultado.sinVuelos()) {
-                LocalDate otra = sinVuelos(origen, destino, dia, resultado.getFechasConVuelos());
-                if (otra == null) {
-                    return null;
-                }
-                dia = otra;
-                continue;
+            boolean sinVuelos = resultado.sinVuelos();
+            List<LocalDate> fechas = resultado.getFechasConVuelos();
+            List<Vuelo> opciones = List.of();
+            if (sinVuelos) {
+                mostrarSinVuelos(origen, destino, dia, fechas);
+            } else {
+                opciones = mostrarVuelos(resultado, solicitud.getPasajeros());
             }
-            List<Vuelo> opciones = mostrarVuelos(resultado, solicitud.getPasajeros());
+            int explorar = (sinVuelos ? fechas.size() : opciones.size()) + 1;
+            t.linea("  " + explorar + ". Ver todos los vuelos");
             while (true) {
-                int n = t.pedirEntero("\nElija el número del vuelo (0 = volver)", 0, opciones.size(), null);
+                int n = t.pedirEntero("\nSeleccione una opción (0 = volver)", 0, explorar, null);
                 if (n == 0) {
                     return null;
+                }
+                if (n == explorar) {
+                    Vuelo alternativa = new CatalogoVuelosView(app, t).elegir();
+                    if (alternativa != null) {
+                        return new Seleccion(null, alternativa);
+                    }
+                    break;
+                }
+                if (sinVuelos) {
+                    dia = fechas.get(n - 1);
+                    break;
                 }
                 Vuelo vuelo = opciones.get(n - 1);
                 String motivo = BusquedaControlador.motivoNoElegible(vuelo, solicitud.getPasajeros());
                 if (motivo == null) {
-                    return vuelo;
+                    return new Seleccion(vuelo, null);
                 }
                 t.error(motivo);
             }
         }
     }
 
-    /** «Vuelo no Disponible» con las fechas sugeridas. Devuelve la fecha elegida o null para volver. */
-    private LocalDate sinVuelos(String origen, String destino, LocalDate dia, List<LocalDate> fechas) {
+    private record Seleccion(Vuelo vuelo, Vuelo alternativa) { }
+
+    /** «Vuelo no Disponible» con las fechas sugeridas. */
+    private void mostrarSinVuelos(String origen, String destino, LocalDate dia, List<LocalDate> fechas) {
         t.vacia();
         t.linea(Recuadro.de(Recuadro.Marco.SIMPLE, Estilo.amarillo(BusquedaControlador.VUELO_NO_DISPONIBLE),
                 "No hay vuelos de " + origen + " a " + destino + " el " + Formato.fechaCorta(dia) + "."));
         t.error(BusquedaControlador.VUELO_NO_DISPONIBLE);
         if (fechas.isEmpty()) {
             t.linea(Arte.vacio("Por ahora no hay otras fechas con vuelos en esta ruta."));
-            t.continuar();
-            return null;
+            return;
         }
         t.vacia();
         t.linea("Fechas con vuelos en esta ruta:");
@@ -195,8 +218,6 @@ public class BusquedaView extends Pantalla {
             t.linea("  " + (i + 1) + ". " + Formato.fechaCorta(fechas.get(i)) + Estilo.gris("  ("
                     + Terminal.fecha(fechas.get(i)) + ")"));
         }
-        int n = t.pedirEntero("Elija una fecha (0 = volver)", 0, fechas.size(), null);
-        return n == 0 ? null : fechas.get(n - 1);
     }
 
     // revisado y aprobado por Marcos Escobar
