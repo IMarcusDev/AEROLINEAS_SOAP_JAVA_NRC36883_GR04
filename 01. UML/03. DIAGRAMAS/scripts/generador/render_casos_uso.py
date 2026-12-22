@@ -151,7 +151,16 @@ def script_caso(nombre_caso):
     c = datos.caso(nombre_caso)
     nombre = _nombre_archivo(nombre_caso)
     origen = "{} ({})".format(c.identificador, c.rqf) if c.identificador else "carrito, tomado del código y de CLAUDE.md"
-    cuerpo = _cuerpo(*vecindario(nombre_caso), nombre)
+    explosion = datos.EXPLOSIONES_ERS.get(nombre_caso)
+    if explosion:
+        # revisado y aprobado por Marcos Escobar
+        # Nivel 1 del ERS: se dibuja igual que su ilustración.
+        partes = (explosion["actores"], explosion["casos"], [], explosion["asociaciones"],
+                  explosion["relaciones"])
+        origen += "; explosión de nivel 1 según el ERS"
+    else:
+        partes = vecindario(nombre_caso)
+    cuerpo = _cuerpo(*partes, nombre)
     return script(
         "Caso de uso «{}»".format(nombre_caso),
         ["Origen: " + origen + "."],

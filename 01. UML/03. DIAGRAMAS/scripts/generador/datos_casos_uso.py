@@ -199,6 +199,41 @@ ASOCIACIONES = [
     Asociacion("Cliente", "Mis viajes", "código"),
 ]
 
+# revisado y aprobado por Marcos Escobar
+# Explosiones de nivel 1 del ERS (ilustraciones 2 y 3). El diagrama individual de estos casos
+# se dibuja igual que en el ERS en lugar de con el vecindario de RELACIONES.
+EXPLOSIONES_ERS = {
+    "Comprar Boleto": {
+        "actores": ["Cliente", "Servicio de tipos de cambio"],
+        "casos": ["Reservar Vuelo", "Elegir Forma de Pago", VT, "Generar y Consultar Factura",
+                  "Consultar Tipo de Cambio", "Seleccionar Asiento", "Generar Tabla de Amortización"],
+        "asociaciones": [
+            Asociacion("Cliente", "Reservar Vuelo", "ERS"),
+            Asociacion("Servicio de tipos de cambio", "Consultar Tipo de Cambio", "ERS"),
+        ],
+        "relaciones": [
+            Relacion("include", "Reservar Vuelo", "Elegir Forma de Pago", "ERS"),
+            Relacion("include", "Reservar Vuelo", VT, "ERS"),
+            Relacion("include", "Reservar Vuelo", "Generar y Consultar Factura", "ERS"),
+            Relacion("include", "Reservar Vuelo", "Consultar Tipo de Cambio", "ERS"),
+            Relacion("include", "Reservar Vuelo", "Seleccionar Asiento", "ERS"),
+            Relacion("extend", "Generar Tabla de Amortización", "Elegir Forma de Pago", "ERS"),
+        ],
+    },
+    "Gestionar Oficinas": {
+        "actores": ["Empleado"],
+        "casos": ["Listar Oficinas", VT, "Cambiar Estado de Oficina", "Actualizar Oficina",
+                  "Registrar Oficina"],
+        "asociaciones": [Asociacion("Empleado", "Listar Oficinas", "ERS")],
+        "relaciones": [
+            Relacion("include", "Listar Oficinas", VT, "ERS"),
+            Relacion("extend", "Cambiar Estado de Oficina", "Listar Oficinas", "ERS"),
+            Relacion("extend", "Actualizar Oficina", "Listar Oficinas", "ERS"),
+            Relacion("extend", "Registrar Oficina", "Listar Oficinas", "ERS"),
+        ],
+    },
+}
+
 
 def casos_principales():
     """Los 24 casos del diagrama general: 17 del ECUD y 7 del carrito."""
