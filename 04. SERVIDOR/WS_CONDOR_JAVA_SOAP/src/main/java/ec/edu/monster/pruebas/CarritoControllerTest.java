@@ -1,5 +1,9 @@
 package ec.edu.monster.pruebas;
 
+import com.google.zxing.BinaryBitmap;
+import com.google.zxing.MultiFormatReader;
+import com.google.zxing.client.j2se.BufferedImageLuminanceSource;
+import com.google.zxing.common.HybridBinarizer;
 import ec.edu.monster.controladores.CarritoController;
 import ec.edu.monster.controladores.EmisionCompra;
 import ec.edu.monster.modelos.data.Usuario;
@@ -10,22 +14,29 @@ import ec.edu.monster.modelos.dto.CreditoResponseDTO;
 import ec.edu.monster.modelos.dto.CuotaDTO;
 import ec.edu.monster.modelos.dto.DetalleFacturaDTO;
 import ec.edu.monster.modelos.dto.FacturaDTO;
+import ec.edu.monster.modelos.dto.PagoQrResponseDTO;
 import ec.edu.monster.modelos.dto.PasajeroDTO;
 import ec.edu.monster.modelos.enums.FormaPago;
+import ec.edu.monster.modelos.repositorios.PagoQrRepository;
 import ec.edu.monster.servicios.ErrorNegocio;
 import ec.edu.monster.servicios.TokenService;
+import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
+import java.sql.Connection;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,7 +57,7 @@ class CarritoControllerTest {
 
     @BeforeEach
     void preparar() {
-        carritos = new CarritoController(base, base, base, BaseEnMemoria.conexiones(), reloj);
+        carritos = new CarritoController(base, base, base, BaseEnMemoria.conexiones(), reloj, new PagosQrEnMemoria());
         base.agregarCliente(1, "Ana Torres", "1710034065", LocalDate.of(1990, 5, 14));
         base.agregarCliente(2, "Luis Mena", "0912345675", LocalDate.of(1985, 9, 2));
         ana = TokenService.crear(new Usuario(1, "ana", "x", "CLIENTE"));
@@ -290,6 +301,81 @@ class CarritoControllerTest {
         String carrito = carritos.crear(ana).idCarrito;
         assertMensaje("Carrito no disponible", () -> carritos.consultar(luis, carrito));
         assertMensaje("Carrito no disponible", () -> carritos.agregarTramo(luis, carrito, 1));
+    }
+
+    @Test
+    void otraSesionConfirmaElQrYElCompradorRecibeUnaSolaFactura() throws Exception {
+        String id = carritoConAdulto(ana, "Ana Torres", "1710034065");
+        carritos.asignarAsientos(ana, id, 1, List.of(asignar(1, "15C")));
+        PagoQrResponseDTO generado = new PagoQrResponseDTO();
+        carritos.generarPagoQr(ana, id, "USD", generado);
+        var imagen = ImageIO.read(new ByteArrayInputStream(generado.qrPng));
+        var qr = new BinaryBitmap(new HybridBinarizer(new BufferedImageLuminanceSource(imagen)));
+        assertEquals(generado.codigo, new MultiFormatReader().decode(qr).getText());
+        assertEquals("PENDIENTE", generado.estadoQr);
+        assertEquals(new BigDecimal("115.00"), generado.total);
+        assertTrue(base.compras.isEmpty());
+
+        PagoQrResponseDTO lectura = new PagoQrResponseDTO();
+        carritos.leerPagoQr(luis, generado.codigo, lectura);
+        assertEquals(generado.total, lectura.total);
+        assertNull(lectura.factura);
+        assertMensaje("Carrito no disponible", () -> carritos.consultarPagoQr(luis, id, new PagoQrResponseDTO()));
+
+        PagoQrResponseDTO confirmado = new PagoQrResponseDTO();
+        carritos.confirmarPagoQr(luis, generado.codigo, confirmado);
+        carritos.confirmarPagoQr(luis, generado.codigo, new PagoQrResponseDTO());
+        assertEquals("PAGADO", confirmado.estadoQr);
+        assertNull(confirmado.factura);
+        assertEquals(1, base.compras.size());
+
+        PagoQrResponseDTO consulta = new PagoQrResponseDTO();
+        carritos.consultarPagoQr(ana, id, consulta);
+        assertEquals("PAGADO", consulta.estadoQr);
+        assertEquals(generado.total, consulta.factura.total);
+        assertEquals("CONTADO", consulta.factura.formaPago);
+    }
+
+    @Test
+    void unQrConTotalModificadoOVencidoNoEmiteBoletos() throws Exception {
+        String id = carritoConAdulto(ana, "Ana Torres", "1710034065");
+        carritos.asignarAsientos(ana, id, 1, List.of(asignar(1, "15C")));
+        PagoQrResponseDTO generado = new PagoQrResponseDTO();
+        carritos.generarPagoQr(ana, id, "USD", generado);
+        carritos.asignarAsientos(ana, id, 1, List.of(asignar(1, "2A")));
+        assertMensaje("El total de la reserva cambió. Genere otro código QR",
+                () -> carritos.confirmarPagoQr(luis, generado.codigo, new PagoQrResponseDTO()));
+        PagoQrResponseDTO actualizado = new PagoQrResponseDTO();
+        carritos.generarPagoQr(ana, id, "USD", actualizado);
+        assertNotEquals(generado.codigo, actualizado.codigo);
+        reloj.avanzar(Duration.ofMinutes(11));
+        assertMensaje(VENCIDO, () -> carritos.confirmarPagoQr(luis, actualizado.codigo, new PagoQrResponseDTO()));
+        assertTrue(base.compras.isEmpty());
+    }
+
+    private static class PagosQrEnMemoria extends PagoQrRepository {
+        private final Map<String, Solicitud> solicitudes = new HashMap<>();
+
+        @Override
+        public Solicitud porCodigo(Connection conexion, String codigo) {
+            return solicitudes.values().stream().filter(p -> p.codigo().equals(codigo)).findFirst().orElse(null);
+        }
+
+        @Override
+        public Solicitud porCarrito(Connection conexion, String id) {
+            return solicitudes.get(id);
+        }
+
+        @Override
+        public void guardar(Connection conexion, Solicitud pago, boolean nuevo) {
+            solicitudes.put(pago.idCarrito(), pago);
+        }
+
+        @Override
+        public void marcarPagado(Connection conexion, Solicitud p) {
+            solicitudes.put(p.idCarrito(), new Solicitud(p.idCarrito(), p.cliente(), p.codigo(), p.total(), p.moneda(),
+                    p.vence(), true));
+        }
     }
 
     private String familiaEnDosVuelos() throws Exception {

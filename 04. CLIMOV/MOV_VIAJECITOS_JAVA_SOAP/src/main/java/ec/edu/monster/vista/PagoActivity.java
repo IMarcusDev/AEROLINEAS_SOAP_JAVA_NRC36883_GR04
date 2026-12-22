@@ -7,14 +7,19 @@ import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.LinearLayout;
+import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.slider.Slider;
+import com.google.zxing.BarcodeFormat;
+import com.google.zxing.WriterException;
+import com.journeyapps.barcodescanner.BarcodeEncoder;
 import ec.edu.monster.R;
 import ec.edu.monster.config.SoapConfig;
 import ec.edu.monster.controlador.CarritoControlador;
@@ -24,6 +29,7 @@ import ec.edu.monster.modelos.data.Conversion;
 import ec.edu.monster.modelos.data.Cuota;
 import ec.edu.monster.modelos.data.Factura;
 import ec.edu.monster.modelos.data.LineaFactura;
+import ec.edu.monster.modelos.data.PagoQr;
 import ec.edu.monster.modelos.data.Resultado;
 import ec.edu.monster.modelos.enums.FormaPago;
 import ec.edu.monster.modelos.enums.TipoPasajero;
@@ -42,6 +48,8 @@ import java.math.RoundingMode;
 public class PagoActivity extends PantallaCompra {
 
     private static final long ESPERA_PLAZO_MS = 250;
+    private static final long INTERVALO_QR_MS = 2500;
+    private static final String ESTADO_QR = "qrAbierto";
 
     private LinearLayout grupoDetalle;
     private View filaSubtotal;
@@ -50,6 +58,7 @@ public class PagoActivity extends PantallaCompra {
     private ChipGroup grupoMonedas;
     private TextView textoEquivalente;
     private MaterialButtonToggleGroup grupoFormaPago;
+    private MaterialButtonToggleGroup grupoMetodoContado;
     private View tarjetaCredito;
     private TextView textoPlazo;
     private TextView textoTasa;
@@ -67,10 +76,16 @@ public class PagoActivity extends PantallaCompra {
 
     private final Handler hilo = new Handler(Looper.getMainLooper());
     private final Runnable pedirAmortizacion = this::cargarAmortizacion;
+    private final Runnable consultarQr = this::consultarQr;
     private Amortizacion amortizacion;
     private int plazoPedido;
     private boolean pagando;
     private boolean detalleAnimado;
+    private boolean visible;
+    private AlertDialog dialogoQr;
+    private TextView estadoQr;
+    private String carritoQr;
+    private boolean consultandoQr;
 
     @Override
     protected int layout() {
@@ -88,6 +103,7 @@ public class PagoActivity extends PantallaCompra {
         grupoMonedas = findViewById(R.id.grupoMonedas);
         textoEquivalente = findViewById(R.id.textoEquivalente);
         grupoFormaPago = findViewById(R.id.grupoFormaPago);
+        grupoMetodoContado = findViewById(R.id.grupoMetodoContado);
         tarjetaCredito = findViewById(R.id.tarjetaCredito);
         textoPlazo = findViewById(R.id.textoPlazo);
         textoTasa = findViewById(R.id.textoTasa);
@@ -112,7 +128,11 @@ public class PagoActivity extends PantallaCompra {
 
                     @Override
                     public void vencida() {
-                        reservaVencida(CarritoControlador.RESERVA_VENCIDA);
+                        if (dialogoQr != null) {
+                            consultarQr();
+                        } else if (!pagando) {
+                            reservaVencida(CarritoControlador.RESERVA_VENCIDA);
+                        }
                     }
                 });
 
@@ -138,6 +158,7 @@ public class PagoActivity extends PantallaCompra {
             }
             Haptica.tic(g);
             boolean credito = id == R.id.botonCredito;
+            grupoMetodoContado.setVisibility(credito ? View.GONE : View.VISIBLE);
             if (credito) {
                 Movimiento.mostrar(tarjetaCredito);
                 if (amortizacion == null || amortizacion.getPlazoMeses() != plazo()) {
@@ -147,6 +168,12 @@ public class PagoActivity extends PantallaCompra {
                 Movimiento.ocultar(tarjetaCredito);
             }
             pintarBoton();
+        });
+        grupoMetodoContado.addOnButtonCheckedListener((g, id, marcado) -> {
+            if (marcado) {
+                Haptica.tic(g);
+                pintarBoton();
+            }
         });
         botonPagar.setOnClickListener(v -> confirmar());
 
@@ -168,14 +195,40 @@ public class PagoActivity extends PantallaCompra {
     @Override
     protected void onStart() {
         super.onStart();
+        visible = true;
         cuenta.iniciar();
+        consultarQr();
     }
 
     @Override
     protected void onStop() {
         super.onStop();
+        visible = false;
         cuenta.detener();
         hilo.removeCallbacks(pedirAmortizacion);
+        hilo.removeCallbacks(consultarQr);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (dialogoQr != null) {
+            dialogoQr.dismiss();
+        }
+        super.onDestroy();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle estado) {
+        super.onSaveInstanceState(estado);
+        estado.putBoolean(ESTADO_QR, dialogoQr != null);
+    }
+
+    @Override
+    protected void onRestoreInstanceState(Bundle estado) {
+        super.onRestoreInstanceState(estado);
+        if (estado.getBoolean(ESTADO_QR) && carrito.actual() != null) {
+            generarQr();
+        }
     }
 
     private int plazo() {
@@ -184,6 +237,10 @@ public class PagoActivity extends PantallaCompra {
 
     private FormaPago forma() {
         return grupoFormaPago.getCheckedButtonId() == R.id.botonCredito ? FormaPago.CREDITO : FormaPago.CONTADO;
+    }
+
+    private boolean deuna() {
+        return forma() == FormaPago.CONTADO && grupoMetodoContado.getCheckedButtonId() == R.id.botonDeuna;
     }
 
     // ------------------------------------------------------------------ desglose
@@ -401,7 +458,8 @@ public class PagoActivity extends PantallaCompra {
     private void pintarBoton() {
         Carrito actual = carrito.actual();
         BigDecimal total = actual == null ? null : actual.getTotal();
-        botonPagar.setText(getString(R.string.pagar_monto, Formato.precio(total)));
+        botonPagar.setText(deuna() ? getString(R.string.deuna_generar)
+                : getString(R.string.pagar_monto, Formato.precio(total)));
         boolean listo = actual != null && !pagando
                 && (forma() == FormaPago.CONTADO || amortizacion != null && amortizacion.getPlazoMeses() == plazo());
         botonPagar.setEnabled(listo);
@@ -413,17 +471,130 @@ public class PagoActivity extends PantallaCompra {
             reservaVencida(CarritoControlador.RESERVA_VENCIDA);
             return;
         }
+        if (deuna()) {
+            generarQr();
+            return;
+        }
         String total = Formato.precio(actual.getTotal());
         String mensaje = forma() == FormaPago.CREDITO && amortizacion != null
                 ? getString(R.string.confirmar_credito, total, amortizacion.getPlazoMeses(),
                 Formato.precio(amortizacion.getValorCuota()))
-                : getString(R.string.confirmar_contado, total);
+                : getString(R.string.confirmar_efectivo, total);
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.confirmar_pago)
                 .setMessage(mensaje)
                 .setNegativeButton(R.string.cancelar, null)
                 .setPositiveButton(R.string.pagar, (d, w) -> pagar())
                 .show();
+    }
+
+    private void generarQr() {
+        Carrito actual = carrito.actual();
+        if (actual == null || pagando || dialogoQr != null) {
+            return;
+        }
+        String moneda = monedaElegida() == null ? Formato.MONEDA_BASE : monedaElegida();
+        pagando = true;
+        Vistas.ocultar(textoError);
+        pintarBoton();
+        botonPagar.setText(R.string.procesando);
+        tareas().ejecutar(() -> app().getPagoQrRepositorio().generar(actual.getId(), moneda), resultado -> {
+            pagando = false;
+            if (!activa()) {
+                return;
+            }
+            pintarBoton();
+            if (!resultado.isExito()) {
+                fallo(resultado, textoError);
+            } else if (!completarQr(resultado.getDatos())) {
+                mostrarQr(actual.getId(), resultado.getDatos());
+            }
+        }, e -> {
+            pagando = false;
+            if (activa()) {
+                pintarBoton();
+                fallo(e, textoError);
+            }
+        });
+    }
+
+    private void mostrarQr(String id, PagoQr pago) {
+        View contenido = getLayoutInflater().inflate(R.layout.dialogo_pago_qr, null);
+        TextView instrucciones = contenido.findViewById(R.id.instruccionesPagoQr);
+        instrucciones.setText(getString(R.string.deuna_esperando, Formato.precio(pago.total())));
+        ImageView imagen = contenido.findViewById(R.id.imagenPagoQr);
+        try {
+            imagen.setImageBitmap(new BarcodeEncoder().encodeBitmap(pago.codigo(), BarcodeFormat.QR_CODE, 320, 320));
+        } catch (WriterException | IllegalArgumentException e) {
+            Vistas.error(textoError, getString(R.string.sin_servidor));
+            return;
+        }
+        estadoQr = contenido.findViewById(R.id.estadoPagoQr);
+        carritoQr = id;
+        dialogoQr = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.deuna)
+                .setView(contenido)
+                .setNegativeButton(R.string.deuna_cerrar_qr, null)
+                .create();
+        dialogoQr.setOnDismissListener(d -> {
+            dialogoQr = null;
+            hilo.removeCallbacks(consultarQr);
+        });
+        dialogoQr.show();
+        consultarQr();
+    }
+
+    private void consultarQr() {
+        AlertDialog dialogo = dialogoQr;
+        if (!visible || dialogo == null || consultandoQr) {
+            return;
+        }
+        String id = carritoQr;
+        consultandoQr = true;
+        tareas().ejecutar(() -> app().getPagoQrRepositorio().estado(id),
+                resultado -> mostrarEstadoQr(dialogo, resultado),
+                e -> mostrarEstadoQr(dialogo, Resultado.error(getString(R.string.sin_servidor))));
+    }
+
+    private void mostrarEstadoQr(AlertDialog dialogo, Resultado<PagoQr> resultado) {
+        consultandoQr = false;
+        if (!activa() || !visible || dialogoQr == null) {
+            return;
+        }
+        if (dialogoQr != dialogo) {
+            consultarQr();
+            return;
+        }
+        if (resultado.isExito() && completarQr(resultado.getDatos())) {
+            return;
+        }
+        if (resultado.isSesionExpirada() || CarritoControlador.RESERVA_VENCIDA.equals(resultado.getMensaje())) {
+            dialogo.dismiss();
+            fallo(resultado, textoError);
+            return;
+        }
+        if (resultado.isExito()) {
+            estadoQr.setText(resultado.getDatos().pagado() ? R.string.procesando : R.string.deuna_pendiente);
+        } else {
+            estadoQr.setText(resultado.getMensaje());
+        }
+        if (visible) {
+            hilo.removeCallbacks(consultarQr);
+            hilo.postDelayed(consultarQr, INTERVALO_QR_MS);
+        }
+    }
+
+    private boolean completarQr(PagoQr pago) {
+        if (!pago.pagado() || pago.factura() == null) {
+            return false;
+        }
+        if (dialogoQr != null) {
+            dialogoQr.dismiss();
+        }
+        app().getCarrito().setUltimaCompra(pago.factura());
+        app().getCarrito().limpiar();
+        pagado(Resultado.ok(pago.factura(), ""));
+        return true;
     }
 
     private void pagar() {

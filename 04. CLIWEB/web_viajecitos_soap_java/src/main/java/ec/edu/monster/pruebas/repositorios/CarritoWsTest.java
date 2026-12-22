@@ -13,6 +13,7 @@ import ec.edu.monster.modelos.data.Factura;
 import ec.edu.monster.modelos.data.FormularioPasajero;
 import ec.edu.monster.modelos.data.LineaFactura;
 import ec.edu.monster.modelos.data.MapaAvion;
+import ec.edu.monster.modelos.data.PagoQr;
 import ec.edu.monster.modelos.data.Resultado;
 import ec.edu.monster.modelos.data.Sugerencia;
 import ec.edu.monster.modelos.enums.EstadoAsiento;
@@ -45,6 +46,21 @@ class CarritoWsTest {
 
     private static CarritoWsRepositorio carritos(TransporteFalso t) {
         return new CarritoWsRepositorio(t.url());
+    }
+
+    @Test
+    void generarPagoQrLeeLaImagenYElImporteDelServidor() {
+        TransporteFalso t = TransporteFalso.responde(TransporteFalso.ok("generarPagoQr",
+                "<codigo>VIAJECITOS|PAGO|" + ID + "</codigo><estadoQr>PENDIENTE</estadoQr>"
+                        + "<total>115.00</total><qrPng>AQID</qrPng>"));
+        PagoQr pago = carritos(t).generarPagoQr("tok", ID, "USD").getDatos();
+        assertFalse(pago.pagado());
+        assertEquals(new BigDecimal("115.00"), pago.total());
+        assertEquals(3, pago.imagen().length);
+        assertNull(pago.factura());
+        assertEquals("generarPagoQr", TransporteFalso.operacion(t.ultimoSobre()));
+        assertTrue(t.ultimoSobre().contains("<token>tok</token><idCarrito>" + ID
+                + "</idCarrito><monedaReferencia>USD</monedaReferencia>"));
     }
 
     @Test

@@ -170,6 +170,32 @@
                     android:text="@string/credito" />
             </com.google.android.material.button.MaterialButtonToggleGroup>
 
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/grupoMetodoContado"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                app:checkedButton="@+id/botonEfectivo"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/botonEfectivo"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_weight="1"
+                    android:text="@string/pago_efectivo" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/botonDeuna"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_weight="1"
+                    android:text="@string/deuna" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/tarjetaCredito"
                 style="@style/Tarjeta"

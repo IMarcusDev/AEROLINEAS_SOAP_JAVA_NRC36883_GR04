@@ -44,6 +44,77 @@
 
 <xs:element name="sugerirAsientosResponse" type="tns:sugerirAsientosResponse"/>
 
+<xs:element name="generarPagoQr" type="tns:generarPagoQr"/>
+<xs:element name="generarPagoQrResponse" type="tns:generarPagoQrResponse"/>
+<xs:complexType name="generarPagoQr">
+<xs:sequence>
+<xs:element name="token" type="xs:string" minOccurs="0"/>
+<xs:element name="idCarrito" type="xs:string" minOccurs="0"/>
+<xs:element name="monedaReferencia" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="generarPagoQrResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:pagoQrResponseDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:element name="consultarPagoQr" type="tns:consultarPagoQr"/>
+<xs:element name="consultarPagoQrResponse" type="tns:consultarPagoQrResponse"/>
+<xs:complexType name="consultarPagoQr">
+<xs:sequence>
+<xs:element name="token" type="xs:string" minOccurs="0"/>
+<xs:element name="idCarrito" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="consultarPagoQrResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:pagoQrResponseDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:element name="leerPagoQr" type="tns:leerPagoQr"/>
+<xs:element name="leerPagoQrResponse" type="tns:leerPagoQrResponse"/>
+<xs:complexType name="leerPagoQr">
+<xs:sequence>
+<xs:element name="token" type="xs:string" minOccurs="0"/>
+<xs:element name="codigo" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="leerPagoQrResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:pagoQrResponseDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:element name="confirmarPagoQr" type="tns:confirmarPagoQr"/>
+<xs:element name="confirmarPagoQrResponse" type="tns:confirmarPagoQrResponse"/>
+<xs:complexType name="confirmarPagoQr">
+<xs:sequence>
+<xs:element name="token" type="xs:string" minOccurs="0"/>
+<xs:element name="codigo" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="confirmarPagoQrResponse">
+<xs:sequence>
+<xs:element name="return" type="tns:pagoQrResponseDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="pagoQrResponseDTO">
+<xs:complexContent>
+<xs:extension base="tns:responseDTO">
+<xs:sequence>
+<xs:element name="codigo" type="xs:string" minOccurs="0"/>
+<xs:element name="estadoQr" type="xs:string" minOccurs="0"/>
+<xs:element name="total" type="xs:decimal" minOccurs="0"/>
+<xs:element name="qrPng" type="xs:base64Binary" minOccurs="0"/>
+<xs:element name="factura" type="tns:facturaDTO" minOccurs="0"/>
+</xs:sequence>
+</xs:extension>
+</xs:complexContent>
+</xs:complexType>
+
 <xs:complexType name="asignarAsientos">
 <xs:sequence>
 <xs:element name="token" type="xs:string" minOccurs="0"/>

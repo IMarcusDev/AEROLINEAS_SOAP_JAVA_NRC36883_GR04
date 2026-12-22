@@ -60,6 +60,12 @@
                     <option value="CREDITO" ${formaPago eq 'CREDITO' ? 'selected' : ''}>Crédito</option>
                 </select>
             </label>
+            <label id="campo-metodo-contado" ${formaPago eq 'CREDITO' ? 'hidden' : ''}>Método de contado
+                <select name="metodoContado" id="metodo-contado" ${formaPago eq 'CREDITO' ? 'disabled' : ''}>
+                    <option value="EFECTIVO" ${metodoContado ne 'DEUNA' ? 'selected' : ''}>Efectivo</option>
+                    <option value="DEUNA" ${metodoContado eq 'DEUNA' ? 'selected' : ''}>De una</option>
+                </select>
+            </label>
             <label id="campo-plazo" ${formaPago eq 'CREDITO' ? '' : 'hidden'}>Plazo en meses (${plazoMinimo}–${plazoMaximo})
                 <input type="number" name="plazo" min="${plazoMinimo}" max="${plazoMaximo}" value="${plazo}" ${formaPago eq 'CREDITO' ? 'required' : 'disabled'}>
             </label>
@@ -73,7 +79,8 @@
         </div>
         <div class="acciones">
             <button type="submit" name="accion" value="simular" class="secundario">Actualizar vista previa</button>
-            <button type="submit" name="accion" value="pagar">Confirmar y pagar (<c:out value="${totalTexto}"/>)</button>
+            <button type="submit" name="accion" value="pagar" id="boton-pago"
+                    data-etiqueta-pagar="Confirmar y pagar (${fn:escapeXml(totalTexto)})">Confirmar y pagar (<c:out value="${totalTexto}"/>)</button>
             <a class="boton secundario" href="${ctx}/carrito?paso=asientos">Volver a asientos</a>
         </div>
     </form>

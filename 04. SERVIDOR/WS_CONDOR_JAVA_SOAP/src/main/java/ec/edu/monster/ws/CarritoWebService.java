@@ -5,6 +5,7 @@ import ec.edu.monster.modelos.dto.AsignacionAsientoDTO;
 import ec.edu.monster.modelos.dto.CarritoResponseDTO;
 import ec.edu.monster.modelos.dto.CompraResponseDTO;
 import ec.edu.monster.modelos.dto.MapaAsientosResponseDTO;
+import ec.edu.monster.modelos.dto.PagoQrResponseDTO;
 import ec.edu.monster.modelos.dto.PasajeroDTO;
 import ec.edu.monster.modelos.dto.SugerenciaResponseDTO;
 import ec.edu.monster.modelos.enums.EstadosEnum;
@@ -85,6 +86,25 @@ public class CarritoWebService {
             @WebParam(name = "claveIdempotencia") String claveIdempotencia) {
         return RespuestaSoap.ejecutar(new CompraResponseDTO(), r -> r.factura = CARRITOS.pagar(token, idCarrito,
                 CompraWebService.leerFormaPago(formaPago), plazoMeses, monedaReferencia, claveIdempotencia));
+    }
+
+    public PagoQrResponseDTO generarPagoQr(@WebParam(name = "token") String token,
+            @WebParam(name = "idCarrito") String idCarrito, @WebParam(name = "monedaReferencia") String monedaReferencia) {
+        return RespuestaSoap.ejecutar(new PagoQrResponseDTO(), r -> CARRITOS.generarPagoQr(token, idCarrito, monedaReferencia, r));
+    }
+
+    public PagoQrResponseDTO consultarPagoQr(@WebParam(name = "token") String token,
+            @WebParam(name = "idCarrito") String idCarrito) {
+        return RespuestaSoap.ejecutar(new PagoQrResponseDTO(), r -> CARRITOS.consultarPagoQr(token, idCarrito, r));
+    }
+
+    public PagoQrResponseDTO leerPagoQr(@WebParam(name = "token") String token, @WebParam(name = "codigo") String codigo) {
+        return RespuestaSoap.ejecutar(new PagoQrResponseDTO(), r -> CARRITOS.leerPagoQr(token, codigo, r));
+    }
+
+    public PagoQrResponseDTO confirmarPagoQr(@WebParam(name = "token") String token,
+            @WebParam(name = "codigo") String codigo) {
+        return RespuestaSoap.ejecutar(new PagoQrResponseDTO(), r -> CARRITOS.confirmarPagoQr(token, codigo, r));
     }
 
     public CarritoResponseDTO cancelarCarrito(@WebParam(name = "token") String token,

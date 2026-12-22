@@ -30,6 +30,7 @@ import ec.edu.monster.modelos.repositorios.CompraSoapRepositorio;
 import ec.edu.monster.modelos.repositorios.ConversionSoapRepositorio;
 import ec.edu.monster.modelos.repositorios.CreditoSoapRepositorio;
 import ec.edu.monster.modelos.repositorios.LoginSoapRepositorio;
+import ec.edu.monster.modelos.repositorios.PagoQrSoapRepositorio;
 import ec.edu.monster.modelos.repositorios.VueloSoapRepositorio;
 import ec.edu.monster.modelos.soap.SoapTransporte;
 import ec.edu.monster.servicios.CarritoServicio;
@@ -59,6 +60,7 @@ public class AplicacionViajecitos extends Application {
     private CarritoRepositorio carritoRepositorio;
     private CompraRepositorio compraRepositorio;
     private CreditoRepositorio creditoRepositorio;
+    private PagoQrSoapRepositorio pagoQrRepositorio;
     private ProveedorRutas rutas;
     private EjecutorTareas tareas;
 
@@ -82,6 +84,7 @@ public class AplicacionViajecitos extends Application {
         conversionRepositorio = new ConversionSoapRepositorio(SoapConfig.URL_BASE, transporte, red);
         boletoRepositorio = new BoletoSoapRepositorio(SoapConfig.URL_BASE, transporte, red);
         carritoRepositorio = new CarritoSoapRepositorio(SoapConfig.URL_BASE, transporte, red);
+        pagoQrRepositorio = new PagoQrSoapRepositorio(SoapConfig.URL_BASE, transporte, red, sesion);
         compraRepositorio = new CompraSoapRepositorio(SoapConfig.URL_BASE, transporte, red);
         creditoRepositorio = new CreditoSoapRepositorio(SoapConfig.URL_BASE, transporte, red);
         rutas = new OsrmProveedor(new ClienteHttpUrlConnection(SoapConfig.AGENTE_USUARIO));
@@ -112,6 +115,10 @@ public class AplicacionViajecitos extends Application {
 
     public CarritoServicio getCarrito() {
         return carrito;
+    }
+
+    public PagoQrSoapRepositorio getPagoQrRepositorio() {
+        return pagoQrRepositorio;
     }
 
     public LoginControlador crearLoginControlador() {

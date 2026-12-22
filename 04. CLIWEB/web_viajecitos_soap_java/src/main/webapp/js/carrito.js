@@ -1,6 +1,38 @@
 // revisado y aprobado por Marcos Escobar
 // Cuenta regresiva de la reserva, revelación de «Extender» en los últimos 3 min y selección en el mapa de cabina.
 (() => {
+    const pagoQr = document.getElementById("pago-qr");
+    if (pagoQr) {
+        const estado = document.getElementById("estado-pago-qr");
+        const consultar = async () => {
+            try {
+                const respuesta = await fetch(pagoQr.dataset.estadoUrl, { cache: "no-store" });
+                if (respuesta.redirected) {
+                    window.location.assign(respuesta.url);
+                    return;
+                }
+                if (respuesta.status === 204) {
+                    estado.textContent = "Esperando confirmación…";
+                } else if (respuesta.ok) {
+                    window.location.assign(await respuesta.text());
+                    return;
+                } else if (respuesta.status === 401) {
+                    estado.textContent = "Inicia sesión nuevamente para consultar el pago.";
+                    return;
+                } else {
+                    estado.textContent = await respuesta.text();
+                    if (respuesta.status === 409) {
+                        return;
+                    }
+                }
+            } catch {
+                estado.textContent = "No se pudo consultar el pago. Reintentando…";
+            }
+            window.setTimeout(consultar, 2500);
+        };
+        consultar();
+    }
+
     const barra = document.getElementById("cuenta-regresiva");
     if (barra) {
         let segundos = Number(barra.dataset.segundos || "0");

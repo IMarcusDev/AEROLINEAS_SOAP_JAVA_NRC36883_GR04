@@ -13,18 +13,23 @@ import ec.edu.monster.modelos.data.Factura;
 import ec.edu.monster.modelos.data.FormularioPasajero;
 import ec.edu.monster.modelos.data.LineaFactura;
 import ec.edu.monster.modelos.data.MapaAvion;
+import ec.edu.monster.modelos.data.PagoQr;
 import ec.edu.monster.modelos.data.Resultado;
+import ec.edu.monster.modelos.data.Sesion;
 import ec.edu.monster.modelos.data.Sugerencia;
 import ec.edu.monster.modelos.enums.EstadoAsiento;
 import ec.edu.monster.modelos.enums.FormaPago;
+import ec.edu.monster.modelos.enums.Perfil;
 import ec.edu.monster.modelos.enums.TipoDocumento;
 import ec.edu.monster.modelos.enums.TipoPasajero;
 import ec.edu.monster.modelos.repositorios.CarritoSoapRepositorio;
 import ec.edu.monster.modelos.repositorios.CompraSoapRepositorio;
 import ec.edu.monster.modelos.repositorios.CreditoSoapRepositorio;
+import ec.edu.monster.modelos.repositorios.PagoQrSoapRepositorio;
 import ec.edu.monster.pruebas.apoyo.Datos;
 import ec.edu.monster.pruebas.apoyo.RespuestasCarrito;
 import ec.edu.monster.pruebas.apoyo.TransporteFalso;
+import ec.edu.monster.servicios.SesionServicio;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -42,6 +47,21 @@ public class CarritoSoapTest {
 
     private static CarritoSoapRepositorio carritos(TransporteFalso t) {
         return new CarritoSoapRepositorio(Datos.URL, t, Datos.CON_RED);
+    }
+
+    @Test
+    public void laConfirmacionQrEnviaElCodigoConLaSesionDelEscaner() {
+        String codigo = "VIAJECITOS|PAGO|" + ID;
+        TransporteFalso t = TransporteFalso.responde(TransporteFalso.ok("confirmarPagoQr",
+                "<codigo>" + codigo + "</codigo><estadoQr>PAGADO</estadoQr><total>115.00</total>"));
+        SesionServicio sesion = new SesionServicio();
+        sesion.iniciar(new Sesion("token-del-escaner", Perfil.CLIENTE, "luis"));
+        PagoQr pago = new PagoQrSoapRepositorio(Datos.URL, t, Datos.CON_RED, sesion).confirmar(codigo).getDatos();
+        assertTrue(pago.pagado());
+        assertEquals(new BigDecimal("115.00"), pago.total());
+        assertNull(pago.factura());
+        assertTrue(t.ultimoSobre().contains("<ws:confirmarPagoQr><token>token-del-escaner</token><codigo>"
+                + codigo + "</codigo></ws:confirmarPagoQr>"));
     }
 
     @Test

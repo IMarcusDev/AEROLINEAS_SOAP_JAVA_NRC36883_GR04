@@ -5,6 +5,7 @@ import ec.edu.monster.modelos.data.Carrito;
 import ec.edu.monster.modelos.data.Factura;
 import ec.edu.monster.modelos.data.FormularioPasajero;
 import ec.edu.monster.modelos.data.MapaAvion;
+import ec.edu.monster.modelos.data.PagoQr;
 import ec.edu.monster.modelos.data.Resultado;
 import ec.edu.monster.modelos.data.Sugerencia;
 import ec.edu.monster.modelos.enums.FormaPago;
@@ -12,6 +13,7 @@ import ec.edu.monster.modelos.interfaces.CarritoRepositorio;
 import ec.edu.monster.ws.AsignacionAsientoDTO;
 import ec.edu.monster.ws.CarritoWebService;
 import ec.edu.monster.ws.CarritoWebService_Service;
+import ec.edu.monster.ws.PagoQrResponseDTO;
 import ec.edu.monster.ws.PasajeroDTO;
 import java.util.ArrayList;
 import java.util.List;
@@ -130,6 +132,21 @@ public class CarritoWsRepositorio extends RepositorioWs<CarritoWebService> imple
                 r -> Conversor.factura(r.getFactura()));
         return resultado.isExito() && resultado.getDatos() == null ? Resultado.error(SoapErrores.RESPUESTA_INCOMPLETA)
                 : resultado;
+    }
+
+    public Resultado<PagoQr> generarPagoQr(String token, String idCarrito, String moneda) {
+        return invocar(p -> p.generarPagoQr(token, idCarrito, moneda), "No se pudo generar el QR",
+                CarritoWsRepositorio::pagoQr);
+    }
+
+    public Resultado<PagoQr> consultarPagoQr(String token, String idCarrito) {
+        return invocar(p -> p.consultarPagoQr(token, idCarrito), "No se pudo consultar el pago QR",
+                CarritoWsRepositorio::pagoQr);
+    }
+
+    private static PagoQr pagoQr(PagoQrResponseDTO respuesta) {
+        return new PagoQr(respuesta.getEstadoQr(), respuesta.getTotal(), respuesta.getQrPng(),
+                Conversor.factura(respuesta.getFactura()));
     }
 
     // revisado y aprobado por Marcos Escobar

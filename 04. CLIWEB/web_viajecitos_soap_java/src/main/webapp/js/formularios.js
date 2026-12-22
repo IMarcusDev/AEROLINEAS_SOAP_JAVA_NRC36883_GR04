@@ -42,13 +42,23 @@ const formaPago = document.getElementById("forma-pago");
 if (formaPago) {
     const campo = document.getElementById("campo-plazo");
     const plazo = campo.querySelector("input");
+    const campoMetodo = document.getElementById("campo-metodo-contado");
+    const metodo = document.getElementById("metodo-contado");
+    const pagar = document.getElementById("boton-pago");
     const actualizar = () => {
         const credito = formaPago.value === "CREDITO";
         campo.hidden = !credito;
         plazo.disabled = !credito;
         plazo.required = credito;
+        if (metodo && campoMetodo && pagar) {
+            campoMetodo.hidden = credito;
+            metodo.disabled = credito;
+            pagar.textContent = !credito && metodo.value === "DEUNA"
+                ? "Generar QR de pago" : pagar.dataset.etiquetaPagar;
+        }
     };
     formaPago.addEventListener("change", actualizar);
+    metodo?.addEventListener("change", actualizar);
     actualizar();
 }
 

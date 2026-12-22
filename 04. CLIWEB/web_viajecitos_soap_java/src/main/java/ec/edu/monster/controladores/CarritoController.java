@@ -10,6 +10,7 @@ import ec.edu.monster.modelos.data.Factura;
 import ec.edu.monster.modelos.data.FormularioPasajero;
 import ec.edu.monster.modelos.data.LineaFactura;
 import ec.edu.monster.modelos.data.MapaAvion;
+import ec.edu.monster.modelos.data.PagoQr;
 import ec.edu.monster.modelos.data.Pasajero;
 import ec.edu.monster.modelos.data.Reserva;
 import ec.edu.monster.modelos.data.Resultado;
@@ -17,6 +18,7 @@ import ec.edu.monster.modelos.data.Sugerencia;
 import ec.edu.monster.modelos.data.Tramo;
 import ec.edu.monster.modelos.data.Vuelo;
 import ec.edu.monster.modelos.enums.FormaPago;
+import ec.edu.monster.modelos.repositorios.SoapErrores;
 import ec.edu.monster.modelos.servicios.ErrorWeb;
 import ec.edu.monster.utils.Formato;
 import ec.edu.monster.web.AplicacionWeb;
@@ -28,6 +30,7 @@ import jakarta.xml.ws.WebServiceException;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +43,10 @@ public class CarritoController extends WebController {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         AplicacionWeb app = AplicacionWeb.de(req.getSession());
+        if ("estado-qr".equals(req.getParameter("paso"))) {
+            estadoPagoQr(req, resp, app);
+            return;
+        }
         CarritoControlador ctrl = app.crearCarritoControlador();
         try {
             if (req.getParameter("ida") != null && !req.getParameter("ida").isBlank()) {
@@ -343,6 +350,7 @@ public class CarritoController extends WebController {
         }
 
         req.setAttribute("formaPago", forma.name());
+        req.setAttribute("metodoContado", req.getParameter("metodoContado"));
         req.setAttribute("plazo", plazo);
         req.setAttribute("moneda", moneda);
         req.setAttribute("monedas", monedas);
@@ -374,6 +382,10 @@ public class CarritoController extends WebController {
         } else {
             moneda = moneda.trim().toUpperCase();
         }
+        if (forma == FormaPago.CONTADO && "DEUNA".equals(req.getParameter("metodoContado"))) {
+            mostrarPagoQr(req, resp, app, ctrl, moneda);
+            return;
+        }
         Resultado<Factura> resultado = ctrl.pagar(forma, plazo, moneda);
         if (!manejarSesionOVencimiento(req, resp, resultado)) {
             return;
@@ -384,6 +396,74 @@ public class CarritoController extends WebController {
             return;
         }
         ir(req, resp, "/factura?numero=" + resultado.getDatos().getNumero());
+    }
+
+    private void mostrarPagoQr(HttpServletRequest req, HttpServletResponse resp, AplicacionWeb app,
+                               CarritoControlador ctrl, String moneda) throws IOException, ServletException {
+        Carrito carrito = ctrl.actual();
+        if (carrito == null) {
+            ir(req, resp, "/vuelos");
+            return;
+        }
+        Resultado<PagoQr> resultado = app.getCarritoRepositorio().generarPagoQr(app.getSesion().getToken(),
+                carrito.getId(), moneda);
+        if (!manejarSesionOVencimiento(req, resp, resultado)) {
+            return;
+        }
+        if (!resultado.isExito()) {
+            req.setAttribute("error", resultado.getMensaje());
+            mostrarPago(req, resp, app, ctrl);
+            return;
+        }
+        PagoQr pago = resultado.getDatos();
+        if (pago.pagado() && pago.factura() != null) {
+            ir(req, resp, facturaQr(app, carrito.getId(), pago.factura()));
+            return;
+        }
+        if (pago.imagen() == null) {
+            req.setAttribute("error", "La respuesta del pago QR está incompleta.");
+            mostrarPago(req, resp, app, ctrl);
+            return;
+        }
+        resp.setHeader("Cache-Control", "no-store");
+        req.setAttribute("imagenPagoQr", Base64.getEncoder().encodeToString(pago.imagen()));
+        req.setAttribute("totalQr", Formato.precio(pago.total()));
+        req.setAttribute("idQr", carrito.getId());
+        vista(req, resp, "carrito-pago-qr");
+    }
+
+    private void estadoPagoQr(HttpServletRequest req, HttpServletResponse resp, AplicacionWeb app)
+            throws IOException {
+        resp.setHeader("Cache-Control", "no-store");
+        resp.setContentType("text/plain;charset=UTF-8");
+        String id = req.getParameter("id");
+        Resultado<PagoQr> resultado = app.getCarritoRepositorio().consultarPagoQr(app.getSesion().getToken(), id);
+        if (!resultado.isExito()) {
+            String mensaje = resultado.getMensaje();
+            int estado = switch (mensaje) {
+                case SoapErrores.SIN_SERVIDOR, SoapErrores.NO_DISPONIBLE, SoapErrores.RESPUESTA_INCOMPLETA ->
+                    HttpServletResponse.SC_SERVICE_UNAVAILABLE;
+                default -> HttpServletResponse.SC_CONFLICT;
+            };
+            resp.setStatus(resultado.isSesionExpirada() ? HttpServletResponse.SC_UNAUTHORIZED : estado);
+            resp.getWriter().write(resultado.getMensaje());
+            return;
+        }
+        PagoQr pago = resultado.getDatos();
+        if (!pago.pagado() || pago.factura() == null) {
+            resp.setStatus(HttpServletResponse.SC_NO_CONTENT);
+            return;
+        }
+        resp.getWriter().write(req.getContextPath() + facturaQr(app, id, pago.factura()));
+    }
+
+    private String facturaQr(AplicacionWeb app, String id, Factura factura) {
+        Carrito actual = app.getCarrito().getCarrito();
+        if (actual != null && actual.getId().equals(id)) {
+            app.getCarrito().setUltimaCompra(factura);
+            app.getCarrito().limpiar();
+        }
+        return "/factura?numero=" + factura.getNumero();
     }
 
     // revisado y aprobado por Marcos Escobar

@@ -443,6 +443,17 @@
             android:layout_marginBottom="12dp"
             android:text="@string/accesos" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/accesoDeuna"
+            style="@style/Boton.Borde"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="8dp"
+            android:text="@string/deuna"
+            app:icon="@drawable/ic_qr"
+            app:iconGravity="textStart" />
+
         <LinearLayout
             android:id="@+id/grupoAccesos"
             android:layout_width="match_parent"

@@ -178,6 +178,10 @@ public class AplicacionWeb {
         return viaje;
     }
 
+    public CarritoWsRepositorio getCarritoRepositorio() {
+        return carritoRepositorio;
+    }
+
     public CarritoServicio getCarrito() {
         return carrito;
     }

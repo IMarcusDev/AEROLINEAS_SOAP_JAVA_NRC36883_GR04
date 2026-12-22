@@ -15,6 +15,7 @@ import ec.edu.monster.modelos.dto.CarritoDTO;
 import ec.edu.monster.modelos.dto.DetalleFacturaDTO;
 import ec.edu.monster.modelos.dto.FacturaDTO;
 import ec.edu.monster.modelos.dto.MapaAvionDTO;
+import ec.edu.monster.modelos.dto.PagoQrResponseDTO;
 import ec.edu.monster.modelos.dto.PasajeroDTO;
 import ec.edu.monster.modelos.dto.SugerenciaDTO;
 import ec.edu.monster.modelos.dto.TramoDTO;
@@ -25,6 +26,9 @@ import ec.edu.monster.modelos.interfaces.CreditoRepository;
 import ec.edu.monster.modelos.repositorios.CarritoImplRepository;
 import ec.edu.monster.modelos.repositorios.CompraImplRepository;
 import ec.edu.monster.modelos.repositorios.CreditoImplRepository;
+import ec.edu.monster.modelos.repositorios.PagoQrRepository;
+import ec.edu.monster.modelos.repositorios.PagoQrRepository.Solicitud;
+import ec.edu.monster.servicios.CodigoQrService;
 import ec.edu.monster.servicios.ConversionService;
 import ec.edu.monster.servicios.ErrorNegocio;
 import ec.edu.monster.servicios.SugerenciaService;
@@ -60,12 +64,14 @@ public class CarritoController {
     static final String VENCIDO = "Su reserva venció y los asientos fueron liberados";
     private static final int MAXIMO_TRAMOS = 4;
     private static final int MAXIMO_PASAJEROS = 9;
+    private static final String PREFIJO_QR = "VIAJECITOS|PAGO|";
 
     private final CarritoRepository carritos;
     private final CompraRepository compras;
     private final CreditoRepository creditos;
     private final ProveedorConexion conexiones;
     private final Clock reloj;
+    private final PagoQrRepository pagosQr;
 
     public CarritoController() {
         this(new CarritoImplRepository(), new CompraImplRepository(), new CreditoImplRepository(),
@@ -75,11 +81,17 @@ public class CarritoController {
     // revisado y aprobado por Marcos Escobar
     public CarritoController(CarritoRepository carritos, CompraRepository compras, CreditoRepository creditos,
             ProveedorConexion conexiones, Clock reloj) {
+        this(carritos, compras, creditos, conexiones, reloj, new PagoQrRepository());
+    }
+
+    public CarritoController(CarritoRepository carritos, CompraRepository compras, CreditoRepository creditos,
+            ProveedorConexion conexiones, Clock reloj, PagoQrRepository pagosQr) {
         this.carritos = carritos;
         this.compras = compras;
         this.creditos = creditos;
         this.conexiones = conexiones;
         this.reloj = reloj;
+        this.pagosQr = pagosQr;
     }
 
     // revisado y aprobado por Marcos Escobar
@@ -429,6 +441,152 @@ public class CarritoController {
             });
         }
         return EmisionCompra.conQr(factura);
+    }
+
+    public void generarPagoQr(String token, String idCarrito, String monedaReferencia, PagoQrResponseDTO respuesta)
+            throws SQLException, IOException, WriterException {
+        int comprador = cliente(token);
+        String id = Validaciones.idCarrito(idCarrito);
+        String moneda = vacio(monedaReferencia) ? "USD" : ConversionService.moneda(monedaReferencia);
+        Solicitud solicitud = enTransaccion(conexion -> {
+            Carrito carrito = propio(conexion, comprador, id);
+            Solicitud anterior = pagosQr.porCarrito(conexion, id);
+            if (anterior != null && anterior.pagado()) {
+                return anterior;
+            }
+            LocalDateTime ahora = ahora();
+            abierto(conexion, comprador, id, ahora);
+            CarritoDTO datos = carritoParaQr(conexion, carrito, ahora);
+            if (anterior != null && anterior.vence().equals(carrito.vence())
+                    && anterior.total().compareTo(datos.total) == 0 && anterior.moneda().equals(moneda)) {
+                return anterior;
+            }
+            Solicitud nueva = new Solicitud(id, comprador, UUID.randomUUID().toString(), datos.total, moneda,
+                    carrito.vence(), false);
+            pagosQr.guardar(conexion, nueva, anterior == null);
+            return nueva;
+        });
+        datosQr(respuesta, solicitud);
+        if (solicitud.pagado()) {
+            respuesta.factura = facturaQr(solicitud);
+        } else {
+            respuesta.qrPng = CodigoQrService.generarPng(respuesta.codigo);
+        }
+    }
+
+    public void consultarPagoQr(String token, String idCarrito, PagoQrResponseDTO respuesta)
+            throws SQLException, IOException, WriterException {
+        int comprador = cliente(token);
+        String id = Validaciones.idCarrito(idCarrito);
+        Solicitud solicitud = enTransaccion(conexion -> {
+            Carrito carrito = propio(conexion, comprador, id);
+            Solicitud qr = pagosQr.porCarrito(conexion, id);
+            if (qr == null) {
+                throw new ErrorNegocio("Pago QR no disponible");
+            }
+            if (!qr.pagado()) {
+                comprobarQr(conexion, carrito, qr, ahora());
+            }
+            return qr;
+        });
+        datosQr(respuesta, solicitud);
+        if (solicitud.pagado()) {
+            respuesta.factura = facturaQr(solicitud);
+        }
+    }
+
+    public void leerPagoQr(String token, String codigo, PagoQrResponseDTO respuesta) throws SQLException {
+        cliente(token);
+        Solicitud solicitud = buscarQr(codigo);
+        enTransaccion(conexion -> {
+            Carrito carrito = propio(conexion, solicitud.cliente(), solicitud.idCarrito());
+            Solicitud qr = vigenteQr(conexion, solicitud);
+            if (!qr.pagado()) {
+                comprobarQr(conexion, carrito, qr, ahora());
+            }
+            datosQr(respuesta, qr);
+            return null;
+        });
+    }
+
+    public void confirmarPagoQr(String token, String codigo, PagoQrResponseDTO respuesta)
+            throws SQLException, InterruptedException, IOException {
+        cliente(token);
+        Solicitud solicitud = buscarQr(codigo);
+        if (solicitud.pagado()) {
+            datosQr(respuesta, solicitud);
+            return;
+        }
+        BigDecimal tasa = ConversionService.tasa(solicitud.moneda());
+        Solicitud confirmada = enTransaccion(conexion -> {
+            compras.bloquearCliente(conexion, solicitud.cliente());
+            Carrito carrito = propio(conexion, solicitud.cliente(), solicitud.idCarrito());
+            Solicitud qr = vigenteQr(conexion, solicitud);
+            if (!qr.pagado()) {
+                LocalDateTime ahora = ahora();
+                comprobarQr(conexion, carrito, qr, ahora);
+                emitir(conexion, pagoQr(qr), tasa, ahora);
+                pagosQr.marcarPagado(conexion, qr);
+            }
+            return pagosQr.porCarrito(conexion, solicitud.idCarrito());
+        });
+        datosQr(respuesta, confirmada);
+    }
+
+    private Solicitud buscarQr(String codigo) throws SQLException {
+        if (codigo == null || !codigo.matches("VIAJECITOS\\|PAGO\\|[0-9a-f-]{36}")) {
+            throw new ErrorNegocio("Código QR de pago no válido");
+        }
+        try (Connection conexion = conexiones.abrir()) {
+            Solicitud solicitud = pagosQr.porCodigo(conexion, codigo.substring(PREFIJO_QR.length()));
+            if (solicitud == null) {
+                throw new ErrorNegocio("Pago QR no disponible");
+            }
+            return solicitud;
+        }
+    }
+
+    private Solicitud vigenteQr(Connection conexion, Solicitud anterior) throws SQLException {
+        Solicitud qr = pagosQr.porCarrito(conexion, anterior.idCarrito());
+        if (qr == null || !anterior.codigo().equals(qr.codigo())) {
+            throw new ErrorNegocio("El código QR ya no está vigente");
+        }
+        return qr;
+    }
+
+    private CarritoDTO carritoParaQr(Connection conexion, Carrito carrito, LocalDateTime ahora) throws SQLException {
+        CarritoDTO datos = armar(conexion, carrito, ahora);
+        if (!datos.listoParaPagar || carrito.vence() == null) {
+            throw new ErrorNegocio("Complete los pasajeros y asientos antes de generar el QR");
+        }
+        return datos;
+    }
+
+    private void comprobarQr(Connection conexion, Carrito carrito, Solicitud qr, LocalDateTime ahora)
+            throws SQLException {
+        abierto(conexion, qr.cliente(), qr.idCarrito(), ahora);
+        if (!qr.vence().isAfter(ahora)) {
+            throw new ErrorNegocio("El código QR venció. Genere otro desde la reserva");
+        }
+        if (carritoParaQr(conexion, carrito, ahora).total.compareTo(qr.total()) != 0) {
+            throw new ErrorNegocio("El total de la reserva cambió. Genere otro código QR");
+        }
+    }
+
+    private FacturaDTO facturaQr(Solicitud qr) throws SQLException, IOException, WriterException {
+        try (Connection conexion = conexiones.abrir()) {
+            return EmisionCompra.conQr(repetida(conexion, pagoQr(qr)));
+        }
+    }
+
+    private static Pago pagoQr(Solicitud qr) {
+        return new Pago(qr.cliente(), qr.idCarrito(), "DEUNA-" + qr.codigo(), FormaPago.CONTADO, 0, qr.moneda());
+    }
+
+    private static void datosQr(PagoQrResponseDTO respuesta, Solicitud qr) {
+        respuesta.codigo = PREFIJO_QR + qr.codigo();
+        respuesta.total = qr.total();
+        respuesta.estadoQr = qr.pagado() ? "PAGADO" : "PENDIENTE";
     }
 
     private FacturaDTO emitir(Connection conexion, Pago pago, BigDecimal tasa, LocalDateTime ahora) throws SQLException {

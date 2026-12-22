@@ -260,6 +260,8 @@ public class InicioActivity extends AppCompatActivity {
         View buscar = findViewById(R.id.botonBuscar);
         View catalogo = findViewById(R.id.botonCatalogoVuelos);
         catalogo.setOnClickListener(v -> startActivity(new Intent(this, CatalogoVuelosActivity.class)));
+        View deuna = findViewById(R.id.accesoDeuna);
+        deuna.setOnClickListener(v -> startActivity(new Intent(this, DeunaActivity.class)));
 
         selectorOrigen.setOnClickListener(v -> elegirCiudad(true));
         selectorDestino.setOnClickListener(v -> elegirCiudad(false));
@@ -306,7 +308,7 @@ public class InicioActivity extends AppCompatActivity {
                 });
 
         Pulsable.aplicar(misViajes, retomar, cancelar);
-        Pulsable.aplicar(buscar, catalogo, botonSesion, intercambiar, findViewById(R.id.accesoRutas),
+        Pulsable.aplicar(buscar, catalogo, deuna, botonSesion, intercambiar, findViewById(R.id.accesoRutas),
                 findViewById(R.id.accesoOficinas), findViewById(R.id.accesoVerificar), findViewById(R.id.accesoConvertir));
     }
 

@@ -159,3 +159,16 @@ Estas observaciones quedan para el responsable de `04. CLIWEB` y `04. CLIESC`, p
 3. La factura de una compra hecha con el carrito tiene varios boletos. La página de factura de la web muestra solo el boleto principal; con los proxies nuevos puede recorrer `factura.detalle` y `factura.boletos` para mostrar todos.
 4. Entre la vista previa y la confirmación de la web, el asiento puede quedar retenido por un carrito. En ese caso `comprarBoleto` responde «Asiento ocupado» y la web ya muestra el mensaje en la pantalla de confirmación, así que no necesita cambios, aunque convendría volver al mapa de asientos.
 5. La web muestra el código del QR y la verificación de boleto con el formato anterior, que no cambia. Puede mostrar además el PNR de `factura.codigoReserva`.
+
+## Pago QR simulado
+
+En una base existente, aplicar [002_pagos_qr.sql](../03.%20BDD/migraciones/002_pagos_qr.sql) antes de desplegar el WAR del servidor. El esquema de instalación nueva ya incluye la tabla.
+
+| Operación nueva de `CarritoWebService` | Parámetros | Resultado |
+|---|---|---|
+| `generarPagoQr` | `token`, `idCarrito`, `monedaReferencia` | El comprador obtiene el código, la imagen PNG y el total en USD. |
+| `consultarPagoQr` | `token`, `idCarrito` | El comprador obtiene el estado y recibe la factura al confirmarse el pago. |
+| `leerPagoQr` | `token`, `codigo` | El celular que escanea obtiene el total y el estado. |
+| `confirmarPagoQr` | `token`, `codigo` | El escáner confirma el pago simulado. Repetir la confirmación devuelve el mismo estado. |
+
+Para probarlo, abrir **Contado → De una** en web o Android, generar el QR e iniciar sesión en Viajecitos desde otro celular. Entrar a **De una**, escanear y confirmar. La pantalla del comprador abre la factura de la reserva. En la factura, el pago queda registrado como `CONTADO` en el contrato existente.

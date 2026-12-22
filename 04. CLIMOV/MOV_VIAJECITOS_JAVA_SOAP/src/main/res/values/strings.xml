@@ -207,6 +207,18 @@
     <string name="tasa_cambio">Tasa %1$s por USD</string>
     <string name="forma_pago">Forma de pago</string>
     <string name="contado">Contado</string>
+    <string name="pago_efectivo">Efectivo</string>
+    <string name="deuna">De una</string>
+    <string name="deuna_escanear">Escanear QR de pago</string>
+    <string name="deuna_escaner_detalle">Escanea un QR de pago de Viajecitos. El pago es simulado.</string>
+    <string name="deuna_confirmar">Confirmar pago simulado</string>
+    <string name="deuna_total">Importe del pago simulado %1$s</string>
+    <string name="deuna_pagado">Pago simulado confirmado por %1$s.</string>
+    <string name="deuna_generar">Generar QR de pago</string>
+    <string name="deuna_esperando">Abre «De una» en otro celular con Viajecitos, escanea el QR y confirma. Importe simulado %1$s.</string>
+    <string name="deuna_qr_descripcion">Código QR del pago simulado</string>
+    <string name="deuna_pendiente">Esperando confirmación…</string>
+    <string name="deuna_cerrar_qr">Cerrar QR</string>
     <string name="credito">Crédito</string>
     <string name="plazo_meses">%1$d meses</string>
     <string name="cuotas_de">%1$d cuotas de</string>
@@ -224,7 +236,7 @@
     <string name="pagar_monto">Pagar %1$s</string>
     <string name="procesando">Procesando…</string>
     <string name="confirmar_pago">Confirmar pago</string>
-    <string name="confirmar_contado">Se cobrarán %1$s al contado.</string>
+    <string name="confirmar_efectivo">¿Registrar el pago en efectivo de %1$s?</string>
     <string name="confirmar_credito">Se financiarán %1$s a crédito en %2$d cuotas de %3$s.</string>
     <string name="pagar">Pagar</string>
     <string name="compra_confirmada">Compra confirmada</string>

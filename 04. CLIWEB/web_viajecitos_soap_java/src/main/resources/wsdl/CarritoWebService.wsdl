@@ -70,6 +70,30 @@
 <message name="cancelarCarritoResponse">
 <part name="parameters" element="tns:cancelarCarritoResponse"/>
 </message>
+<message name="generarPagoQr">
+<part name="parameters" element="tns:generarPagoQr"/>
+</message>
+<message name="generarPagoQrResponse">
+<part name="parameters" element="tns:generarPagoQrResponse"/>
+</message>
+<message name="consultarPagoQr">
+<part name="parameters" element="tns:consultarPagoQr"/>
+</message>
+<message name="consultarPagoQrResponse">
+<part name="parameters" element="tns:consultarPagoQrResponse"/>
+</message>
+<message name="leerPagoQr">
+<part name="parameters" element="tns:leerPagoQr"/>
+</message>
+<message name="leerPagoQrResponse">
+<part name="parameters" element="tns:leerPagoQrResponse"/>
+</message>
+<message name="confirmarPagoQr">
+<part name="parameters" element="tns:confirmarPagoQr"/>
+</message>
+<message name="confirmarPagoQrResponse">
+<part name="parameters" element="tns:confirmarPagoQrResponse"/>
+</message>
 <portType name="CarritoWebService">
 <operation name="extenderRetencion">
 <input wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/extenderRetencionRequest" message="tns:extenderRetencion"/>
@@ -114,6 +138,22 @@
 <operation name="cancelarCarrito">
 <input wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/cancelarCarritoRequest" message="tns:cancelarCarrito"/>
 <output wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/cancelarCarritoResponse" message="tns:cancelarCarritoResponse"/>
+</operation>
+<operation name="generarPagoQr">
+<input wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/generarPagoQrRequest" message="tns:generarPagoQr"/>
+<output wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/generarPagoQrResponse" message="tns:generarPagoQrResponse"/>
+</operation>
+<operation name="consultarPagoQr">
+<input wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/consultarPagoQrRequest" message="tns:consultarPagoQr"/>
+<output wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/consultarPagoQrResponse" message="tns:consultarPagoQrResponse"/>
+</operation>
+<operation name="leerPagoQr">
+<input wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/leerPagoQrRequest" message="tns:leerPagoQr"/>
+<output wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/leerPagoQrResponse" message="tns:leerPagoQrResponse"/>
+</operation>
+<operation name="confirmarPagoQr">
+<input wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/confirmarPagoQrRequest" message="tns:confirmarPagoQr"/>
+<output wsam:Action="http://ws.condor.monster.edu.ec/CarritoWebService/confirmarPagoQrResponse" message="tns:confirmarPagoQrResponse"/>
 </operation>
 </portType>
 <binding name="CarritoWebServicePortBinding" type="tns:CarritoWebService">
@@ -209,6 +249,42 @@
 </output>
 </operation>
 <operation name="cancelarCarrito">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="generarPagoQr">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="consultarPagoQr">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="leerPagoQr">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="confirmarPagoQr">
 <soap:operation soapAction=""/>
 <input>
 <soap:body use="literal"/>

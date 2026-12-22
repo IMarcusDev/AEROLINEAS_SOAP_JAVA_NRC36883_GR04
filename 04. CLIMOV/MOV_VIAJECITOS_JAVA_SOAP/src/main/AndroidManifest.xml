@@ -73,6 +73,9 @@
             android:name=".vista.PagoActivity"
             android:exported="false" />
         <activity
+            android:name=".vista.DeunaActivity"
+            android:exported="false" />
+        <activity
             android:name=".vista.FacturaActivity"
             android:exported="false" />
         <activity
