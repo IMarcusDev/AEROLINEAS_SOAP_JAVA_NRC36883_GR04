@@ -116,6 +116,35 @@ class PantallasTest {
     }
 
     @Test
+    void elCatalogoFiltraVuelosDisponiblesYUsaLaRutaYFechaElegidas() {
+        String disponible = Datos.vueloXml("vuelos", 4, "CO104", "125.00", 12)
+                .replace("GYE", "GPS");
+        String cancelado = Datos.vueloXml("vuelos", 5, "CO105", "110.00", 12)
+                .replace("</vuelos>", "<situacion>NO_DISPONIBLE</situacion></vuelos>");
+        String agotado = Datos.vueloXml("vuelos", 6, "CO106", "90.00", 0);
+        String vencido = Datos.vueloXml("vuelos", 7, "CO107", "95.00", 12).replace("2026-12-20", "2026-12-17");
+        servidor.responder("listarCatalogoVuelos", TransporteFalso.ok("listarCatalogoVuelos",
+                disponible + cancelado + agotado + vencido));
+
+        String salida = servidor.ejecutar("10", "xyz", "GALAPAGOS 20/12/2026", "#1", "1", "", "", "",
+                "", "", "", "0", "0");
+        assertTrue(salida.contains("VUELOS DISPONIBLES") && salida.contains("CO104"), salida);
+        assertTrue(salida.contains("No hay vuelos que coincidan") && salida.contains("Destino [GPS]"), salida);
+        assertTrue(salida.contains("Enter = 20/12/2026"), salida);
+        assertFalse(salida.contains("CO105") || salida.contains("CO106") || salida.contains("CO107"), salida);
+        assertEquals(1, servidor.veces("listarCatalogoVuelos"));
+        assertEquals(1, servidor.veces("buscarVuelosPorFecha"));
+    }
+
+    @Test
+    void laBusquedaSinVuelosPermiteAbrirElCatalogoYVolver() {
+        servidor.responder("buscarVuelosPorFecha", TransporteFalso.error("buscarVuelosPorFecha", "Vuelo no Disponible"));
+        String salida = servidor.ejecutar("1", "1", "UIO", "GYE", "", "", "", "", "2", "0", "0", "0");
+        assertTrue(salida.contains("2. Ver todos los vuelos") && salida.contains("VUELOS DISPONIBLES"), salida);
+        assertTrue(salida.contains("¡Hasta pronto!"), salida);
+    }
+
+    @Test
     void laBusquedaValidaComoElMovil() {
         String salida = servidor.ejecutar("1", "1", "UIO", "uio", "", "", "", "", "0", "0");
         assertTrue(salida.contains("✖ La ciudad de origen y destino deben ser distintas"));

@@ -11,8 +11,10 @@ import ec.edu.monster.modelos.enums.Campo;
 import ec.edu.monster.modelos.interfaces.CiudadRepositorio;
 import ec.edu.monster.modelos.interfaces.VueloRepositorio;
 import ec.edu.monster.servicios.CatalogoServicio;
+import ec.edu.monster.utils.Formato;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
@@ -58,6 +60,55 @@ public class BusquedaControlador {
             catalogo.guardarCiudades(resultado.getDatos());
         }
         return resultado;
+    }
+
+    /** Consulta el catálogo sin restringir la ruta ni la fecha y conserva las salidas con cupo. */
+    public Resultado<List<Vuelo>> vuelosDisponibles() {
+        Resultado<List<Vuelo>> respuesta = vuelos.catalogo(null, null, null);
+        if (!respuesta.isExito()) {
+            return respuesta;
+        }
+        LocalDateTime ahora = LocalDateTime.now(reloj.withZone(ZONA));
+        List<Vuelo> disponibles = new ArrayList<>();
+        for (Vuelo vuelo : respuesta.getDatos()) {
+            if (vuelo.disponible() && vuelo.getSalida() != null && vuelo.getSalida().isAfter(ahora)) {
+                disponibles.add(vuelo);
+            }
+        }
+        return Resultado.ok(disponibles, respuesta.getMensaje());
+    }
+
+    /** Cada término puede coincidir con el vuelo, cualquiera de sus ciudades o la fecha de salida. */
+    public List<Vuelo> filtrarVuelos(List<Vuelo> disponibles, String texto) {
+        String consulta = RutasLogica.normalizar(texto);
+        if (consulta.isEmpty()) {
+            return disponibles;
+        }
+        String[] terminos = consulta.split("\\s+");
+        List<Vuelo> resultado = new ArrayList<>();
+        for (Vuelo vuelo : disponibles) {
+            LocalDate fecha = vuelo.getSalida().toLocalDate();
+            String datos = RutasLogica.normalizar(vuelo.getNumero() + " " + vuelo.getOrigen() + " "
+                    + vuelo.getDestino() + " " + nombreCiudad(vuelo.getOrigen()) + " "
+                    + nombreCiudad(vuelo.getDestino()) + " " + fecha + " "
+                    + Formato.fechaHora(vuelo.getSalida()) + " " + Formato.fechaLarga(fecha));
+            boolean coincide = true;
+            for (String termino : terminos) {
+                if (!datos.contains(termino)) {
+                    coincide = false;
+                    break;
+                }
+            }
+            if (coincide) {
+                resultado.add(vuelo);
+            }
+        }
+        return resultado;
+    }
+
+    public String nombreCiudad(String codigo) {
+        Ciudad ciudad = catalogo.ciudad(codigo);
+        return ciudad == null ? codigo : ciudad.getNombre();
     }
 
     /** Ciudades cuyo código, nombre o provincia contienen el texto, sin distinguir tildes. */

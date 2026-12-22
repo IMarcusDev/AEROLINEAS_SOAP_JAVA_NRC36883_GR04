@@ -1,0 +1,9 @@
+import jakarta.xml.ws.Endpoint;
+public class Publicar { public static void main(String[] a) throws Exception {
+ String b="http://localhost:"+a[0]+"/WS_CONDOR_JAVA_SOAP/";
+ var srv=com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress(Integer.parseInt(a[0])),0);
+ srv.setExecutor(java.util.concurrent.Executors.newFixedThreadPool(16));
+ for(String n:new String[]{"Login","Vuelo","Ciudad","Compra","Credito","Conversion","Carrito"}){
+  Object o=Class.forName("ec.edu.monster.ws."+n+"WebService").getDeclaredConstructor().newInstance();
+  Endpoint.create(o).publish(srv.createContext("/WS_CONDOR_JAVA_SOAP/"+n+"WebService")); }
+ srv.start(); System.out.println("listo "+b); Thread.sleep(Long.MAX_VALUE);}}

@@ -62,6 +62,7 @@ public class MenuView extends Pantalla {
                 t.linea("8. Retomar reserva");
                 t.linea("9. Cancelar reserva");
             }
+            t.linea("10. Ver todos los vuelos");
             t.linea("0. Salir");
             String opcion = t.pedir("\nSeleccione una opción");
             if ("0".equals(opcion)) {
@@ -120,6 +121,12 @@ public class MenuView extends Pantalla {
                     break;
                 }
                 t.error(Terminal.OPCION_INVALIDA);
+                break;
+            case "10":
+                Vuelo vuelo = new CatalogoVuelosView(app, t).elegir();
+                if (vuelo != null) {
+                    new BusquedaView(app, t).mostrar(vuelo);
+                }
                 break;
             default:
                 t.error(Terminal.OPCION_INVALIDA);
