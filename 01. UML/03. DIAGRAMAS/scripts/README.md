@@ -10,9 +10,12 @@ Estos scripts VBScript generan en PowerDesigner 16.5 los diagramas UML de Aerol�
 | `00_sondeo.vbs` | Cinco modelos de prueba (casos de uso, actividad, secuencia, clases y arquitectura) que comprueban cada API que usan los scripts | `C:\Viajecitos\diagramas\sondeo\` |
 | `01_casos_uso/CU_Sistema_General.vbs` | Diagrama general: los 5 actores, los 17 casos del ECUD y los 7 del carrito, con sus asociaciones, «include», «extend» y la herencia Cliente → Visitante | `C:\Viajecitos\diagramas\01_casos_uso\CU_Sistema_General.oom` |
 | `01_casos_uso/CU_<Caso>.vbs` (24 archivos) | Un diagrama por caso de uso, con sus actores, los casos que incluye, los que lo incluyen, los que lo extienden, los que él extiende y los actores externos de esos casos | `C:\Viajecitos\diagramas\01_casos_uso\CU_<Caso>.oom` |
+| `02_actividad/DA_<Caso>.vbs` (24 archivos) | Un diagrama de actividad por caso, con carriles (actor, «Aplicación cliente», «Servidor Cóndor» y los servicios externos que use), el flujo básico y una decisión por cada flujo alternativo | `C:\Viajecitos\diagramas\02_actividad\DA_<Caso>.oom` |
+| `03_secuencia/DS_<Caso>.vbs` (24 archivos) | Un diagrama de secuencia por caso, con las clases reales del servidor, mensajes con parámetros, retornos y fragmentos alt u opt | `C:\Viajecitos\diagramas\03_secuencia\DS_<Caso>.oom` |
+| `04_clases/DC_Servidor.vbs` y `DC_Clientes.vbs` | Clases del servidor (un diagrama por paquete Java) y de los cuatro clientes (un diagrama por capa), leídas del código | `C:\Viajecitos\diagramas\04_clases\` |
+| `05_arquitectura/ARQ_Aerolineas.vbs` y `ARQ_Aerolineas_OOM.vbs` | Arquitectura de aplicaciones en EAM y, como respaldo, el mismo contenido como diagrama de componentes de OOM | `C:\Viajecitos\diagramas\05_arquitectura\` |
 | `generador/` | Programa en Python que escribe todos los `.vbs` a partir de los datos | — |
 
-Las carpetas `02_actividad`, `03_secuencia`, `04_clases` y `05_arquitectura` se agregarán con el mismo generador.
 
 ## Cómo ejecutar un script
 
@@ -63,6 +66,41 @@ Los `.vbs` se guardan en UTF-16 LE con BOM y fin de línea CRLF. El motor VBScri
 - Los actores y la relación de cada actor con cada caso se tomaron del ERS (tabla 21 y apartado 8.2.3). Los actores externos (Servicio de mapas y rutas y Servicio de tipos de cambio) solo se unen a Calcular Ruta por Carretera y Consultar Tipo de Cambio, como dice la introducción del ECUD.
 - Los 7 casos del carrito y sus relaciones se tomaron de `CLAUDE.md` y del código del servidor: cada operación valida el token de cliente y responde con una estructura uniforme; Pagar Carrito incluye Registrar Pasajeros, Retener Asientos, Consultar Tipo de Cambio y Generar y Consultar Factura; Sugerir Asientos extiende Retener Asientos; Generar Tabla de Amortización extiende Pagar Carrito en el pago a crédito; Consultar Compra por PNR y Mis viajes extienden Generar y Consultar Factura.
 - Los casos que el ECUD nombra en «extendidos» y que no son uno de los 24 (Cerrar Sesión, Leer QR con la cámara, Ordenar por cercanía, y Listar, Registrar, Actualizar y Cambiar Estado de Oficina) solo aparecen en el diagrama individual de su caso. «Listar Mis Compras» del ECUD8 es el caso Mis viajes.
+
+## Diagramas de actividad
+
+Cada `DA_<Caso>.vbs` tiene un carril por participante: el actor, «Aplicación cliente», «Servidor Cóndor» y, si el caso los usa, «Servicio de tipos de cambio» o «Servicio de mapas y rutas». Arranca en un inicio y sigue las actividades del flujo básico. Cada flujo alternativo es una decisión, con la condición en `ConditionAlias` y una actividad de error con el mensaje entre «» igual que en el ECUD o en el servidor. Los 17 casos del ECUD salen de su «Flujo básico» y de sus «Flujo Alternativo», y los 7 del carrito de `CarritoController`, `CarritoWebService`, `CompraWebService` y `CLAUDE.md`. Si una actividad no queda en su carril, arrástrela al que indica la línea `Aviso` de la ventana Output.
+
+## Diagramas de secuencia
+
+Cada `DS_<Caso>.vbs` usa las líneas de vida reales:
+- el actor y «Aplicación cliente»;
+- el `*WebService` y su operación;
+- el controlador, y los servicios y repositorios que llama el código;
+- «BD CONDOR»;
+- cuando hace falta, Frankfurter (lo consulta el servidor) u OSRM (lo consulta el cliente).
+
+Los mensajes llevan el método y sus parámetros, y los retornos (`ControlFlow = R`) el DTO de la respuesta. Los flujos alternativos van en fragmentos alt u opt, con sus mensajes exactos.
+
+El orden vertical y la creación de fragmentos por script no están verificados en PowerDesigner 16.5. Por eso el script crea los mensajes en orden, los numera en Output y les asigna una altura decreciente:
+- Si no puede fijar la altura, avisa y deja los mensajes en el orden en que los creó.
+- Si no puede crear un fragmento, escribe «Agregue el fragmento alt a mano: <condición> (mensajes N a M)» para que lo dibuje con la herramienta Interaction Fragment.
+
+## Diagramas de clases y arquitectura
+
+`DC_Servidor.vbs` crea un paquete con su diagrama de clases por cada paquete Java del servidor, sin `pruebas`, más el diagrama principal con los paquetes y sus dependencias. `DC_Clientes.vbs` crea un paquete por cliente (Móvil Android, Consola, Escritorio Swing y Web JSP) y, dentro, un subpaquete con su diagrama por cada capa: controladores, servicios, repositorios, modelos clave y vistas o servlets.
+
+Las clases no se escriben a mano: `generador/datos_clases.py` lee los `.java` de `src/main/java` cada vez que se genera, así que basta con volver a generar para que los diagramas sigan al código. Detalles:
+- No se incluyen el código de wsimport ni los paquetes de pruebas.
+- Cada clase muestra hasta 12 atributos y 15 operaciones; si tiene más, su comentario lo indica con «…».
+- Las asociaciones salen de los campos (0..* para las listas), las realizaciones de `implements` y las generalizaciones de `extends`.
+
+`ARQ_Aerolineas.vbs` crea un modelo EAM con el diagrama de arquitectura de aplicaciones, con tres áreas:
+- Viajecitos SA, con los cuatro clientes;
+- Aerolíneas Cóndor, con los 7 servicios SOAP, Payara con sus capas y la base CONDOR (MariaDB local o MySQL en RDS);
+- servicios externos, con Frankfurter y OSRM.
+
+Las une con enlaces SOAP, HTTP, HTTPS y JDBC. Si PowerDesigner no puede generar el EAM, ejecute `ARQ_Aerolineas_OOM.vbs`, que guarda la misma arquitectura como diagrama de componentes de OOM. `DC_Clientes.vbs` tiene 257 clases y puede tardar unos minutos.
 
 ## Generador y punto de extensión
 
