@@ -53,6 +53,9 @@ class ReservaVencidaWebTest {
             case "crearCarrito" -> RespuestasCarrito.creado(RespuestasCarrito.ID);
             case "agregarTramo" -> RespuestasCarrito.conTramo("agregarTramo", RespuestasCarrito.ID);
             case "consultarCarrito" -> consultaCarrito;
+            case "generarPagoQr" -> TransporteFalso.ok("generarPagoQr",
+                    "<estadoQr>PENDIENTE</estadoQr><total>358.23</total><qrPng>AQID</qrPng>");
+            case "listarMonedas" -> TransporteFalso.ok("listarMonedas", "<monedas>USD</monedas>");
             case "listarCiudades" -> TransporteFalso.ok("listarCiudades",
                     "<ciudades><codigo>UIO</codigo><nombre>Quito</nombre><provincia>Pichincha</provincia>"
                             + "<pais>Ecuador</pais><latitud>-0.1292</latitud><longitud>-78.3575</longitud></ciudades>");
@@ -99,10 +102,14 @@ class ReservaVencidaWebTest {
 
     /** Ejecuta un GET sobre el servlet; guarda los atributos de la solicitud, las redirecciones y las vistas. */
     private void get(HttpServlet servlet, Map<String, String> parametros) throws Exception {
+        solicitar(servlet, "GET", parametros);
+    }
+
+    private void solicitar(HttpServlet servlet, String tipo, Map<String, String> parametros) throws Exception {
         HttpServletRequest req = (HttpServletRequest) Proxy.newProxyInstance(
                 HttpServletRequest.class.getClassLoader(), new Class<?>[]{HttpServletRequest.class},
                 (proxy, metodo, args) -> switch (metodo.getName()) {
-                    case "getMethod" -> "GET";
+                    case "getMethod" -> tipo;
                     case "getSession" -> sesion;
                     case "getParameter" -> parametros.get((String) args[0]);
                     case "getAttribute" -> atributos.get((String) args[0]);
@@ -128,6 +135,7 @@ class ReservaVencidaWebTest {
         HttpServletResponse resp = (HttpServletResponse) Proxy.newProxyInstance(
                 HttpServletResponse.class.getClassLoader(), new Class<?>[]{HttpServletResponse.class},
                 (proxy, metodo, args) -> switch (metodo.getName()) {
+                    case "setHeader" -> null;
                     case "sendRedirect" -> {
                         redirecciones.add((String) args[0]);
                         yield null;
@@ -158,6 +166,24 @@ class ReservaVencidaWebTest {
     }
 
     // ------------------------------------------------------------------ pruebas
+
+    @Test
+    void contadoSinMetodoVuelveAPagoYDeunaGeneraUnQr() throws Exception {
+        abrirCarrito();
+        consultaCarrito = RespuestasCarrito.asignado("consultarCarrito");
+        assertTrue(app().crearCarritoControlador().consultar().isExito());
+
+        solicitar(new CarritoController(), "POST", Map.of("accion", "pagar", "formaPago", "CONTADO"));
+        assertEquals("Elige Efectivo o De una para pagar al contado.", atributos.get("error"));
+        assertTrue(vistas.get(vistas.size() - 1).endsWith("/carrito-pago.jsp"));
+        assertEquals("listarMonedas", TransporteFalso.operacion(transporte.ultimoSobre()));
+
+        solicitar(new CarritoController(), "POST", Map.of("accion", "pagar", "formaPago", "CONTADO",
+                "metodoContado", "DEUNA"));
+        assertEquals("generarPagoQr", TransporteFalso.operacion(transporte.ultimoSobre()));
+        assertTrue(vistas.get(vistas.size() - 1).endsWith("/carrito-pago-qr.jsp"));
+        assertEquals("AQID", atributos.get("imagenPagoQr"));
+    }
 
     // revisado y aprobado por Marcos Escobar
     @Test

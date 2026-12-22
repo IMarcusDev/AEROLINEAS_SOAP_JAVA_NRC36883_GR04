@@ -61,8 +61,9 @@
                 </select>
             </label>
             <label id="campo-metodo-contado" ${formaPago eq 'CREDITO' ? 'hidden' : ''}>Método de contado
-                <select name="metodoContado" id="metodo-contado" ${formaPago eq 'CREDITO' ? 'disabled' : ''}>
-                    <option value="EFECTIVO" ${metodoContado ne 'DEUNA' ? 'selected' : ''}>Efectivo</option>
+                <select name="metodoContado" id="metodo-contado" required ${formaPago eq 'CREDITO' ? 'disabled' : ''}>
+                    <option value="">Elige un método de pago</option>
+                    <option value="EFECTIVO" ${metodoContado eq 'EFECTIVO' ? 'selected' : ''}>Efectivo</option>
                     <option value="DEUNA" ${metodoContado eq 'DEUNA' ? 'selected' : ''}>De una</option>
                 </select>
             </label>
@@ -78,7 +79,7 @@
             </label>
         </div>
         <div class="acciones">
-            <button type="submit" name="accion" value="simular" class="secundario">Actualizar vista previa</button>
+            <button type="submit" name="accion" value="simular" class="secundario" formnovalidate>Actualizar vista previa</button>
             <button type="submit" name="accion" value="pagar" id="boton-pago"
                     data-etiqueta-pagar="Confirmar y pagar (${fn:escapeXml(totalTexto)})">Confirmar y pagar (<c:out value="${totalTexto}"/>)</button>
             <a class="boton secundario" href="${ctx}/carrito?paso=asientos">Volver a asientos</a>

@@ -382,9 +382,17 @@ public class CarritoController extends WebController {
         } else {
             moneda = moneda.trim().toUpperCase();
         }
-        if (forma == FormaPago.CONTADO && "DEUNA".equals(req.getParameter("metodoContado"))) {
-            mostrarPagoQr(req, resp, app, ctrl, moneda);
-            return;
+        if (forma == FormaPago.CONTADO) {
+            String metodo = req.getParameter("metodoContado");
+            if ("DEUNA".equals(metodo)) {
+                mostrarPagoQr(req, resp, app, ctrl, moneda);
+                return;
+            }
+            if (!"EFECTIVO".equals(metodo)) {
+                req.setAttribute("error", "Elige Efectivo o De una para pagar al contado.");
+                mostrarPago(req, resp, app, ctrl);
+                return;
+            }
         }
         Resultado<Factura> resultado = ctrl.pagar(forma, plazo, moneda);
         if (!manejarSesionOVencimiento(req, resp, resultado)) {

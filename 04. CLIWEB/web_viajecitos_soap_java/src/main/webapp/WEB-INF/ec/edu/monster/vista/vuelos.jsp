@@ -109,12 +109,6 @@
                             <c:choose>
                                 <c:when test="${empty motivoMayor}">
                                     <label class="opcion-inline"><input type="radio" name="ida" value="${mayor.id}" checked> Elegir para carrito</label>
-                                    <c:url var="mejorCompra" value="/compra">
-                                        <c:param name="vuelo" value="${mayor.id}"/>
-                                        <c:param name="origen" value="${mayor.origen}"/>
-                                        <c:param name="destino" value="${mayor.destino}"/>
-                                    </c:url>
-                                    <a class="boton" href="${fn:escapeXml(mejorCompra)}">Reservar (1 asiento)</a>
                                 </c:when>
                                 <c:otherwise><span class="alerta error"><c:out value="${motivoMayor}"/></span></c:otherwise>
                             </c:choose>
@@ -128,11 +122,6 @@
                         <tbody>
                         <c:forEach items="${tramoRes.otros}" var="vuelo">
                             <c:set var="motivo" value="${tramoMotivos[vuelo.id]}"/>
-                            <c:url var="enlace" value="/compra">
-                                <c:param name="vuelo" value="${vuelo.id}"/>
-                                <c:param name="origen" value="${vuelo.origen}"/>
-                                <c:param name="destino" value="${vuelo.destino}"/>
-                            </c:url>
                             <tr>
                                 <td><c:out value="${vuelo.numero}"/></td>
                                 <td><c:out value="${nombresCiudades[vuelo.origen]} (${vuelo.origen}) → ${nombresCiudades[vuelo.destino]} (${vuelo.destino})"/></td>
@@ -151,7 +140,6 @@
                                     <c:choose>
                                         <c:when test="${empty motivo}">
                                             <label class="opcion-inline"><input type="radio" name="ida" value="${vuelo.id}" ${empty tramoRes.mayorValor ? 'checked' : ''}> Carrito</label>
-                                            <a href="${fn:escapeXml(enlace)}">1 asiento</a>
                                         </c:when>
                                         <c:otherwise>—</c:otherwise>
                                     </c:choose>
@@ -208,12 +196,6 @@
                                 <c:choose>
                                     <c:when test="${empty motivoMayorReg}">
                                         <label class="opcion-inline"><input type="radio" name="regreso" value="${mayorReg.id}" checked> Elegir para carrito</label>
-                                        <c:url var="mejorRegCompra" value="/compra">
-                                            <c:param name="vuelo" value="${mayorReg.id}"/>
-                                            <c:param name="origen" value="${mayorReg.origen}"/>
-                                            <c:param name="destino" value="${mayorReg.destino}"/>
-                                        </c:url>
-                                        <a class="boton" href="${fn:escapeXml(mejorRegCompra)}">Reservar (1 asiento)</a>
                                     </c:when>
                                     <c:otherwise><span class="alerta error"><c:out value="${motivoMayorReg}"/></span></c:otherwise>
                                 </c:choose>
@@ -227,11 +209,6 @@
                             <tbody>
                             <c:forEach items="${resultadoRegreso.otros}" var="vuelo">
                                 <c:set var="motivo" value="${motivosRegreso[vuelo.id]}"/>
-                                <c:url var="enlace" value="/compra">
-                                    <c:param name="vuelo" value="${vuelo.id}"/>
-                                    <c:param name="origen" value="${vuelo.origen}"/>
-                                    <c:param name="destino" value="${vuelo.destino}"/>
-                                </c:url>
                                 <tr>
                                     <td><c:out value="${vuelo.numero}"/></td>
                                     <td><c:out value="${nombresCiudades[vuelo.origen]} (${vuelo.origen}) → ${nombresCiudades[vuelo.destino]} (${vuelo.destino})"/></td>
@@ -250,7 +227,6 @@
                                         <c:choose>
                                             <c:when test="${empty motivo}">
                                                 <label class="opcion-inline"><input type="radio" name="regreso" value="${vuelo.id}" ${empty resultadoRegreso.mayorValor ? 'checked' : ''}> Carrito</label>
-                                                <a href="${fn:escapeXml(enlace)}">1 asiento</a>
                                             </c:when>
                                             <c:otherwise>—</c:otherwise>
                                         </c:choose>
@@ -283,10 +259,8 @@
                 <thead><tr><th scope="col">Vuelo</th><th scope="col">Ruta</th><th scope="col">Salida</th><th scope="col">Llegada</th><th scope="col">Valor (USD)</th><th scope="col">Estado</th><th scope="col">Reserva</th></tr></thead>
                 <tbody>
                 <c:forEach items="${vuelos}" var="vuelo">
-                    <c:url var="enlace" value="/compra">
-                        <c:param name="vuelo" value="${vuelo.idVuelo}"/>
-                        <c:param name="origen" value="${vuelo.ciudadOrigen}"/>
-                        <c:param name="destino" value="${vuelo.ciudadDestino}"/>
+                    <c:url var="enlace" value="/carrito">
+                        <c:param name="ida" value="${vuelo.idVuelo}"/>
                     </c:url>
                     <tr>
                         <td><c:out value="${vuelo.numeroVuelo}"/></td>

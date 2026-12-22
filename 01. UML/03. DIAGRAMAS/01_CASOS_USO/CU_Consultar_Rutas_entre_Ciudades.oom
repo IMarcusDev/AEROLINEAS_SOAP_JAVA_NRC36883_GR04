@@ -1375,8 +1375,8 @@ Shadow=0</a:DisplayPreferences>
 </o:UseCaseAssociationSymbol>
 <o:DependencySymbol Id="o14">
 <a:ModificationDate>1797947320</a:ModificationDate>
-<a:Rect>((3126,-2150), (14919,-405))</a:Rect>
-<a:ListOfPoints>((3526,-1450),(13886,-1450))</a:ListOfPoints>
+<a:Rect>((3126,-2149), (14836,-428))</a:Rect>
+<a:ListOfPoints>((3526,-1449),(13820,-1449))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>8</a:ArrowStyle>
 <a:LineColor>16744576</a:LineColor>
@@ -1394,7 +1394,7 @@ Shadow=0</a:DisplayPreferences>
 </o:DependencySymbol>
 <o:DependencySymbol Id="o17">
 <a:ModificationDate>1797947320</a:ModificationDate>
-<a:Rect>((-14874,-2150), (-3429,-404))</a:Rect>
+<a:Rect>((-14874,-2150), (-3517,-429))</a:Rect>
 <a:ListOfPoints>((-4101,-1450),(-14474,-1450))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>8</a:ArrowStyle>
@@ -1413,7 +1413,7 @@ Shadow=0</a:DisplayPreferences>
 </o:DependencySymbol>
 <o:DependencySymbol Id="o19">
 <a:ModificationDate>1797947320</a:ModificationDate>
-<a:Rect>((1014,-1849), (6038,6251))</a:Rect>
+<a:Rect>((1102,-1849), (5951,6251))</a:Rect>
 <a:ListOfPoints>((3526,-1449),(3526,5851))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>8</a:ArrowStyle>
@@ -1443,6 +1443,7 @@ DISPNAME 0 Arial,8,N</a:FontList>
 <a:BrushStyle>6</a:BrushStyle>
 <a:GradientFillMode>65</a:GradientFillMode>
 <a:GradientEndColor>16777215</a:GradientEndColor>
+<a:KeepAspect>1</a:KeepAspect>
 <a:KeepCenter>1</a:KeepCenter>
 <c:Object>
 <o:Actor Ref="o22"/>
@@ -1461,6 +1462,7 @@ DISPNAME 0 Arial,8,N</a:FontList>
 <a:BrushStyle>6</a:BrushStyle>
 <a:GradientFillMode>65</a:GradientFillMode>
 <a:GradientEndColor>16777215</a:GradientEndColor>
+<a:KeepAspect>1</a:KeepAspect>
 <a:KeepCenter>1</a:KeepCenter>
 <c:Object>
 <o:Actor Ref="o23"/>
@@ -1485,7 +1487,7 @@ LABL 0 Arial,8,N</a:FontList>
 </o:UseCaseSymbol>
 <o:UseCaseSymbol Id="o15">
 <a:ModificationDate>1797947320</a:ModificationDate>
-<a:Rect>((13886,-4148), (21166,1251))</a:Rect>
+<a:Rect>((13820,-4147), (21232,1252))</a:Rect>
 <a:LineColor>16744448</a:LineColor>
 <a:LineWidth>1</a:LineWidth>
 <a:FillColor>16777152</a:FillColor>
@@ -1519,7 +1521,7 @@ LABL 0 Arial,8,N</a:FontList>
 </o:UseCaseSymbol>
 <o:UseCaseSymbol Id="o20">
 <a:ModificationDate>1797947320</a:ModificationDate>
-<a:Rect>((-4251,5849), (11298,11248))</a:Rect>
+<a:Rect>((-4349,5849), (11397,11248))</a:Rect>
 <a:LineColor>16744448</a:LineColor>
 <a:LineWidth>1</a:LineWidth>
 <a:FillColor>16777152</a:FillColor>

@@ -1356,7 +1356,7 @@ Shadow=0</a:DisplayPreferences>
 </o:UseCaseAssociationSymbol>
 <o:DependencySymbol Id="o10">
 <a:ModificationDate>1797947292</a:ModificationDate>
-<a:Rect>((-11610,-1849), (-6586,6251))</a:Rect>
+<a:Rect>((-11523,-1849), (-6674,6251))</a:Rect>
 <a:ListOfPoints>((-9098,5851),(-9098,-1449))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>8</a:ArrowStyle>
@@ -1375,8 +1375,8 @@ Shadow=0</a:DisplayPreferences>
 </o:DependencySymbol>
 <o:DependencySymbol Id="o13">
 <a:ModificationDate>1797947292</a:ModificationDate>
-<a:Rect>((-9498,-2150), (1735,-405))</a:Rect>
-<a:ListOfPoints>((-9098,-1450),(1078,-1450))</a:ListOfPoints>
+<a:Rect>((-9498,-2149), (1710,-428))</a:Rect>
+<a:ListOfPoints>((-9098,-1449),(1127,-1449))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>8</a:ArrowStyle>
 <a:LineColor>16744576</a:LineColor>
@@ -1405,6 +1405,7 @@ DISPNAME 0 Arial,8,N</a:FontList>
 <a:BrushStyle>6</a:BrushStyle>
 <a:GradientFillMode>65</a:GradientFillMode>
 <a:GradientEndColor>16777215</a:GradientEndColor>
+<a:KeepAspect>1</a:KeepAspect>
 <a:KeepCenter>1</a:KeepCenter>
 <c:Object>
 <o:Actor Ref="o16"/>
@@ -1446,7 +1447,7 @@ LABL 0 Arial,8,N</a:FontList>
 </o:UseCaseSymbol>
 <o:UseCaseSymbol Id="o14">
 <a:ModificationDate>1797947292</a:ModificationDate>
-<a:Rect>((1078,-4148), (16726,1251))</a:Rect>
+<a:Rect>((1127,-4147), (16677,1252))</a:Rect>
 <a:LineColor>16744448</a:LineColor>
 <a:LineWidth>1</a:LineWidth>
 <a:FillColor>16777152</a:FillColor>
